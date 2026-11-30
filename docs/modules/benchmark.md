@@ -40,10 +40,15 @@ signal.
 
 The app's Sign-in gate would show Login to a fresh install, so every launch passes the
 benchmark-build-only extra `sagesample.benchmark.signIn=demo` (an `am start --es` for deep links,
-an intent extra for the startup launch). The startup axis also signs in once with
-`DeviceBenchmark.signInOnce` before its measured loop: the first sign-in on an install runs PBKDF2,
-which must not land inside a measured launch. Measured launches then find the stored Session at the
-gate's startup check.
+an intent extra for the startup launch). The startup axis also signs in once with `DeviceBenchmark.signInOnce`, and where matters: the
+library's compilation reset (`CompilationMode.DEFAULT`) **reinstalls the app** before the first
+iteration (logcat shows `Reinstalling` / `Uninstalling` and the app's uid changes), which discards any
+stored Session. A sign-in made before `macrobenchmarkWithStartupMode` is therefore lost, and the first
+measured cold launch paid for PBKDF2 (about 5 s against about 0.6 s on a Pixel 3 XL). So the sign-in
+runs in the `setupBlock` of the first iteration, after the reset; for `COLD` it is followed by
+`killProcess()` and `dropKernelPageCache()` so the measured launch still starts from a dead process
+and cold caches. Measured launches then find the stored Session at the gate's startup check, and all
+five samples are kept.
 
 ## What this builds / how to run it
 
@@ -220,6 +225,16 @@ system gesture zones are. One unmeasured cycle in the
 `setupBlock` loads the screen's images first, so every measured iteration starts from the same
 cache state.
 
+That cycle starts only after the screen has **settled**: `awaitSettled` polls the outer scroller's
+position fingerprint (the same one `checkReturned` compares) every 200 ms and returns once it has not
+changed for 1 s, bounded at 20 s. The landing signals appear before the screen stops moving: Content
+detail's title and rows arrive after its `Back` button, an enter transition shifts offsets by a few
+pixels, and Home's hero node can appear after the landing text. Reading the start position too early
+made the exact-equality check fail in the warm-up cycle with a node "only now" or an offset a few
+pixels off. Each change seen while waiting is logged (`adb logcat -s SageBench`, `settle route=…`);
+on a timeout the wait writes the window dump and screenshot and names the last difference. Tolerances
+are unchanged. A failed position check also keeps `failure-position.xml` / `.png`.
+
 The scenarios used to stroke with `device.drag`, which moves in a few steps and lifts at full
 speed: the list flung, the next drag caught it at a random offset, and one commit's frame counts
 varied by up to 45% between nightlies. Flings are no better on these short screens: a fling waits
@@ -233,6 +248,9 @@ toward the end never returns to the top, so the hero stays disposed and its trac
 
 ## Device-driver gotchas
 
+- **A sleeping phone shows its lock screen.** The deep link then never reaches a landing. Each setup
+  wakes the screen and runs `wm dismiss-keyguard` (`DeviceBenchmark.wakeScreen`); a PIN-locked phone
+  still fails the landing wait, and the window dump shows the lock screen.
 Each of these cost a device run to find; they are the traps in the `androidx.test.uiautomator`
 driver the scenarios use:
 
