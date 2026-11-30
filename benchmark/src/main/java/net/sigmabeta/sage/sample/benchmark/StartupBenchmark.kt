@@ -9,9 +9,7 @@ import androidx.benchmark.macro.StartupMode
 import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.macrobenchmarkWithStartupMode
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import net.sigmabeta.sage.sample.perfbench.PerfConfig
 import net.sigmabeta.sage.sample.perfbench.StartupAxis
@@ -51,11 +49,6 @@ class StartupBenchmark {
         try {
             // Probe the device facts (including thermal status "at start") before the measured loop.
             val environment = DeviceBenchmark.environment()
-            // Sign in once, outside the measurement: the Session is stored, so no measured launch
-            // pays for the PBKDF2 hashing a first sign-in runs.
-            DeviceBenchmark.signInOnce(
-                UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()),
-            )
             val results = StartupScenario.all.map { scenario ->
                 DeviceBenchmark.section(scenario.id) { startup(scenario) }
             }
@@ -86,6 +79,9 @@ class StartupBenchmark {
             StartupScenario.WARM -> StartupMode.WARM
         }
         val testName = "${scenario.name.lowercase()}Startup"
+        // The library's compilation reset reinstalls the app (its data goes with it), so the Session
+        // has to be stored after the reset, inside the setup of the first iteration.
+        var signedIn = false
         val testResult = macrobenchmarkWithStartupMode(
             uniqueName = "StartupBenchmark_$testName",
             className = this::class.java.name,
@@ -98,6 +94,17 @@ class StartupBenchmark {
             startupMode = mode,
             setupBlock = {
                 DeviceBenchmark.lockPortrait(device)
+                if (!signedIn) {
+                    // The first sign-in on an install runs PBKDF2, which must not land inside a
+                    // measured launch. Do it here, unmeasured, then put the app back in the state
+                    // the mode asks for: a COLD launch needs a dead process and cold caches.
+                    DeviceBenchmark.signInOnce(device)
+                    signedIn = true
+                    if (mode == StartupMode.COLD) {
+                        killProcess()
+                        dropKernelPageCache()
+                    }
+                }
                 pressHome()
             },
         ) {

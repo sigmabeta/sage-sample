@@ -79,11 +79,24 @@ internal object DeviceBenchmark {
      * Gradle. It can't make the lock outlast the test: when UiAutomation disconnects it restores the
      * rotation state it saw at connect. `scripts/benchmark/device-common.sh` and the device farm
      * therefore lock the phone from the host before the instrumentation starts, and nothing turns
-     * auto-rotate back on. Call this in each benchmark's `setupBlock`, before the launch.
+     * auto-rotate back on. It also wakes the screen ([wakeScreen]). Call this in each benchmark's
+     * `setupBlock`, before the launch.
      */
     fun lockPortrait(device: UiDevice) {
+        wakeScreen(device)
         device.executeShellCommand("settings put system accelerometer_rotation 0")
         device.executeShellCommand("settings put system user_rotation 0")
+    }
+
+    /**
+     * Turns the screen on and dismisses a swipe-only keyguard. A phone that went back to sleep
+     * between runs would otherwise show its lock screen, and a deep link launched behind it never
+     * reaches its landing. A secured lock screen cannot be dismissed from here and still fails the
+     * landing wait, with the window dump showing the lock screen.
+     */
+    fun wakeScreen(device: UiDevice) {
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
     }
 
     /**
@@ -195,13 +208,14 @@ internal object DeviceBenchmark {
      * Signs the Demo account in by launching Home once, and waits until Home's first content shows.
      *
      * The first sign-in on an install runs PBKDF2 (600k rounds), which would land inside the first
-     * measured startup. Doing it here stores the Session, so every measured launch afterwards finds
-     * it at the startup check and the startup axis excludes the hashing. A no-op once signed in
-     * beyond the cost of one launch.
+     * measured startup. Doing it stores the Session, so every measured launch afterwards finds it at
+     * the startup check and the startup axis excludes the hashing. Call it after the library's
+     * compilation reset, which reinstalls the app and so discards any earlier Session. A no-op once
+     * signed in beyond the cost of one launch.
      */
     fun signInOnce(device: UiDevice) {
         // The same state macrobenchmark's own setup reaches: screen on, launcher in front.
-        device.wakeUp()
+        wakeScreen(device)
         device.pressHome()
         launchDeepLink(device, "home")
         if (!device.wait(Until.hasObject(By.textStartsWith("Big image")), SIGN_IN_TIMEOUT_MS)) {
