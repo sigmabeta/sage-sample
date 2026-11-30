@@ -79,11 +79,24 @@ internal object DeviceBenchmark {
      * Gradle. It can't make the lock outlast the test: when UiAutomation disconnects it restores the
      * rotation state it saw at connect. `scripts/benchmark/device-common.sh` and the device farm
      * therefore lock the phone from the host before the instrumentation starts, and nothing turns
-     * auto-rotate back on. Call this in each benchmark's `setupBlock`, before the launch.
+     * auto-rotate back on. It also wakes the screen ([wakeScreen]). Call this in each benchmark's
+     * `setupBlock`, before the launch.
      */
     fun lockPortrait(device: UiDevice) {
+        wakeScreen(device)
         device.executeShellCommand("settings put system accelerometer_rotation 0")
         device.executeShellCommand("settings put system user_rotation 0")
+    }
+
+    /**
+     * Turns the screen on and dismisses a swipe-only keyguard. A phone that went back to sleep
+     * between runs would otherwise show its lock screen, and a deep link launched behind it never
+     * reaches its landing. A secured lock screen cannot be dismissed from here and still fails the
+     * landing wait, with the window dump showing the lock screen.
+     */
+    fun wakeScreen(device: UiDevice) {
+        device.wakeUp()
+        device.executeShellCommand("wm dismiss-keyguard")
     }
 
     /**
@@ -202,7 +215,7 @@ internal object DeviceBenchmark {
      */
     fun signInOnce(device: UiDevice) {
         // The same state macrobenchmark's own setup reaches: screen on, launcher in front.
-        device.wakeUp()
+        wakeScreen(device)
         device.pressHome()
         launchDeepLink(device, "home")
         if (!device.wait(Until.hasObject(By.textStartsWith("Big image")), SIGN_IN_TIMEOUT_MS)) {
