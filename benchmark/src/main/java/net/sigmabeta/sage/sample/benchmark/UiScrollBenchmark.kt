@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.benchmark
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.benchmark.ExperimentalBenchmarkConfigApi
 import androidx.benchmark.json.BenchmarkData
 import androidx.benchmark.macro.CompilationMode
@@ -117,6 +118,10 @@ class UiScrollBenchmark {
                 // the benchmark exercises the same deep-link path a user would.
                 DeviceBenchmark.launchDeepLink(device, scenario.route)
                 scenario.awaitContent(this)
+                // The landing signals appear before the screen stops changing (an enter transition,
+                // images loading), and the gesture's position check compares against where the
+                // scroller was when the warm-up began. Start only once it holds still.
+                scenario.awaitSettled(this)
                 // One unmeasured cycle loads the screen's images, so every measured iteration starts
                 // from the same cache state instead of only the first one paying for the loads.
                 scenario.gesture(this, WARM_UP_CYCLES)
@@ -192,9 +197,62 @@ class UiScrollBenchmark {
                 device.waitForIdle()
             }
         }
+
+        /**
+         * Waits until the outer vertical scroller's position fingerprint has not changed for
+         * [SETTLE_QUIET_MS], so a late image, an enter transition or a recomposition cannot move it
+         * between the position the gesture records and the one it checks. Bounded by
+         * [SETTLE_TIMEOUT_MS]; on timeout it keeps the same window dump and screenshot a missed
+         * landing keeps and fails with the last two fingerprints. Each change is logged, so a run
+         * shows what was still moving.
+         */
+        fun awaitSettled(scope: MacrobenchmarkScope) {
+            with(scope) {
+                val start = System.nanoTime()
+                var last: List<String>? = null
+                var lastChange = start
+                var previous: List<String>? = null
+                while (true) {
+                    val now = System.nanoTime()
+                    val current = runCatching { withScroller(::verticalScroller, ::positionOf) }.getOrNull()
+                    if (current != last) {
+                        if (current != null && last != null) {
+                            Log.i(
+                                "SageBench",
+                                "[bench] settle route=$route ms=${(now - start) / NANOS_PER_MILLI} " +
+                                    positionDiff(last, current),
+                            )
+                        }
+                        previous = last ?: previous
+                        last = current
+                        lastChange = now
+                    } else if (current != null && (now - lastChange) / NANOS_PER_MILLI >= SETTLE_QUIET_MS) {
+                        return
+                    }
+                    if ((now - start) / NANOS_PER_MILLI > SETTLE_TIMEOUT_MS) break
+                    Thread.sleep(SETTLE_POLL_MS)
+                }
+                runCatching {
+                    device.dumpWindowHierarchy(DeviceBenchmark.artifactFile("failure-$testName.xml"))
+                }
+                runCatching {
+                    device.takeScreenshot(DeviceBenchmark.artifactFile("failure-$testName.png"))
+                }
+                error(
+                    "Screen '$route' kept changing for ${SETTLE_TIMEOUT_MS} ms and never held still for " +
+                        "${SETTLE_QUIET_MS} ms: " +
+                        (if (last != null && previous != null) positionDiff(previous, last) else "no readable position"),
+                )
+            }
+        }
     }
 
     private companion object {
+        const val SETTLE_QUIET_MS = 1_000L
+        const val SETTLE_POLL_MS = 200L
+        const val SETTLE_TIMEOUT_MS = 20_000L
+        const val NANOS_PER_MILLI = 1_000_000L
+
         const val NAV_TIMEOUT_MS = 10_000L
         const val SCENARIO_ARG = "scenario"
         const val SCROLL_CYCLES = 3
