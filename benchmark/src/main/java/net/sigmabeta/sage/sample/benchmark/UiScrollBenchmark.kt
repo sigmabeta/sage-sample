@@ -417,6 +417,11 @@ class UiScrollBenchmark {
          */
         fun MacrobenchmarkScope.checkReturned(what: String, start: List<String>, whenChecked: String) {
             val now = withScroller(::verticalScroller, ::positionOf)
+            if (now != start) {
+                // Keep the screen the check disagreed with, like a missed landing does.
+                runCatching { device.dumpWindowHierarchy(DeviceBenchmark.artifactFile("failure-position.xml")) }
+                runCatching { device.takeScreenshot(DeviceBenchmark.artifactFile("failure-position.png")) }
+            }
             check(now == start) { "$what did not return to where it started $whenChecked: ${positionDiff(start, now)}" }
         }
 
