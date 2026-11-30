@@ -195,9 +195,10 @@ internal object DeviceBenchmark {
      * Signs the Demo account in by launching Home once, and waits until Home's first content shows.
      *
      * The first sign-in on an install runs PBKDF2 (600k rounds), which would land inside the first
-     * measured startup. Doing it here stores the Session, so every measured launch afterwards finds
-     * it at the startup check and the startup axis excludes the hashing. A no-op once signed in
-     * beyond the cost of one launch.
+     * measured startup. Doing it stores the Session, so every measured launch afterwards finds it at
+     * the startup check and the startup axis excludes the hashing. Call it after the library's
+     * compilation reset, which reinstalls the app and so discards any earlier Session. A no-op once
+     * signed in beyond the cost of one launch.
      */
     fun signInOnce(device: UiDevice) {
         // The same state macrobenchmark's own setup reaches: screen on, launcher in front.
