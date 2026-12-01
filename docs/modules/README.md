@@ -52,8 +52,11 @@ coordinates resolve to the included projects automatically.
 | [`:features:search:screenshot`](features-search-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Search |
 | [`:features:settings`](features-settings.md) | KMP feature | Preferences, demo controls, reset action, About rows |
 | [`:features:settings:screenshot`](features-settings-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Settings |
-| [`:testing:perfbench-core`](testing-perfbench-core.md) | KMP library | Shared performance-result schema, scenario ids, report math and diff contract |
-| [`:testing:perfbench`](testing-perfbench.md) | JVM tool | The result-diff CLI the baseline gate scripts call |
+
+The benchmark harness is not a sample module: the schema and diff CLI (`:sage:testing:perfbench-core`,
+`:sage:testing:perfbench`), the on-device driver (`:sage:testing:perfbench-device`) and the shared
+device script (`sage/testing/perfbench/scripts/device-common.sh`) live in SAGE, and `:benchmark`
+supplies only the sample's Scenarios. See [`:benchmark`](benchmark.md).
 
 The root project (`build.gradle.kts`) has no sources. It declares the plugins SAGE's convention
 plugins apply by id with `apply false`, so their runtime is on the shared build classpath, and pins

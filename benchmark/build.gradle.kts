@@ -57,8 +57,9 @@ dependencies {
     implementation(libs.androidx.test.runner)
     implementation(libs.androidx.test.uiautomator)
     implementation(libs.androidx.benchmark.macro.junit4)
-    // The shared result schema, fingerprint, report math and diff contract.
-    implementation(projects.testing.perfbenchCore)
+    // SAGE's device-side benchmark driver: gestures, launching, measuring and writing the result.
+    // It exports the macrobenchmark / UiAutomator / test-runner libraries the Scenarios use.
+    implementation(libs.sage.testing.perfbenchDevice)
     // `SampleDeepLink.SCHEME`, so the benchmark starts the app through the same scheme it registers
     // rather than a copy that can drift.
     implementation(projects.core.nav)
