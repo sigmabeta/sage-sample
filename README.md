@@ -102,7 +102,7 @@ Screenshots have their own loop:
 ```bash
 ./gradlew verifyPaparazziDebug                  # check the committed goldens
 ./gradlew recordPaparazziDebug                  # re-record after an intentional UI change
-scripts/dev/paparazzi-diff.sh                   # rank changed goldens + write golden|new|diff montages
+scripts/dev/paparazzi-diff.sh                   # rank changed goldens + write golden|diff|new montages
 scripts/dev/paparazzi-diff.sh --top 10 --keep   # keep the re-render for review
 ```
 
@@ -354,7 +354,7 @@ not depend on time, DI, or the demo delay. Fixtures get their domain rows from
 Goldens live beside the test in `src/test/snapshots/images/` and are Git LFS objects. CI checks them
 out with LFS and runs `verifyPaparazziDebug`; the generic `test` task excludes the screenshot
 modules so only that task owns the goldens. `scripts/dev/paparazzi-diff.sh` re-renders, ranks the
-changed goldens by pixel difference, and writes `golden | new | diff` montages under
+changed goldens by pixel difference, and writes `golden | diff | new` montages under
 `build/paparazzi-review/`.
 
 ### Dependency injection — Metro, not Hilt

@@ -126,8 +126,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `:core:ui:previews` — never collected from a ViewModel or repository, so the golden cannot drift
   with time, DI, or the demo delay. Text and theme come from the shared modules, not a per-module
   map. Add a state by adding a `@DevicePreviews` composable plus a matching `@Test`; verify with
-  `./gradlew verifyPaparazziDebug`, re-record deliberately with `recordPaparazziDebug`, and review
-  the diff with `scripts/dev/paparazzi-diff.sh`.
+  `./gradlew verifyPaparazziDebug`, re-record deliberately with `recordPaparazziDebug`.
+  **Presenting screenshots to the user for review:** run `scripts/dev/paparazzi-diff.sh` and follow
+  [`sage/CODING_STANDARDS.md`](sage/CODING_STANDARDS.md#presenting-screenshots-for-review).
 - **Generated bitmaps are placeholder art:** `:core:bitmaps` serves `@Preview`s and
   `generated://` Coil requests (seeded by the URL's scheme/authority/path; `?width=&height=`
   picks the size without changing the art). Don't treat them as real image content; add a
