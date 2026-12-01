@@ -7,8 +7,30 @@ An Android Test (`com.android.test`) module that macrobenchmarks the installed `
 It instruments the real APK from outside (self-instrumenting, `targetProjectPath = :apps:android`):
 one test scrolls each core surface and records frame timing + the Compose trace sections each screen
 emits (`ui` axis); another measures cold and warm startup up to first content (`startup` axis). Each
-assembles a perfbench result (device fingerprint + axis) with
-`:testing:perfbench-core`. It is a leaf — nothing depends on it.
+reports a perfbench result (device fingerprint + axis). It is a leaf — nothing depends on it.
+
+## What is here, and what is SAGE's
+
+The module holds only what is the sample's: the app under test, the Scenario ids and each Scenario's
+recipe (`SampleSuite`), and two test classes that hand them to SAGE's driver. Everything generic lives
+in SAGE (`sage/testing/`), reached through the included build:
+
+| Piece | Where | Role |
+|---|---|---|
+| `:sage:testing:perfbench-device` | SAGE | The device-side driver (`DeviceBench`): wakes and locks the phone, launches and settles a screen, no-fling strokes with position checks, measures, writes `results-<axis>.json`, progress logging. This module depends on it as `libs.sage.testing.perfbenchDevice`. |
+| `:sage:testing:perfbench-core` | SAGE | The result schema, report math, diff guards and Baseline merge. |
+| `:sage:testing:perfbench` | SAGE | The diff / baseline / label CLI (`:sage:testing:perfbench:run`) and the shared device script `scripts/device-common.sh`. |
+| `scripts/benchmark/device-<axis>.sh` | here | One thin wrapper per axis: sets `ROOT`, `AXIS`, `TEST_CLASS`, `BENCHMARK_TASK`, `ADDITIONAL_OUT` and `BASELINE_ENV_VAR=SAGE_SAMPLE_PERF_BASELINE`, then sources SAGE's script. |
+
+The harness's own docs are in SAGE (`testing/perfbench*/README.md`). A change to how gestures,
+settling, result writing or the gate work is a change in SAGE, not here. Its host tests (schema, CLI,
+device logic, and the device script against stub `adb`/`gradlew`; the last needs `bash` and `jq`) run
+in this repo's `unit-test` check:
+
+```sh
+./gradlew :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test \
+  :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
+```
 
 There is deliberately **no audio axis and no corpus**: the sample's demo content is deterministic,
 so a benchmark only needs the app and a device.
@@ -26,7 +48,7 @@ plugins {
 The sample already deep-links every screen (`sagesample://browse/list-items`), so each UI scenario
 starts on the surface it measures instead of driving the navigation UI. The route is the same one a
 user would follow, and the setup runs outside the measured block, so navigation adds no frames to
-the result. `DeviceBenchmark` builds the URI from `:core:nav`'s `SampleDeepLink.SCHEME`, so the
+the result. `SampleSuite` builds the URI from `:core:nav`'s `SampleDeepLink.SCHEME`, so the
 benchmark and the app's manifest cannot drift.
 
 The launch itself is a shell `am start -W -f 0x10008000 …` rather than
@@ -40,7 +62,7 @@ signal.
 
 The app's Sign-in gate would show Login to a fresh install, so every launch passes the
 benchmark-build-only extra `sagesample.benchmark.signIn=demo` (an `am start --es` for deep links,
-an intent extra for the startup launch). The startup axis also signs in once with `DeviceBenchmark.signInOnce`, and where matters: the
+an intent extra for the startup launch). The startup axis also signs in once (`SampleSuite`'s `Seed`, which the library runs), and where matters: the
 library's compilation reset (`CompilationMode.DEFAULT`) **reinstalls the app** before the first
 iteration (logcat shows `Reinstalling` / `Uninstalling` and the app's uid changes), which discards any
 stored Session. A sign-in made before `macrobenchmarkWithStartupMode` is therefore lost, and the first
@@ -103,8 +125,8 @@ the `SageBench` tag:
 adb logcat -s SageBench
 ```
 
-Each test emits a `begin test=<name>` / `end test=<name> ms=<millis>` pair (the end is emitted from a
-`finally`); inside a test, each scenario is a `section=<id>` begin/end pair with its wall duration.
+Each scenario emits a `begin test=<testName>` / `end test=<testName> ms=<millis>` pair (the end is
+emitted from a `finally`) around a `section=<id>` begin/end pair with its wall duration.
 A ~15-minute scenario run is otherwise silent between `TestRunner: started` and
 `TestRunner: finished`.
 
@@ -175,7 +197,9 @@ ANDROID_SERIAL='<adb serial>' ./gradlew --no-daemon :benchmark:connectedBenchmar
 ```
 
 Run a single UI scenario — the fast way to tune one device recipe without paying for the whole suite
-(the `scenario` argument takes a `UiScenario` id, e.g. `ui.grid_of_images_scroll`):
+(the `scenario` argument takes a Scenario id, e.g. `ui.grid_of_images_scroll`; the long form
+`net.sigmabeta.sage.perfbench.scenario` is the same argument). `scripts/benchmark/device-ui.sh --scenario <id>`
+does this on every attached device, but never compares or records:
 
 ```sh
 ANDROID_SERIAL='<adb serial>' ./gradlew --no-daemon :benchmark:connectedBenchmarkAndroidTest \
@@ -193,9 +217,11 @@ Gradle, but logcat shows the cause: the compilation-mode reset, a profile-instal
 never answered, or an exception in the app's `Application.onCreate`. Each test's result, its
 `additionaltestoutput.benchmark.message.*.txt`, and the per-iteration Perfetto traces land under
 `benchmark/build/outputs/connected_android_test_additional_output/<device>/`. A scenario that fails
-to reach its landing screen also writes `failure-<scenario>.xml` (the window hierarchy) and
-`failure-<scenario>.png` (a screenshot) there, so the screen it actually showed is recoverable
-without re-running on the device.
+to reach its landing screen (or fails any other way) also writes `failure-<testName>.xml` (the window
+hierarchy) and `failure-<testName>.png` (a screenshot) there, so the screen it actually showed is
+recoverable without re-running on the device. A run writes `results-<axis>.json` only when every
+selected scenario completed (SAGE's "all or nothing" rule), so a failed scenario shows up as a missing
+result, not a partial one.
 
 ## UI scenarios
 
@@ -249,7 +275,7 @@ toward the end never returns to the top, so the hero stays disposed and its trac
 ## Device-driver gotchas
 
 - **A sleeping phone shows its lock screen.** The deep link then never reaches a landing. Each setup
-  wakes the screen and runs `wm dismiss-keyguard` (`DeviceBenchmark.wakeScreen`); a PIN-locked phone
+  wakes the screen and runs `wm dismiss-keyguard` (`wakeScreen` in SAGE's `perfbench-device`); a PIN-locked phone
   still fails the landing wait, and the window dump shows the lock screen.
 Each of these cost a device run to find; they are the traps in the `androidx.test.uiautomator`
 driver the scenarios use:
@@ -295,15 +321,15 @@ the browser are no-ops.
 
 | File | What it is |
 | --- | --- |
-| `DeviceBenchmark.kt` | Shared device plumbing: target package, iteration count, device fingerprint facts, the deep-link intent builder, the per-axis result sink, and the `SageBench`-tagged progress logging. |
-| `UiScrollBenchmark.kt` | `scrollScenarios` — WARM-startup benchmark that deep-links to each surface, scrolls its vertical list, then maps every scenario into one perfbench `results-ui.json`. A `scenario` instrumentation argument narrows it to one scenario. |
-| `StartupBenchmark.kt` | `coldAndWarmStartup` — measures cold and warm launches up to first content and reports time-to-first-content percentiles, written to `results-startup.json`. |
+| `SampleSuite.kt` | The sample's part: the app under test (package, deep-link scheme, the sign-in launch extra), the Scenario ids, and each Scenario's recipe (start, landing signal, trace sections, gesture), plus the startup sign-in `Seed`. |
+| `UiScrollBenchmark.kt` | `scrollScenarios` — hands the `ui` Scenarios to SAGE's `DeviceBench`, which deep-links to each surface, scrolls and writes one perfbench `results-ui.json`. A `scenario` instrumentation argument narrows it to one scenario. |
+| `StartupBenchmark.kt` | `coldAndWarmStartup` — hands the `startup` Scenarios to `DeviceBench`: cold and warm launches up to first content, time-to-first-content percentiles written to `results-startup.json`. |
 
 ## Module facts
 
 - **Targets:** Android only (instrumentation test, `minSdk 26` / `targetSdk 36`).
 - **Source set:** `src/main/java`.
-- **Dependencies:** `:testing:perfbench-core` (the result schema / math) and `:core:nav`
-  (`SampleDeepLink.SCHEME`). Test libs: `androidx.test.ext.junit`,
+- **Dependencies:** SAGE's `:testing:perfbench-device` (driver; exports the macrobenchmark /
+  UiAutomator / test-runner libraries) and `:core:nav` (`SampleDeepLink.SCHEME`). Test libs: `androidx.test.ext.junit`,
   `androidx.test.runner`, `androidx.test.uiautomator`, `androidx.benchmark.macro.junit4`.
 - **Not a SAGE convention module:** it applies ktlint/detekt itself so its Kotlin is linted.

@@ -114,8 +114,8 @@ produces an unsigned artifact that must be signed before installing.
 A device macrobenchmark suite (`:benchmark`) measures UI scroll and app startup on the installed
 `benchmark` build of `:apps:android`. UI scenarios use the app's own deep links, so each one starts
 directly on the screen it measures. Results are written as `results-ui.json` / `results-startup.json`
-in the run's additional test output directory; `:testing:perfbench-core` owns the schema and
-`:testing:perfbench` the result diff.
+in the run's additional test output directory. The harness (device driver, schema, result diff and the
+shared device script) is SAGE's `testing/perfbench*`; the sample supplies only its Scenarios.
 
 ```bash
 ./gradlew :benchmark:connectedBenchmarkAndroidTest       # both axes on every attached device
@@ -281,12 +281,10 @@ features/settings/screenshot/  Paparazzi goldens for Settings
 features/componentlibrary/  SAGE component gallery (debug tool) plus the sample's form rows as extras
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
-  DeviceBenchmark.kt        fingerprint, deep-link launcher, per-axis result sink, progress logging
+  SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
-testing/perfbench-core/     shared result contract: schema, scenarios, report math, diff guards
-testing/perfbench/          diff CLI over two result files (the baseline gate reads its JSON)
-scripts/benchmark/          per-axis device gates (device-ui.sh, device-startup.sh)
+scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review
 CODING_STANDARDS.md         review-time rules (closed-set tests, intent mapping, text)
 detekt-config.yml           ruleset read by the SAGE base plugins

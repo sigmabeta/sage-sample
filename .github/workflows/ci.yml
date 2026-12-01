@@ -73,7 +73,8 @@ jobs:
           :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest
           :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest
           :features:settings:jvmTest
-          :testing:perfbench-core:jvmTest :testing:perfbench:test
+          :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test
+          :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
           :apps:server:test --continue
           --build-cache --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
