@@ -19,7 +19,7 @@ in SAGE (`sage/testing/`), reached through the included build:
 |---|---|---|
 | `:sage:testing:perfbench-device` | SAGE | The device-side driver (`DeviceBench`): wakes and locks the phone, launches and settles a screen, no-fling strokes with position checks, measures, writes `results-<axis>.json`, progress logging. This module depends on it as `libs.sage.testing.perfbenchDevice`. |
 | `:sage:testing:perfbench-core` | SAGE | The result schema, report math, diff guards and Baseline merge. |
-| `:sage:testing:perfbench` | SAGE | The diff / baseline / label CLI (`:sage:testing:perfbench:run`) and the shared device script `scripts/device-common.sh`. |
+| `:sage:testing:perfbench` | SAGE | The diff / baseline CLI (`:sage:testing:perfbench:run`) and the shared device script `scripts/device-common.sh`. |
 | `scripts/benchmark/device-<axis>.sh` | here | One thin wrapper per axis: sets `ROOT`, `AXIS`, `TEST_CLASS`, `BENCHMARK_TASK`, `ADDITIONAL_OUT` and `BASELINE_ENV_VAR=SAGE_SAMPLE_PERF_BASELINE`, then sources SAGE's script. |
 
 The harness's own docs are in SAGE (`testing/perfbench*/README.md`). A change to how gestures,
@@ -51,26 +51,17 @@ user would follow, and the setup runs outside the measured block, so navigation 
 the result. `SampleSuite` builds the URI from `:core:nav`'s `SampleDeepLink.SCHEME`, so the
 benchmark and the app's manifest cannot drift.
 
-The launch itself is a shell `am start -W -f 0x10008000 …` rather than
-`MacrobenchmarkScope.startActivityAndWait`: the latter additionally polls `dumpsys gfxinfo` for a
-new frame, and on the OnePlus 7 Pro (API 30) that poll never sees one and throws "Unable to confirm
-activity launch completion" even though the app is up. `-W` still waits for the start to be accepted,
-and the scenario's own landing wait (title/content plus the screen's scrollable) is the completion
-signal.
+How a launch is made (a shell `am start -W`, not `startActivityAndWait`, and why) is in SAGE's
+[`perfbench-device` README](../../sage/testing/perfbench-device/README.md).
 
 ## Signed in
 
 The app's Sign-in gate would show Login to a fresh install, so every launch passes the
 benchmark-build-only extra `sagesample.benchmark.signIn=demo` (an `am start --es` for deep links,
-an intent extra for the startup launch). The startup axis also signs in once (`SampleSuite`'s `Seed`, which the library runs), and where matters: the
-library's compilation reset (`CompilationMode.DEFAULT`) **reinstalls the app** before the first
-iteration (logcat shows `Reinstalling` / `Uninstalling` and the app's uid changes), which discards any
-stored Session. A sign-in made before `macrobenchmarkWithStartupMode` is therefore lost, and the first
-measured cold launch paid for PBKDF2 (about 5 s against about 0.6 s on a Pixel 3 XL). So the sign-in
-runs in the `setupBlock` of the first iteration, after the reset; for `COLD` it is followed by
-`killProcess()` and `dropKernelPageCache()` so the measured launch still starts from a dead process
-and cold caches. Measured launches then find the stored Session at the gate's startup check, and all
-five samples are kept.
+an intent extra for the startup launch). The startup axis also signs in once, in `SampleSuite`'s
+`Seed`, which SAGE's driver runs after the compilation reset (that reset reinstalls the app and
+discards any earlier Session; see "Post-reset seed" in the `perfbench-device` README). The seed
+launches Home through SAGE's `launchChecked`.
 
 ## What this builds / how to run it
 
@@ -118,17 +109,8 @@ a phone whose settings you need to keep.
 
 ## Progress logging
 
-A device run is otherwise a black box, so each axis logs begin/end and per-scenario sections with
-the `SageBench` tag:
-
-```sh
-adb logcat -s SageBench
-```
-
-Each scenario emits a `begin test=<testName>` / `end test=<testName> ms=<millis>` pair (the end is
-emitted from a `finally`) around a `section=<id>` begin/end pair with its wall duration.
-A ~15-minute scenario run is otherwise silent between `TestRunner: started` and
-`TestRunner: finished`.
+A device run logs begin/end and per-scenario sections under the `SageBench` tag:
+`adb logcat -s SageBench`.
 
 ## Gating a regression (`scripts/benchmark/device-<axis>.sh`)
 
@@ -240,67 +222,15 @@ deep link, landing signal, gesture, and trace-section set:
 fits a phone viewport, so the screen has nothing to scroll and every measurement would be idle.
 Home's horizontal row and Content detail cover the image-list surface.
 
-Every scenario is a **fixed workload**: the same strokes from the same offset on every pass. A
-stroke is a `UiObject2.scroll` of a set share of the scroller at 1200 dp/s, which holds still before
-lifting, so the release has no velocity and nothing flings. The stroke back is longer than the
-stroke out (60% then 80% vertically, 70% then 90% across Home's row), so it stops against the
-list's start edge, the same place every cycle; equal strokes are not quite symmetric. Each cycle
-must end where it started (the scroller shows the same texts at the same offsets), or the run fails
-rather than record a different workload. Strokes keep a margin from the screen edges, where the
-system gesture zones are. One unmeasured cycle in the
-`setupBlock` loads the screen's images first, so every measured iteration starts from the same
-cache state.
-
-That cycle starts only after the screen has **settled**: `awaitSettled` polls the outer scroller's
-position fingerprint (the same one `checkReturned` compares) every 200 ms and returns once it has not
-changed for 1 s, bounded at 20 s. The landing signals appear before the screen stops moving: Content
-detail's title and rows arrive after its `Back` button, an enter transition shifts offsets by a few
-pixels, and Home's hero node can appear after the landing text. Reading the start position too early
-made the exact-equality check fail in the warm-up cycle with a node "only now" or an offset a few
-pixels off. Each change seen while waiting is logged (`adb logcat -s SageBench`, `settle route=…`);
-on a timeout the wait writes the window dump and screenshot and names the last difference. Tolerances
-are unchanged. A failed position check also keeps `failure-position.xml` / `.png`.
-
-The scenarios used to stroke with `device.drag`, which moves in a few steps and lifts at full
-speed: the list flung, the next drag caught it at a random offset, and one commit's frame counts
-varied by up to 45% between nightlies. Flings are no better on these short screens: a fling waits
-for accessibility scroll events, so at the end of a screen it times out (10 s per attempt) without
-moving the list. Home additionally needs its horizontal row exercised: its two-row stable plan is
-already fully composed after landing, so a vertical-only gesture records no image sections.
+Every scenario is a **fixed workload**: the same no-fling strokes from the same offset on every
+pass, each cycle returning to where it started or the run fails, after one unmeasured warm-up cycle
+and a wait for the screen to settle. How strokes, position checks and settling work is SAGE's
+(`perfbench-device` README); this module only chooses the strokes (60% then 80% vertically, 70% then
+90% across Home's row).
 
 `ui.content_detail_scroll` uses a known generated Content ID rather than whichever item was opened
 last, so the route is stable. The symmetric stroke matters on a long page: a gesture that only heads
 toward the end never returns to the top, so the hero stays disposed and its trace reads zero.
-
-## Device-driver gotchas
-
-- **A sleeping phone shows its lock screen.** The deep link then never reaches a landing. Each setup
-  wakes the screen and runs `wm dismiss-keyguard` (`wakeScreen` in SAGE's `perfbench-device`); a PIN-locked phone
-  still fails the landing wait, and the window dump shows the lock screen.
-Each of these cost a device run to find; they are the traps in the `androidx.test.uiautomator`
-driver the scenarios use:
-
-- **`UiDevice.executeShellCommand` does not strip shell quotes.** A quoted `-d "sagesample://…"`
-  arrives at `am` with the quotes as part of the data and the intent fails to resolve
-  (`unable to resolve Intent … dat="sagesample://…"`). Pass an unquoted URI; a route has no shell
-  metacharacters.
-- **`macrobenchmark`'s `startActivityAndWait` can fail after the app is up.** It also polls
-  `dumpsys gfxinfo` for a new frame, and the OnePlus 7 Pro on API 30 never reports one, throwing
-  "Unable to confirm activity launch completion". The UI setup uses a shell `am start -W` and the
-  scenario's own landing wait instead.
-- **`fling` waits for accessibility scroll events.** At the end of a screen (or when the list cannot
-  move) it times out rather than no-op'ing, so a fling-based gesture can spend seconds idle and
-  compose nothing.
-- **`device.drag` flings.** It moves in a few steps and lifts at full speed, so the list keeps moving
-  after the gesture and the next one starts from a random offset. The scenarios use
-  `UiObject2.scroll` with a speed, which holds still before lifting.
-- **`Direction` means different things per call.** `UiObject2.scroll` and `fling` name where the
-  *content* goes: `DOWN` moves toward the end. `swipe` names where the *finger* goes: `UP` moves
-  toward the end. Getting it backwards is a silent no-op at the top.
-- A trace section is recorded only when its composable **enters composition**. To measure a page's
-  images, scroll a bounded distance toward the end and back so they leave and re-enter.
-- Tune **one scenario at a time** with `-P…scenario=<id>`: the full suite resets compilation per
-  scenario (~15–20 min).
 
 ## Startup scenarios
 

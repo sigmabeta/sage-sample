@@ -136,9 +136,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   sample's Scenarios and drives them with SAGE's `:testing:perfbench-device`, which writes one
   `results-<axis>.json` per axis (schema: `:sage:testing:perfbench-core`); the thin
   `scripts/benchmark/device-<axis>.sh` wrappers run SAGE's shared device script, which diffs it
-  against a local, never-committed baseline. Don't re-add harness code here; change it in SAGE. UI scenarios must start through the app's deep link
-  (`sagesample://<route>`) rather than clicking through navigation, and there is no audio axis or
-  media corpus. `TraceSection` is real on Android (Perfetto) and no-op on desktop/JS.
+  against a local, never-committed baseline. Don't re-add harness code here; change it in SAGE.
+  UI scenarios must start through the app's deep link (`sagesample://<route>`) rather than clicking
+  through navigation, and there is no audio axis or media corpus. `TraceSection` is real on Android (Perfetto) and no-op on desktop/JS.
 - **Search:** use `git grep`/`rg`; when using `find`/`grep`, prune `build/` and `.gradle/`.
   Generated Android lint/dependency XML is enormous.
 
@@ -234,8 +234,8 @@ See [`README.md § Layout`](README.md#layout) for the file-by-file map. Top leve
 macrobenchmarks), `core/bitmaps/` (KMP Compose preview art), `core/ui/components/api/` (sample-owned
 rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
-and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device-gate wrappers), `scripts/ci/verify.sh`
-(CI mirror), `scripts/dev/` (agent tooling), `docs/agents/` (domain docs), `sage/` (submodule).
+and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device-gate
+wrappers), `scripts/ci/verify.sh` (CI mirror), `scripts/dev/` (agent tooling), `docs/agents/` (domain docs), `sage/` (submodule).
 
 ## Agent skills
 

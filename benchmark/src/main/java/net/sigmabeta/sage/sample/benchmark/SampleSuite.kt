@@ -11,6 +11,7 @@ import net.sigmabeta.sage.perfbench.device.StartupSpec
 import net.sigmabeta.sage.perfbench.device.Stroke
 import net.sigmabeta.sage.perfbench.device.StrokeDirection
 import net.sigmabeta.sage.perfbench.device.UiSpec
+import net.sigmabeta.sage.perfbench.device.launchChecked
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
 
 /**
@@ -71,7 +72,7 @@ internal object SampleSuite {
     ) { scope ->
         // The same state macrobenchmark's own setup reaches: screen on (the library wakes it), launcher in front.
         scope.device.pressHome()
-        scope.device.executeShellCommand(app.launchCommand(StartPoint.DeepLink("home")))
+        scope.launchChecked(app, StartPoint.DeepLink("home"))
     }
 
     val uiScenarios = listOf(
