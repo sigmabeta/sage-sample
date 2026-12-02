@@ -11,8 +11,8 @@ import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.BluntHatchet
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.JvmBuildInfo
@@ -36,10 +36,10 @@ object JvmSampleBindings {
     @SingleIn(AppScope::class)
     fun provideStringProvider(): StringProvider = SampleStringProvider
 
-    /** Silent logger: the sample has no logcat, and desktop analytics are no-ops. */
+    /** Logs to stdout/stderr (WARN and above to stderr); desktop analytics are no-ops. */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = BluntHatchet()
+    fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -97,6 +97,7 @@ object JvmSampleBindings {
     fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
         CoroutineScope(dispatchers.computation)
 
+    private const val HATCHET_TAG = "SageSample"
     private const val DATABASE_FILE_NAME = "sage-sample.db"
 
     private fun settingsFile(): File {

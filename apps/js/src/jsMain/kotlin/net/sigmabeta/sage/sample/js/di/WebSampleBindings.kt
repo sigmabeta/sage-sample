@@ -18,7 +18,7 @@ import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.BasicHatchet
+import net.sigmabeta.sage.logging.ConsoleHatchet
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.js.navigation.BrowserHistoryNavigation
@@ -47,7 +47,7 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = BasicHatchet()
+    fun provideHatchet(): Hatchet = ConsoleHatchet("SageSample")
 
     @Provides
     @SingleIn(AppScope::class)
