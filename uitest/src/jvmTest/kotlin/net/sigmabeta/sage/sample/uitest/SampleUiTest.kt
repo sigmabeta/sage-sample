@@ -2,17 +2,19 @@ package net.sigmabeta.sage.sample.uitest
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
@@ -110,11 +112,25 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
         compose.onNode(hasText(text(destination.label)) and isTab).assertIsSelected()
     }
 
+    /**
+     * Clicks the top-bar button announced as [description] through its click action, the way an
+     * accessibility service does, rather than with a touch. On a phone the bar collapses while the
+     * content scrolls (an assertion that scrolls to a row is enough), which clips its buttons to
+     * nothing: a touch at the button's centre then lands on whatever is under it. The bar comes back
+     * on the next route change, which the assertions after a pop check.
+     */
     private fun clickDescribed(description: String) {
         pauseForObservation()
-        compose.onAllNodes(hasContentDescription(description)).onFirst().performClick()
+        compose.onNode(hasContentDescription(description) and hasClickAction())
+            .performSemanticsAction(SemanticsActions.OnClick)
+        // A semantics action pumps no frames, so move the clock on for the navigation to settle.
+        compose.mainClock.advanceTimeBy(CLICK_SETTLE_MS)
         compose.waitForIdle()
     }
 
     private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+
+    private companion object {
+        const val CLICK_SETTLE_MS = 2_000L
+    }
 }

@@ -46,6 +46,13 @@ A test-only module: no main source, and nothing depends on it. It is built from 
   tabs, rather than SAGE's `assertTitle(String)`.
 - Phone and desktop layouts differ (one column and a bottom bar against columns and a rail). Wait for
   and assert content near the top first, and let `assertSectionHeader` scroll to anything lower.
+- On a phone the top bar collapses while the content scrolls, and any assertion that scrolls to a
+  row is enough to collapse it. A collapsed bar clips its buttons, so a touch would miss them:
+  `navigateBack` and `openSettings` use the buttons' click action, as an accessibility service
+  does, and the bar is expected back after the next route change.
+- On a device the app under test must stay in the foreground and RESUMED for the whole run. A locked
+  phone or a screen that times out mid-run makes every query fail with "No compose hierarchies
+  found", whatever the spec does. Wake and unlock the phone and keep it awake while the run lasts.
 - Name specs without spaces: backtick names with spaces need minSdk 30 on the device tree.
 - Each spec gets a fresh graph, so nothing it changes reaches the next spec.
 
