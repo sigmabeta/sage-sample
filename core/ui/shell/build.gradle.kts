@@ -42,9 +42,11 @@ kotlin {
                 implementation(libs.sage.common.ui.components)
                 implementation(libs.sage.common.ui.iconsReal)
                 implementation(libs.sage.common.ui.listScreens)
+                // Per-screen ViewModel store and the screen lifecycle effect for Voyager screens.
+                implementation(libs.sage.common.ui.voyager)
 
-                // `LocalViewModelStoreOwner` (used by PerScreenViewModelStore) comes with
-                // Metrox's Compose artifact, which resolves the JetBrains lifecycle variant on JS.
+                // `metroViewModel()` comes with Metrox's Compose artifact, which resolves the
+                // JetBrains lifecycle variant on JS.
                 // Don't add Google's lifecycle-viewmodel-compose here: it publishes no JS variant.
                 implementation(libs.metrox.viewmodel.compose)
                 implementation(libs.androidx.lifecycle.runtimeCompose)

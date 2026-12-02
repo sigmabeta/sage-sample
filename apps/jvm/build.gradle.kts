@@ -47,8 +47,8 @@ dependencies {
     // Metro's ViewModel map (`ViewModelGraph`) and the factory installed above the window.
     implementation(libs.metrox.viewmodel)
     implementation(libs.metrox.viewmodel.compose)
-    // ViewModel + the per-screen `LocalViewModelStoreOwner` on desktop (Voyager only supplies
-    // one on Android, so the app wraps each screen itself — see PerScreenViewModelStore.kt).
+    // ViewModel + `LocalViewModelStoreOwner` for the window (the shell's SAGE
+    // `WithPerScreenViewModelStore` gives each screen its own store on desktop).
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.lifecycle.viewModelCompose)
     // Window-focus lifecycle owner for the screen foreground pair.

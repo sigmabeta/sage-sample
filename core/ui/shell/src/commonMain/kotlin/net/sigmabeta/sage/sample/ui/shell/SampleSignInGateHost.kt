@@ -33,6 +33,7 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.text
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
+import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
 
 /**
  * The Sign-in gate above the tabbed shell.
@@ -99,7 +100,7 @@ private fun SampleBlankSurface(onBack: () -> Unit) {
  * Login on its own: a title bar with no hamburger or back arrow, and no navigation bar or rail.
  *
  * [LoginScreen] gets its own root Voyager [Navigator], so its view model lives in a per-screen
- * store (wrapped by [LocalSampleScreenContainer] where the platform needs it) that is cleared when
+ * store (SAGE's `WithPerScreenViewModelStore`) that is cleared when
  * Login leaves composition. Login's one-shot events are not navigation: the gate follows the
  * identity seam instead, so they are dropped here.
  */
@@ -129,10 +130,9 @@ private fun SampleLoginSurface(onBack: () -> Unit) {
         ) { innerPadding ->
             Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
                 Navigator(screen = LoginScreen, onBackPressed = null) { navigator ->
-                    val screens = LocalSampleScreenContainer.current
                     val screen = navigator.lastItem
                     navigator.saveableState("login", screen) {
-                        screens.Content(screen) { screen.Content() }
+                        WithPerScreenViewModelStore(screen) { screen.Content() }
                     }
                 }
             }

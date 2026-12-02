@@ -52,7 +52,6 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 |---|---|
 | `platformBack` | `AndroidPlatformBack` (`ui/AndroidPlatformBack.kt`), an `androidx.activity.compose.BackHandler`. |
 | `interFontFamily` | the three Inter OTF weights from `res/font`. |
-| `screenContainer` | the default passthrough (Voyager already supplies per-screen stores). |
 | `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
 | `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents — a per-Activity source stops an outgoing shell consuming the next launch's route. |
 | `onOuterBack` | `finish()`. |
@@ -100,7 +99,7 @@ Coil core.
 The Android module has no unit tests of its own: the shared chrome and tab tests moved to
 `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
 `SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`, `ScreenLifecycleTest`) live once in
+`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in
 `:core:nav`.
 
 ## Verify

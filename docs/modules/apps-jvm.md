@@ -41,11 +41,10 @@ without a per-app copy.
 ## Desktop rendering differences
 
 - **Per-screen view models.** Voyager's per-screen `ViewModelStoreOwner` plumbing is Android-only. On
-  desktop every screen would share the window's store. The wrapper now lives in `:core:ui:shell`
-  (`PerScreenViewModelStore.kt`): it hangs a `ViewModelStore` off a Voyager `ScreenModel` (disposed
-  when the screen leaves the stack) and provides it as `LocalViewModelStoreOwner`.
-  `PerScreenSampleScreenContainer` supplies it to the shared shell, and `:apps:js` reuses the same
-  object.
+  desktop every screen would share the window's store. The shared shell wraps each screen in SAGE's
+  `WithPerScreenViewModelStore` (`:common:ui:voyager`), which hangs a `ViewModelStore` off a Voyager
+  `ScreenModel` (disposed when the screen leaves the stack) off Android, so desktop and web need no
+  app-side wrapper.
 - **Window focus lifecycle.** `ui/WindowFocusLifecycle.kt` builds a `LifecycleOwner` from window
   focus and passes it as `screenLifecycleOwner`, so the foreground `Resume`/`Pause` pair follows
   focus exactly as Android follows the activity.

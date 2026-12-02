@@ -23,8 +23,6 @@ kotlin {
                 api(libs.sage.common.list)
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.iconsApi)
-                // `foregroundActionFor` maps Lifecycle.Event, a multiplatform lifecycle type.
-                api(libs.androidx.lifecycle.common)
             }
         }
 

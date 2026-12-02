@@ -225,12 +225,9 @@ core/ui/shell/              KMP Compose app shell shared by every app
   SampleNavScaffold.kt      top bar + bottom bar/rail driven by WidthClass
   SampleTopBar.kt           title/back from the active screen's SAGE title state
   SampleChrome.kt           Compose chrome controller + locals (policy is in :core:nav)
-  ScreenLifecycle.kt        one foreground Resume/Pause pair per visible screen
   SamplePlatformBack.kt     platform Back seam (Android BackHandler, desktop keys/mouse)
-  SampleScreenContainer.kt  per-screen ViewModelStore seam (desktop + web implementation in the shell)
   SampleBrowserNavigation.kt  browser history seam (null on Android/desktop)
   SampleDeepLink.kt         native one-shot deep-link seam + the shared host-side source
-  PerScreenViewModelStore.kt  Voyager per-screen store used by desktop and web
   SampleNavHost.kt          also reports routes and applies browser-driven navigation
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
@@ -604,8 +601,8 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   passes the family in. Both choices live in `SampleSettingsManager`, outside any screen's view
   model.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
-  Desktop passes `DesktopSampleScreenContainer`, which hangs a store off a Voyager `ScreenModel`,
-  so a screen keeps its view model while it stays in the back stack and clears it when popped.
+  The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
+  hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
 - **Back and lifecycle:** `DesktopPlatformBack` feeds window Escape/Backspace and the mouse back

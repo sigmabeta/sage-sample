@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.IntOffset
 import cafe.adriel.voyager.core.stack.StackEvent
 import cafe.adriel.voyager.transitions.ScreenTransition
 import net.sigmabeta.sage.ui.vector
+import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
 
 /**
  * A top-level destination as a Voyager [Tab].
@@ -152,9 +153,9 @@ private val TAB_SWITCH_MAX_SLIDE = 400.dp
  * it (see [activeScreenFor]).
  *
  * `onBackPressed` routes platform Back through the shell's shared handler ([LocalSampleBackHandler])
- * and returns `false` to decline Voyager's own pop. Each screen is wrapped by the active
- * [LocalSampleScreenContainer]; Android passes screens straight through, desktop adds the
- * per-screen view-model store that Voyager supplies only on Android.
+ * and returns `false` to decline Voyager's own pop. Each screen is wrapped in SAGE's
+ * [WithPerScreenViewModelStore]: a passthrough on Android, where Voyager supplies per-screen stores,
+ * and a store held by a Voyager `ScreenModel` on desktop and web.
  *
  * A tab left through a switch reopens at its root (see [tabNavigatorSaver]) without the stack
  * being popped while the switch animates: the exit animation keeps showing the screen the user
@@ -189,8 +190,6 @@ private fun SampleTabContent(tab: SampleTab) {
                 activeTabNavigator.register(tab.key, navigator)
                 onDispose { activeTabNavigator.unregister(navigator) }
             }
-
-            val screens = LocalSampleScreenContainer.current
 
             // One scale for the whole move: the fade specs stretch linearly, and the spring's
             // natural period is stretched with them (see screenSlideSpec), so slowing the
@@ -231,7 +230,7 @@ private fun SampleTabContent(tab: SampleTab) {
                 // outgoing and the incoming screen get their own, which is what lets an image
                 // morph between them.
                 CompositionLocalProvider(LocalScreenTransitionScope provides this) {
-                    screens.Content(screen) {
+                    WithPerScreenViewModelStore(screen) {
                         screen.Content()
                     }
                 }

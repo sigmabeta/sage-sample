@@ -29,10 +29,7 @@ dependency. `jvmTest` holds the shared shell tests.
 | `SampleNavEffects.kt` | `LocalSampleNavEffects`: forwards a feature `SageEvent` into the app. |
 | `SampleNavScaffold.kt` / `SampleTopBar.kt` | Bottom bar vs. rail by width class; top bar title/leading affordance from the active screen's SAGE title state. |
 | `SampleChrome.kt` | Compose state: `SampleChromeController`, title-bar/width/chrome locals. Policy lives in `:core:nav`. |
-| `ScreenLifecycle.kt` | `LocalScreenLifecycleOwner` + `ScreenLifecycleEffect`: exactly one foreground `Resume`/`Pause` pair per visible screen. |
 | `SamplePlatformBack.kt` | `SamplePlatformBack` seam + `SampleSystemBack`; the app supplies the platform input. |
-| `SampleScreenContainer.kt` | `SampleScreenContainer` seam: wraps each screen with a per-screen ViewModel store where the navigator does not supply one. |
-| `PerScreenViewModelStore.kt` | `PerScreenSampleScreenContainer`: the desktop/web store (a Voyager `ScreenModel` owns the `ViewModelStore`). |
 | `SampleBrowserNavigation.kt` | Browser-history seam: the shell reports `SampleRoute`s and accepts deep links/`popstate` through `SampleShellNavigation`. Null on Android/desktop. |
 | `SampleDeepLink.kt` | Native deep-link seam: `SampleDeepLinkSource` (a pending route + `consume`) and the shared `MutableSampleDeepLinkSource` an Android/desktop host offers a decoded route to. Null on web. |
 | `jvmMain/GeneratedBitmapPreview.kt` | Desktop `@Preview` harness for `:common:images-coil` (SAGE) placeholder art. |
@@ -46,12 +43,16 @@ dependency. `jvmTest` holds the shared shell tests.
 | `identityRepository` (required) | graph's `IdentityRepository` (demo) | graph's `IdentityRepository` (demo on desktop, `RemoteIdentityRepository` on web) |
 | `interFontFamily` | `res/font` OTF family | classpath `fonts/` OTF family (desktop); default family (web) |
 | `platformBack` | `AndroidPlatformBack` (`BackHandler`) | `DesktopPlatformBack` (Escape/Backspace + mouse back) / `WebPlatformBack` (Escape) |
-| `screenContainer` | passthrough (Voyager supplies stores) | `PerScreenSampleScreenContainer` (store off a `ScreenModel`; desktop + web) |
 | `screenLifecycleOwner` | `null` → activity lifecycle | `rememberWindowFocusLifecycleOwner()` (desktop); composition owner on web |
 | `browserNavigation` | `null` | `null` (desktop) / `BrowserHistoryNavigation` (web) |
 | `deepLinkSource` | `MainActivity.deepLinks` (offered by that Activity's intents) | `MutableSampleDeepLinkSource` from the launch argument (desktop) / `null` (web) |
 
 `onOuterBack` is the policy's `Outer` branch: Android supplies `finish()`, desktop leaves it empty.
+
+Per-screen view-model stores and the foreground `Resume`/`Pause` pair come from SAGE's
+`:common:ui:voyager`: the tabs and the Login surface wrap every screen in `WithPerScreenViewModelStore`
+(a passthrough on Android, a `ScreenModel`-held store on desktop and web), `SampleApp` provides
+`screenLifecycleOwner` as `LocalScreenLifecycleOwner`, and `SampleListScreen` runs `ScreenLifecycleEffect`.
 
 ## Dependencies
 
@@ -60,7 +61,7 @@ Re-exported (`api`), because the apps consume these through the shell: `:core:na
 `:core:ui:components:api`, `:core:ui:theme:api`, `:common:images-coil` (SAGE), and every `:features:*` module
 (`:features:login` included)
 (so every app graph sees the contributed view models). Internal: SAGE `list`, `appcomm`,
-`ui.components`, `ui.iconsReal`, `ui.listScreens`, Metro's Compose resolver, Voyager
+`ui.components`, `ui.iconsReal`, `ui.listScreens`, `ui.voyager`, Metro's Compose resolver, Voyager
 navigator/screenmodel/tab-navigator/transitions, lifecycle-runtime-compose and coroutines. The
 desktop `jvmMain` source set adds `coil-compose` and the JetBrains `ui-tooling-preview` for the
 preview harness; the Android target uses the AndroidX BOM + preview artifact.
