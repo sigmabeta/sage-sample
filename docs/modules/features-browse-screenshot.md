@@ -24,7 +24,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Browse.kt` | The `@DevicePreviews` composable wrapping `BrowseState` in `ListScreenPreview`. |
-| `src/test/java/.../BrowseScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../BrowseScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (1 state × 12 device/theme configs). |
 
 ## Module facts

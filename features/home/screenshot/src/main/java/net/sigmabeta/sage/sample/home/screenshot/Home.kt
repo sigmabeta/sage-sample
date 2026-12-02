@@ -15,7 +15,7 @@ import net.sigmabeta.sage.sample.feature.home.HomeState
 import net.sigmabeta.sage.sample.models.HomeItem
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
-import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass

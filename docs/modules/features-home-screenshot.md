@@ -28,7 +28,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Home.kt` | The four `@DevicePreviews` composables and their hand-built `HomeState` fixtures. Section items come from `FakeModelGenerator().randomHomeItems(...)`; the shared generator turns their `screenshot://home/…` seeds into stable art. |
-| `src/test/java/.../HomeScreenshots.kt` | Parameterized Paparazzi test: one `@Test` per fixture, repeated over `INTERESTING_DEVICES`. |
+| `src/test/java/.../HomeScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: one `@Test` per fixture, repeated over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (4 states × 12 device/theme configs). |
 
 ## Using it

@@ -32,7 +32,7 @@ app.
 | File | What it is |
 |---|---|
 | `src/main/java/.../ContentDetail.kt` | The four `@DevicePreviews` composables and the `ContentDetail` fixture. |
-| `src/test/java/.../ContentDetailScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../ContentDetailScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (4 states × 12 device/theme configs). |
 
 ## Module facts
