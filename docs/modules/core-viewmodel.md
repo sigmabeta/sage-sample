@@ -1,7 +1,8 @@
 # `:core:viewmodel`
 
-The base class every feature screen's view model extends. It is the sample's replacement for
-SAGE's Dagger-era `ListViewModelBrain` / `BrainProvider` shell.
+The base class every feature screen's view model extends: a thin subclass of SAGE's
+`ListViewModel` (`:common:list`) that supplies the sample's dispatchers and settings-backed
+simulated delay.
 
 ```kotlin
 plugins {
@@ -20,8 +21,11 @@ each app graph's `bindingContainers`; an app that wants its own factory simply l
 
 ## Public API
 
-`SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and implements
-SAGE's `ActionSink`.
+`SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and extends
+SAGE's `ListViewModel<StateType>`, which implements `ActionSink` and owns the state, derivation,
+events, background seam and foreground coalescing. The sample adds only `dispatchers` and
+`delayManager`, and overrides `scheduler` (over `viewModelScope`), `loadDelayMillis` (the selected
+simulated delay) and `derivationDispatcher` (the computation dispatcher).
 
 Implementors supply:
 
@@ -36,11 +40,12 @@ The base provides:
 
 | Member | Purpose |
 |---|---|
-| `uiStateActual: StateFlow<ListStateActual>` | `internalUiState` mapped through `ListState.toActual(stringProvider)`; what the app renders |
-| `internalUiState` | Mutable `StateFlow<StateType>` for subclasses |
-| `updateState { … }` | Applies a state transform on the main dispatcher |
+| `uiStateActual: StateFlow<ListStateActual>` | `state` mapped through `ListState.toActual(stringProvider)` on the computation dispatcher; what the app renders |
+| `state: StateFlow<StateType>` | The typed state, read-only |
+| `updateState { … }` | Applies a pure state transform on the main dispatcher |
+| `updateStateNow { … }` | Same, without posting, for a guard the next action must see |
 | `scheduler: SageScheduler` | SAGE's coroutine seam, backed by `viewModelScope` (not an app-wide scope) |
-| `Flow.runInBackground(dispatcher)` | The single asynchronous seam: optional simulated delay, then `flowOn(disk)`, collected in `viewModelScope` |
+| `Flow.runInBackground(dispatcher)` | The single asynchronous seam: optional simulated delay (`loadDelayMillis`), then `flowOn(disk)`, collected in `viewModelScope` |
 | `uiEvents: SharedFlow<SageEvent>` / `emitEvent` | One-shot effects (`replay = 0`), e.g. navigation and snackbars |
 | `sendAction(action)` | Coalesces the foreground pair, logs analytics, then dispatches `handleAction` |
 

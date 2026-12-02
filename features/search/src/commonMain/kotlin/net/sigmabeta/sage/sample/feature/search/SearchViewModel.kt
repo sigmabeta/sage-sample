@@ -84,7 +84,7 @@ class SearchViewModel(
      * search field also needs the current query, so this mirrors it out of the state machine.
      */
     val query: StateFlow<String> by lazy {
-        internalUiState
+        state
             .map { it.query }
             .stateIn(
                 scope = viewModelScope,
@@ -163,7 +163,7 @@ class SearchViewModel(
 
     @OptIn(FlowPreview::class)
     private fun observeQuery() {
-        internalUiState
+        state
             .map { it.query.trim() }
             .distinctUntilChanged()
             .debounce(SEARCH_DEBOUNCE_MILLIS)
@@ -173,7 +173,7 @@ class SearchViewModel(
                 historyJob?.cancel()
 
                 if (query.length >= MIN_SEARCH_QUERY_LENGTH &&
-                    query != internalUiState.value.submittedQuery
+                    query != state.value.submittedQuery
                 ) {
                     submit(query)
                 }
@@ -255,7 +255,7 @@ class SearchViewModel(
         historyJob = viewModelScope.launch {
             delay(SEARCH_HISTORY_RECORD_DELAY_MILLIS)
 
-            val settled = internalUiState.first { it.hasSettled(query) }
+            val settled = state.first { it.hasSettled(query) }
             if (settled.hasAnyResults()) {
                 historyManager.record(query)
             }

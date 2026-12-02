@@ -167,12 +167,10 @@ class SettingsViewModel(
     @Suppress("TooGenericExceptionCaught")
     private fun resetDemoData() {
         val operationName = stringProvider.getString(SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA)
-        if (internalUiState.value.resetStatus is LCE.Loading) {
+        if (state.value.resetStatus is LCE.Loading) {
             return
         }
-        internalUiState.value = internalUiState.value.copy(
-            resetStatus = LCE.Loading(operationName),
-        )
+        updateStateNow { it.copy(resetStatus = LCE.Loading(operationName)) }
 
         viewModelScope.launch(dispatchers.disk) {
             val outcome = try {
@@ -191,7 +189,7 @@ class SettingsViewModel(
             // Back on the main dispatcher so the state update and the snackbar are ordered and
             // other main-confined state edits cannot interleave between them.
             withContext(dispatchers.main) {
-                internalUiState.value = internalUiState.value.copy(resetStatus = outcome.status)
+                updateStateNow { it.copy(resetStatus = outcome.status) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
                         message = stringProvider.getString(outcome.snackbarId),

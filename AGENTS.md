@@ -43,7 +43,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **DI is Metro** (`dev.zacsweers.metro`), not Hilt/Dagger. A screen contributes
   `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey` and
   resolves with `metroViewModel<...>()`. Do not add per-screen graph accessors and do not go
-  back to SAGE's `ListViewModelBrain`/`BrainProvider`.
+  back to a per-screen `ViewModel` shell around SAGE's list ViewModel.
 - **A screen ViewModel lives in its Voyager screen's store**, not the app graph: no `@SingleIn`
   on a screen VM. Popping and re-pushing builds a fresh one; a tab root survives tab switches
   because each tab owns a retained inner `Navigator` (`TabNavigator`).
@@ -68,7 +68,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Layout is derived:** `screenLayoutFor(columnType, widthClass)` keeps `ListScreen` at one or
   zero columns and uses `GridScreen` (staggered when the column type asks) above that.
 - **One foreground pair:** the shared screen sends `Resume`/`Pause`; SAGE's list screens also
-  send `Resume` on title change, coalesced in `SampleListViewModel.sendAction`.
+  send `Resume` on title change, coalesced by SAGE's `ListViewModel.sendAction` (the base of `SampleListViewModel`).
 - **Text lives in `:core:strings:real`.** Every UI-bearing module emits a `SampleStringId`
   (`:core:strings:api`); `SampleStringProvider` is the single id → text table. Demo/repository
   content included. The apps bind it into their graph and install it through `ProvideSampleText`;
