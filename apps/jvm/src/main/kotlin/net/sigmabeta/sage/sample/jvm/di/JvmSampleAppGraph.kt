@@ -3,6 +3,8 @@ package net.sigmabeta.sage.sample.jvm.di
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
+import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
@@ -17,10 +19,14 @@ import net.sigmabeta.sage.ui.StringProvider
  * model with `metroViewModel<...>()`; this interface needs no accessor per screen.
  *
  * There is no `Context` binding on the desktop side: Android-only seams are replaced by
- * [JvmSampleBindings].
+ * [JvmSampleBindings]. Dispatchers (`Main` is the AWT event queue, hence `kotlinx-coroutines-swing`)
+ * and the app `CoroutineScope` (a `SupervisorJob`) come from SAGE's opt-in binding containers.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class)
+@DependencyGraph(
+    AppScope::class,
+    bindingContainers = [JvmDispatcherBindings::class, AppScopeBindings::class],
+)
 interface JvmSampleAppGraph : ViewModelGraph {
     /**
      * The composition root reads the persisted theme from this app-scoped manager before any

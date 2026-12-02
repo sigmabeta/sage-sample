@@ -4,12 +4,9 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
@@ -77,25 +74,6 @@ object JvmSampleBindings {
         directory.mkdirs()
         return SampleDatabases.file(File(directory, DATABASE_FILE_NAME).path)
     }
-
-    /**
-     * SAGE's coroutine seam. `main` is the AWT event queue on desktop, which is why the module
-     * depends on `kotlinx-coroutines-swing`.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideDispatchers(): SageDispatchers = SageDispatchers(
-        computation = Dispatchers.Default,
-        disk = Dispatchers.IO,
-        network = Dispatchers.IO,
-        main = Dispatchers.Main,
-    )
-
-    /** App-lifetime scope for state shared across screens (the settings manager's flows). */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
-        CoroutineScope(dispatchers.computation)
 
     private const val HATCHET_TAG = "SageSample"
     private const val DATABASE_FILE_NAME = "sage-sample.db"

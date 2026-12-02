@@ -9,14 +9,10 @@ import io.ktor.client.engine.js.Js
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.ConsoleHatchet
 import net.sigmabeta.sage.logging.Hatchet
@@ -68,24 +64,6 @@ object WebSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideStorage(): Storage = LocalStorageStorage()
-
-    /**
-     * The browser has no blocking IO pool: computation, "disk" and network all run on the JS event
-     * loop's Default dispatcher, and `main` is the browser main dispatcher.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideDispatchers(): SageDispatchers = SageDispatchers(
-        computation = Dispatchers.Default,
-        disk = Dispatchers.Default,
-        network = Dispatchers.Default,
-        main = Dispatchers.Main,
-    )
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatchers.computation)
 
     @Provides
     @SingleIn(AppScope::class)

@@ -3,6 +3,8 @@ package net.sigmabeta.sage.sample.js.di
 import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import net.sigmabeta.sage.coroutines.bindings.AllDefaultDispatcherBindings
+import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
@@ -18,7 +20,10 @@ import net.sigmabeta.sage.ui.StringProvider
  * `:core:repository:demo` are deliberately absent from this graph.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class)
+@DependencyGraph(
+    AppScope::class,
+    bindingContainers = [AllDefaultDispatcherBindings::class, AppScopeBindings::class],
+)
 interface WebSampleAppGraph : ViewModelGraph {
     /** The composition root reads the persisted theme before any screen exists. */
     val settingsManager: SampleSettingsManager

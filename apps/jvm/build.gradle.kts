@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
+    implementation(libs.sage.common.coroutines.bindings)
     implementation(libs.sage.common.storage.common)
 
     // Platform-agnostic Compose from the catalog; the per-OS Skia native comes from
