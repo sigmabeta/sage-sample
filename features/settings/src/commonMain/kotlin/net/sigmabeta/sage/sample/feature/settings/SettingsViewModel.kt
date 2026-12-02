@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
+import net.sigmabeta.sage.components.toggleExpandedDropdown
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -104,8 +105,7 @@ class SettingsViewModel(
             is SettingsAction.DropdownExpandClicked -> updateState {
                 // One open dropdown at a time: re-tapping the open one closes it; tapping any
                 // other replaces it as the single expanded dropdown.
-                val next = if (it.expandedDropdownId == action.settingId) null else action.settingId
-                it.copy(expandedDropdownId = next)
+                it.copy(expandedDropdownId = toggleExpandedDropdown(it.expandedDropdownId, action.settingId))
             }
 
             is SettingsAction.ThemeModeSelected -> {
