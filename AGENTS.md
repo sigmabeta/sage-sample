@@ -102,8 +102,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
   and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed with `testImplementation`
-  only. `:features:*:screenshot` applies the sample's
-  `sagesample.screenshot` convention (from `build-logic/`), which layers `sage.android` +
+  only. `:features:*:screenshot` applies SAGE's
+  `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
   (the Compose compiler and JetBrains Compose plugins); `:apps:android` applies
   `android.application`, Compose, `metro`, `detekt`, and `ktlint` directly; `:apps:js` applies the

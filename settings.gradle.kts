@@ -10,9 +10,6 @@ plugins {
 }
 
 includeBuild("sage/sage-build-logic")
-// The sample's own convention plugins (the screenshot module convention). It layers on the SAGE
-// build logic above, so this must come after it.
-includeBuild("build-logic")
 includeBuild("sage")
 
 rootProject.name = "sage-sample"

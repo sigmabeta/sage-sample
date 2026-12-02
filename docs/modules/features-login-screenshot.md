@@ -5,7 +5,7 @@ goldens never wait on the identity seam or the simulated delay.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -34,7 +34,7 @@ dependencies {
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:login`; the convention adds `:core:ui:previews`,
   `:core:strings:real`, SAGE `appcomm`/`list`.
