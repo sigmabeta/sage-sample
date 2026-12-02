@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `a rejected sign in falls through to Signed out instead of staying blank`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `a second launch while signing in does not sign in twice`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `a stored Session is reused without signing in again`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `signs a Demo account in and the gate never sees Signed out`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `the hook's class name is the one the debug and release checks look for`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `the launch extra names a Demo account and anything else is ignored`()</ID>
+    <ID>FunctionNaming:BenchmarkSignInTest.kt$BenchmarkSignInTest$@Test fun `without a request the gate sees the identity state unchanged`()</ID>
+    <ID>FunctionNaming:NoBenchmarkHookTest.kt$NoBenchmarkHookTest$@Test fun `this build type does not contain the benchmark sign-in hook`()</ID>
+  </CurrentIssues>
+</SmellBaseline>
