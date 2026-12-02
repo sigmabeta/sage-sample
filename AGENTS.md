@@ -77,7 +77,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
   `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
   `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
-  `SearchContent`, `SearchField`, `LocalSampleStringProvider`) plus `SampleRenderers`, whose
+  `LocalSampleStringProvider`) plus `SampleRenderers`, whose
   `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
   art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
   app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.

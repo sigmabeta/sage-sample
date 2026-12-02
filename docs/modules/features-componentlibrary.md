@@ -14,11 +14,13 @@ plugins {
 
 ## State and rows
 
-`ComponentLibraryState(config: ComponentLibraryConfig) : ListState`:
+The state is SAGE's `ComponentLibraryState(config, titleOf, extraRowsOf)`; the sample builds it with
+`sampleComponentLibraryState(config)` (`SampleComponentLibrary.kt`):
 
-- `columnType = config.layout.columnType` (one column, a regular grid, or the staggered detail layout).
-- `title` is `NAV_COMPONENT_LIBRARY` with back shown.
-- `toListItems` returns `componentLibraryItems(config, extraSamples = sampleFormRows(...))`.
+- `titleOf` is `NAV_COMPONENT_LIBRARY` with back shown.
+- `extraRowsOf` is `sampleFormRows`. SAGE's state compares both functions by reference, so each is held
+  in one property and every state shares it.
+- SAGE's state reports the layout's column type and returns `componentLibraryItems(config, extras)`.
 
 `sampleFormRows` adds one of each sample-owned form row from `:core:ui:components:models`
 (`TextFieldListModel`, `ButtonListModel`, and `FormMessageListModel` in both tones), with text from
@@ -27,10 +29,13 @@ existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, whi
 
 ## View model
 
-`ComponentLibraryViewModel : SampleListViewModel<ComponentLibraryState>` forwards every
-`ComponentLibraryAction` to `ComponentLibraryConfig.reduce` and ignores everything else. It exposes
-no style flow: the live style rides in the list as SAGE's invisible `ComponentLibraryStyleListModel`
-carrier row, which the screen's host reads back from `uiStateActual.listItems`.
+`ComponentLibraryViewModel` extends SAGE's `ComponentLibraryViewModel(stringProvider, opening)`, which
+forwards every `ComponentLibraryAction` to `ComponentLibraryConfig.reduce` and ignores everything else.
+The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and the dispatcher and
+simulated-delay wiring that `SampleListViewModel` gives the other screens (repeated here, since SAGE's
+view model is the base class). It exposes no style flow: the live style rides in the list as SAGE's
+invisible `ComponentLibraryStyleListModel` carrier row, which the screen's host reads back from
+`uiStateActual.listItems`.
 
 ## In the shell
 
@@ -41,4 +46,4 @@ non-top-level, so `navActionFor` pushes it onto the active tab.
 ## Tests
 
 `ComponentLibraryStateTest` (column type per layout, title, form rows, unique `dataId`s with the
-extras) and `ComponentLibraryViewModelTest` (actions reach the config, the carried style and the rows).
+extras, shared function references) and `ComponentLibraryViewModelTest` (actions reach the config, the carried style and the rows).

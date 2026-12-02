@@ -424,55 +424,6 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `clicking a history row publishes the refill to the search field`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SearchAction.HistoryClicked("ff7"))
-        advanceUntilIdle()
-
-        assertEquals(listOf("ff7"), updates)
-        collector.cancel()
-    }
-
-    @Test
-    fun `clearing the field publishes an empty field update`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
-        advanceUntilIdle()
-        viewModel.sendAction(SageAction.SearchClearClicked)
-        advanceUntilIdle()
-
-        assertEquals(listOf(""), updates)
-        collector.cancel()
-    }
-
-    @Test
-    fun `typing does not publish field updates`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SageAction.SearchQueryEntered("a"))
-        viewModel.sendAction(SageAction.SearchQueryEntered("ab"))
-        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
-        advanceUntilIdle()
-
-        assertTrue(updates.isEmpty())
-        collector.cancel()
-    }
-
-    @Test
     fun `removing a history row updates the manager and the rendered list`() =
         runTest(dispatcher) {
             historyManager = FakeSearchHistoryManager(listOf("chrono", "ff7"))
@@ -529,6 +480,26 @@ class SearchViewModelTest {
             runCurrent()
             assertEquals("the record must happen exactly once", listOf("abc"), historyManager.recorded)
         }
+
+    @Test
+    fun `undoing an edit inside the debounce keeps the pending record`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS + 1)
+        runCurrent()
+        advanceTimeBy(1_500)
+
+        // Type one more character and take it back before the debounce fires.
+        viewModel.sendAction(SageAction.SearchQueryEntered("abcd"))
+        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS / 2)
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("abc"), historyManager.recorded)
+        assertEquals("the undone edit must not search again", listOf("abc"), repository.listQueries)
+    }
 
     @Test
     fun `a settled query with no results is not recorded`() = runTest(dispatcher) {

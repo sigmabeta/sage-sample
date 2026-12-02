@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:ComponentLibraryState.kt$3</ID>
+    <ID>MagicNumber:SampleComponentLibrary.kt$3</ID>
   </CurrentIssues>
 </SmellBaseline>
