@@ -78,10 +78,5 @@ object JvmSampleBindings {
     private const val HATCHET_TAG = "SageSample"
     private const val DATABASE_FILE_NAME = "sage-sample.db"
 
-    private fun settingsFile(): File {
-        val overridePath = System.getProperty("sage.sample.settingsFile")
-        if (overridePath != null) return File(overridePath)
-
-        return File(System.getProperty("user.home"), ".sage-sample/settings.properties")
-    }
+    private fun settingsFile(): File = SampleDesktopPaths.settingsFile()
 }

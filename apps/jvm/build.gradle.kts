@@ -56,6 +56,7 @@ dependencies {
 
     implementation(libs.sage.common.appinfo)
     implementation(libs.sage.common.analytics)
+    implementation(libs.sage.common.app.dirs)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.coroutines.bindings)
