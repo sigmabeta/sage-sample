@@ -10,7 +10,7 @@ import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.sample.settings.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass

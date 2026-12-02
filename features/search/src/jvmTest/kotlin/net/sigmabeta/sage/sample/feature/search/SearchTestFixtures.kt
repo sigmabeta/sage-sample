@@ -21,7 +21,7 @@ import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.settings.SearchHistoryManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.sample.settings.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
 

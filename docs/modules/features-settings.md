@@ -66,8 +66,8 @@ caption, reset label/caption/snackbars, and the two About labels.
 | `:core:viewmodel` (`api`) | Base class |
 | `:core:settings` (`api`) | Preferences, `DemoDataResetter`, delay seam |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
-| `kotlinx-collections-immutable` | Dropdown label lists |
-| `kotlinx-datetime` | ISO build-date formatting shared with the browser |
+| `kotlinx-datetime` | the system `TimeZone` handed to SAGE's `formatBuildDate` |
+| SAGE `:common:time` | `formatBuildDate`, the shared ISO build-date formatter (also used by the browser) |
 | SAGE `list`, `appcomm`, `appinfo`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, `AppInfo`, analytics |
 
 ## Tests

@@ -14,9 +14,5 @@ enum class FontChoice {
 
     companion object {
         val DEFAULT: FontChoice = STANDARD
-
-        /** Parses a persisted [name] back into a [FontChoice], falling back to [DEFAULT]. */
-        fun fromStorageValue(value: String?): FontChoice =
-            entries.firstOrNull { it.name == value } ?: DEFAULT
     }
 }

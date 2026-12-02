@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.settings
 
 import kotlinx.coroutines.flow.StateFlow
+import net.sigmabeta.sage.settings.ThemeMode
 
 /**
  * The app's persisted preferences, observable as state.

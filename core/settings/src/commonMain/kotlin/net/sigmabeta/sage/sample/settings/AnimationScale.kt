@@ -17,9 +17,5 @@ enum class AnimationScale(val multiplier: Float) {
 
     companion object {
         val DEFAULT: AnimationScale = ONE_X
-
-        /** Parses a persisted [name] back into an [AnimationScale], falling back to [DEFAULT]. */
-        fun fromStorageValue(value: String?): AnimationScale =
-            entries.firstOrNull { it.name == value } ?: DEFAULT
     }
 }
