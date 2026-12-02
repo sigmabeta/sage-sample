@@ -21,26 +21,27 @@ plugins {
 }
 ```
 
-`sage.kmp` / `sage.compose.kmp` are deliberately not applied: they add JVM + Android targets a
-single-target executable does not want. `js(IR) { browser() }` + `binaries.executable()` produce
-`sage-sample.js`; webpack bundles it into `build/dist/js/<mode>Executable/`.
+The module applies SAGE's `sage.js.app` (the raw multiplatform plugin, not `sage.kmp`, which would add JVM + Android
+targets a single-target executable does not want), configured by `sageJsApp { outputFileName = "sage-sample.js"; ... }`. It
+sets up the browser executable, ktlint/detekt over `jsMain` and `generateWebBuildInfo`; webpack bundles it into `build/dist/js/<mode>Executable/`.
 
-The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build disables the plugin's
-download so it cannot add project repositories under `FAIL_ON_PROJECT_REPOS`).
+The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build applies SAGE's
+`gradle/js-toolchain.gradle.kts`, which disables the plugin's download so it cannot add project repositories under
+`FAIL_ON_PROJECT_REPOS`).
 
 ## Entry point and wiring
 
 | File | Role |
 |---|---|
-| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back and arrow-key focus, removes the splash, mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
+| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
 | `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). |
-| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: shared strings, `ConsoleHatchet`, `NoopAnalytics`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), `BrowserHistoryNavigation`. |
-| `navigation/BrowserHistoryNavigation.kt` | `SampleBrowserNavigation`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
+| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: shared strings, `ConsoleHatchet`, `NoopAnalytics`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge` (state tag `sagesample`) over `SampleRouteUrl`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links. |
 
-`generateWebBuildInfo` writes `WebBuildInfo.kt` from `git describe` / branch / commit time into
-`build/generated/webBuildInfo` for the Settings About rows.
+`generateWebBuildInfo` (from `sage.js.app`) writes `WebBuildInfo.kt` from `git describe` / branch / commit time into
+`build/generated/webBuildInfo` for the Settings About rows; without git it falls back to version code 1 and branch
+`web` (`sageJsApp { fallbackVersionCode; fallbackBranch }`).
 
 ## Browser URLs
 

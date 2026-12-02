@@ -51,8 +51,6 @@ dependencies {
     // `WithPerScreenViewModelStore` gives each screen its own store on desktop).
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.lifecycle.viewModelCompose)
-    // Window-focus lifecycle owner for the screen foreground pair.
-    implementation(libs.androidx.lifecycle.runtimeCompose)
 
     implementation(libs.sage.common.appinfo)
     implementation(libs.sage.common.analytics)
@@ -62,6 +60,8 @@ dependencies {
     implementation(libs.sage.common.coroutines.bindings)
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.storage.common)
+    implementation(libs.sage.common.ui.desktopWindow)
+    implementation(libs.sage.common.ui.keyboardFocus)
 
     // Platform-agnostic Compose from the catalog; the per-OS Skia native comes from
     // `compose.desktop.currentOs` above.

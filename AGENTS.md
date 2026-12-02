@@ -191,7 +191,7 @@ scripts/ci/verify.sh --web                # ...plus the browser bundle + server 
   `screenshot` (Paparazzi, LFS checkout), `android` (lint + debug/release APK), `jvm-app`
   (desktop jar), and `web` (Node 22 + Yarn 1.x, JS lint/bundle, server distribution) jobs, on
   Temurin 21 and SDK platform 37. Kotlin/JS uses the system Node/Yarn (`-Psage.js=true`); the root
-  build disables the plugin's own download because `FAIL_ON_PROJECT_REPOS` rejects its project
+  build (SAGE's `js-toolchain.gradle.kts`) disables the plugin's own download because `FAIL_ON_PROJECT_REPOS` rejects its project
   repositories.
 - Gradle prints thousands of task lines: redirect a long run to a file and grep it
   (`./gradlew … > /tmp/build.log 2>&1`) rather than pulling them into context.

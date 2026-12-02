@@ -19,8 +19,10 @@ plugins {
 
 ## Bundle wiring
 
-- `:apps:server:run -Psage.js=true` runs `copyJsBundle`, which depends on
-  `:apps:js:jsBrowserDevelopmentExecutableDistribution` and copies it into
+The server applies SAGE's `sage.server.web` plugin (`sageServerWeb { jsProject = ":apps:js" }`):
+
+- `:apps:server:run -Psage.js=true` runs `copyJsBundle`, which copies the development bundle that
+  `:apps:js:jsBrowserDevelopmentExecutableDistribution` produces into
   `build/generated/static/static` (a resource root).
 - `installDist` / `distZip` / `distTar` depend on `installProductionJsBundle`, which copies the
   production bundle and fails loudly without `-Psage.js=true`.
@@ -67,10 +69,10 @@ on the LAN at the server works; generated art is drawn client-side.
 | File | Role |
 |---|---|
 | `Main.kt` | Reads config, opens the database, seeds the Demo accounts, starts `embeddedServer(Netty)`. |
-| `SampleServer.kt` | `configureSampleServer(identity, secureCookie)`: content negotiation, status pages, API routes, JSON 404, bundle + SPA fallback. Shared by `main()` and the tests. |
+| `SampleServer.kt` | `configureSampleServer(identity, secureCookie)`: content negotiation, status pages, API routes, JSON 404 (SAGE's `apiNotFound`), bundle + SPA fallback (SAGE's `spaBundle`; the 503 missing-bundle JSON is the sample's own). Shared by `main()` and the tests. |
 | `SessionRoutes.kt` | `ServerIdentity` (+ `overRoom`), the `/api/session` routes, the `sage_session` cookie. |
 | `SessionGate.kt` | `requireSession {}`: a transparent route node whose plugin 401s a Signed out request. |
-| `ServerConfig.kt` | Env-var config and the insecure-cookie warning predicate. |
+| `ServerConfig.kt` | Env-var config over SAGE's `EnvReader` and the insecure-cookie warning predicate (SAGE's `isLoopbackHost`: dotted-quad `127.x.x.x`, `localhost`, `::1`). |
 
 ## Tests
 
