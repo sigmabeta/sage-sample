@@ -27,10 +27,9 @@ import net.sigmabeta.sage.sample.settings.DemoDataResetter
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.time.formatBuildDate
 import net.sigmabeta.sage.ui.StringProvider
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 /**
  * Settings' view model.
@@ -57,7 +56,7 @@ class SettingsViewModel(
 
     override fun initialState(): SettingsState = SettingsState(
         appVersion = appInfo.versionName,
-        buildDate = formatBuildDate(appInfo.buildTimeMs),
+        buildDate = formatBuildDate(appInfo.buildTimeMs, TimeZone.currentSystemDefault()),
     )
 
     init {
@@ -207,12 +206,4 @@ class SettingsViewModel(
     )
 
     private fun collapseDropdown() = updateState { it.copy(expandedDropdownId = null) }
-}
-
-/** ISO local date (for example `2025-05-17`) in the device's time zone. */
-private fun formatBuildDate(epochMs: Long?): String? = epochMs?.let {
-    Instant.fromEpochMilliseconds(it)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
-        .date
-        .toString()
 }

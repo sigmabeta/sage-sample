@@ -77,6 +77,28 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `build date is the ISO local date of the build time in the system zone`() = runTest(dispatcher) {
+        val buildTimeMs = 1_747_483_200_000L // 2025-05-17T12:00:00Z
+        val expected = java.time.Instant.ofEpochMilli(buildTimeMs)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+            .toString()
+
+        val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = buildTimeMs))
+
+        val labels = viewModel.uiStateActual.value.listItems.filterIsInstance<LabelValueListModel>()
+        assertEquals(expected, labels[1].value)
+        assertEquals(expected, (viewModel.state.value as SettingsState).buildDate)
+    }
+
+    @Test
+    fun `build date is absent when the build time is unknown`() = runTest(dispatcher) {
+        val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = null))
+
+        assertEquals(null, (viewModel.state.value as SettingsState).buildDate)
+    }
+
+    @Test
     fun `selecting a theme writes through and collapses the dropdown`() = runTest(dispatcher) {
         val settings = FakeSettingsManager()
         val viewModel = createViewModel(settings = settings)
