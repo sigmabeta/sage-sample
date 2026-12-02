@@ -17,7 +17,8 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.ConsoleHatchet
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
-import net.sigmabeta.sage.sample.js.navigation.BrowserHistoryNavigation
+import net.sigmabeta.sage.sample.nav.SampleRoute
+import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
@@ -25,6 +26,8 @@ import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
 import net.sigmabeta.sage.storage.common.LocalStorageStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.webshell.BrowserHistoryBridge
+import net.sigmabeta.sage.webshell.WindowHistory
 
 /**
  * Browser implementations of SAGE's platform seams.
@@ -85,5 +88,11 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryNavigation()
+    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryBridge(
+        history = WindowHistory(),
+        stateTag = "sagesample",
+        encode = SampleRouteUrl::encode,
+        decode = SampleRouteUrl::decode,
+        fallback = SampleRoute.HOME,
+    )
 }

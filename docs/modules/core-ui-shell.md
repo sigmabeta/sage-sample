@@ -30,7 +30,7 @@ dependency. `jvmTest` holds the shared shell tests.
 | `SampleNavScaffold.kt` | Bottom bar vs. rail by width class (the rail pads its own start edge; the content gets the remaining side insets as SAGE's `LocalListSideInsets`); SAGE's `SageTopBar` with the title/leading affordance from the active screen's SAGE title state, collapsing on scroll and re-expanding on every route change. |
 | `SampleChrome.kt` | Compose state: `SampleChromeController`, title-bar/width/chrome locals. Policy lives in `:core:nav`. |
 | `SamplePlatformBack.kt` | `SamplePlatformBack` seam + `SampleSystemBack`; the app supplies the platform input. |
-| `SampleBrowserNavigation.kt` | Browser-history seam: the shell reports `SampleRoute`s and accepts deep links/`popstate` through `SampleShellNavigation`. Null on Android/desktop. |
+| `SampleBrowserNavigation.kt` | Browser-history seam: typealiases of SAGE's `BrowserNavigation<SampleRoute>` / `ShellNavigation<SampleRoute>`; the shell reports `SampleRoute`s and accepts deep links/`popstate` through them. Null on Android/desktop. |
 | `SampleDeepLink.kt` | Native deep-link seam: `SampleDeepLinkSource` (a pending route + `consume`) and the shared `MutableSampleDeepLinkSource` an Android/desktop host offers a decoded route to. Null on web. |
 | `jvmMain/GeneratedBitmapPreview.kt` | Desktop `@Preview` harness for `:common:images-coil` (SAGE) placeholder art. |
 
@@ -44,7 +44,7 @@ dependency. `jvmTest` holds the shared shell tests.
 | `interFontFamily` | `res/font` OTF family | classpath `fonts/` OTF family (desktop); default family (web) |
 | `platformBack` | `AndroidPlatformBack` (`BackHandler`) | `DesktopPlatformBack` (Escape/Backspace + mouse back) / `WebPlatformBack` (Escape) |
 | `screenLifecycleOwner` | `null` → activity lifecycle | `rememberWindowFocusLifecycleOwner()` (desktop); composition owner on web |
-| `browserNavigation` | `null` | `null` (desktop) / `BrowserHistoryNavigation` (web) |
+| `browserNavigation` | `null` | `null` (desktop) / `BrowserHistoryBridge` (web) |
 | `deepLinkSource` | `MainActivity.deepLinks` (offered by that Activity's intents) | `MutableSampleDeepLinkSource` from the launch argument (desktop) / `null` (web) |
 
 `onOuterBack` is the policy's `Outer` branch: Android supplies `finish()`, desktop leaves it empty.

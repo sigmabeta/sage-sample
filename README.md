@@ -184,7 +184,6 @@ apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
   di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
-  navigation/BrowserHistoryNavigation.kt  pushState/popstate <-> SampleRoute
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)
 apps/server/                Ktor server; serves the JS bundle and the JSON API
@@ -473,7 +472,7 @@ shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address a
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. `BrowserHistoryNavigation` mirrors forward navigation with
+land on Home and are canonicalised. SAGE's `BrowserHistoryBridge` (configured in `WebSampleBindings`) mirrors forward navigation with
 `pushState`, applies `popstate` through `SampleShellNavigation.navigateTo`, and lets Back use
 `history.back()` whenever an app entry exists behind the current URL. Android and desktop pass no
 browser bridge, so their navigation behaviour is unchanged.
@@ -515,7 +514,7 @@ the tabbed shell; each app supplies only its platform seams:
   restores the screen the user was on. A deliberate sign-out (`SampleSignInGateHolder.signOut`)
   restores Home instead. The held route survives rotation as its `SampleRouteUrl` string, and the
   holder is built from the current state, so a Signed-in rotation never flashes the blank surface.
-- **On the web the URL is the request.** While gated, `BrowserHistoryNavigation` is detached
+- **On the web the URL is the request.** While gated, the history bridge is detached
   (`onShellDisposed`) and the URL is never rewritten, so `/browse/list-items` opened Signed out is
   still in the address bar at Login and is applied by `onShellReady` after Sign in. The shell
   skips the gate's restore route when a browser bridge is present.

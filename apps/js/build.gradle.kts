@@ -100,6 +100,8 @@ kotlin {
                 implementation(libs.sage.common.logging)
                 implementation(libs.sage.common.storage.common)
                 implementation(libs.sage.common.ui.strings)
+                implementation(libs.sage.common.ui.keyboardFocus)
+                implementation(libs.sage.common.web.shell)
 
                 implementation(libs.metrox.viewmodel)
                 implementation(libs.metrox.viewmodel.compose)

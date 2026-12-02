@@ -17,8 +17,7 @@ because `FAIL_ON_PROJECT_REPOS` rejects its project repositories. The module onl
 |---|---|
 | `src/jsMain/kotlin/…/JsMain.kt` | Web graph, Escape/arrow-key handling, splash removal, `SampleApp` mount. |
 | `…/di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. |
-| `…/di/WebSampleBindings.kt` | Strings, logger, analytics, `AppInfo`, localStorage storage, dispatchers, Ktor client, browser navigation. |
-| `…/navigation/BrowserHistoryNavigation.kt` | `pushState`/`popstate` ↔ `SampleRoute`; Back delegates to `history.back()` when an app entry exists. |
+| `…/di/WebSampleBindings.kt` | Strings, logger, analytics, `AppInfo`, localStorage storage, dispatchers, Ktor client, browser navigation (SAGE's `BrowserHistoryBridge` over `SampleRouteUrl`: `pushState`/`popstate` ↔ `SampleRoute`, Back delegates to `history.back()` when an app entry exists). |
 | `…/ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell with `<base href="/">` and the launch splash. |
 | `webpack.config.d/okio-node-polyfills.js` | `os`/`path`/`fs` fallbacks okio's JS bundle needs. |

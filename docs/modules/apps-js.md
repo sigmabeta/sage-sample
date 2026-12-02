@@ -32,10 +32,9 @@ download so it cannot add project repositories under `FAIL_ON_PROJECT_REPOS`).
 
 | File | Role |
 |---|---|
-| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back and arrow-key focus, removes the splash, mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
+| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
 | `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). |
-| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: shared strings, `ConsoleHatchet`, `NoopAnalytics`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), `BrowserHistoryNavigation`. |
-| `navigation/BrowserHistoryNavigation.kt` | `SampleBrowserNavigation`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
+| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: shared strings, `ConsoleHatchet`, `NoopAnalytics`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge` (state tag `sagesample`) over `SampleRouteUrl`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links. |
 
