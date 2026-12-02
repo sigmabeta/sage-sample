@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:SampleChrome.kt$600</ID>
+    <ID>MagicNumber:SampleChrome.kt$840</ID>
+    <ID>ReturnCount:SampleDeepLink.kt$SampleDeepLink$fun routeFor(value: String): SampleRoute?</ID>
+    <ID>ReturnCount:SampleRoute.kt$SampleRouteUrl$fun decode(path: String): SampleRoute?</ID>
+  </CurrentIssues>
+</SmellBaseline>

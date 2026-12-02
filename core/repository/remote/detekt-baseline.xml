@@ -1,0 +1,13 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$handler = { request -&gt; if (request.method == HttpMethod.Delete) respond("", HttpStatusCode.NoContent) else null }</ID>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$if (request.method == HttpMethod.Post) json("""{"error":"Too many attempts"}""", HttpStatusCode.TooManyRequests) else null</ID>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$if (request.method == HttpMethod.Post) json("""{"error":"Wrong username or password"}""", HttpStatusCode.Unauthorized) else null</ID>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$if (request.method == HttpMethod.Post) json("""{"error":"boom"}""", HttpStatusCode.InternalServerError) else null</ID>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$if (sessionStatus == HttpStatusCode.OK) json(SIGNED_IN_BODY) else json(SIGNED_OUT_BODY, sessionStatus)</ID>
+    <ID>MaxLineLength:RemoteIdentityRepositoryTest.kt$RemoteIdentityRepositoryTest$private fun TestScope.repository(scope: CoroutineScope = backgroundScope)</ID>
+    <ID>SwallowedException:RemoteIdentityRepository.kt$RemoteIdentityRepository$@Suppress("TooGenericExceptionCaught") failure: Exception</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:DevicePreviews.kt$DevicePreviews$@Preview(name = "Dark | Phone | Landscape", device = "spec:width=640dp,height=360dp,dpi=480", uiMode = UI_MODE_NIGHT_YES)</ID>
+  </CurrentIssues>
+</SmellBaseline>
