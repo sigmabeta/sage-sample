@@ -27,7 +27,7 @@ dependency. `jvmTest` holds the shared shell tests.
 | `SampleScreens.kt` | One Voyager `Screen` per destination, resolving its own view model with `metroViewModel<...>()`; the shared `SampleListScreen` renders title, layout and lifecycle. `ContentDetailScreen` stores its ID/artwork as wire strings because Voyager writes Screens into the Activity saved state as `java.io.Serializable`. |
 | `SampleTabs.kt` | Home/Browse/Search tabs with retained inner `Navigator`s, the slide/fade between them (`SampleCurrentTab`), the per-tab navigator saver that reopens a left tab at its root, active-tab registration, the shared Back local, and `screenFor`. |
 | `SampleNavEffects.kt` | `LocalSampleNavEffects`: forwards a feature `SageEvent` into the app. |
-| `SampleNavScaffold.kt` / `SampleTopBar.kt` | Bottom bar vs. rail by width class; top bar title/leading affordance from the active screen's SAGE title state. |
+| `SampleNavScaffold.kt` | Bottom bar vs. rail by width class; SAGE's `SageTopBar` with the title/leading affordance from the active screen's SAGE title state, collapsing on scroll and re-expanding on every route change. |
 | `SampleChrome.kt` | Compose state: `SampleChromeController`, title-bar/width/chrome locals. Policy lives in `:core:nav`. |
 | `SamplePlatformBack.kt` | `SamplePlatformBack` seam + `SampleSystemBack`; the app supplies the platform input. |
 | `SampleBrowserNavigation.kt` | Browser-history seam: the shell reports `SampleRoute`s and accepts deep links/`popstate` through `SampleShellNavigation`. Null on Android/desktop. |

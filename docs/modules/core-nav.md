@@ -33,7 +33,7 @@ every app:
 
 - `SampleChromeController`, the composition locals and `SampleTitleBarSink` (Compose state).
 - `SampleTab`/`sampleTabs` (Voyager `Tab`, per-screen ViewModel stores).
-- `SampleNavHost`, `SampleNavScaffold`, `SampleTopBar`, `SampleScreens`, `SampleNavEffects`.
+- `SampleNavHost`, `SampleNavScaffold` (with SAGE's `SageTopBar`), `SampleScreens`, `SampleNavEffects`.
 - Platform Back (Android `BackHandler`, desktop key handling) enters through
   `SamplePlatformBack`; the app supplies the implementation.
 

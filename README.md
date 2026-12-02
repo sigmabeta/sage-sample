@@ -222,8 +222,7 @@ core/ui/shell/              KMP Compose app shell shared by every app
   SampleScreens.kt          one Voyager Screen per destination
   SampleTabs.kt             per-tab retained Navigator, active-tab holder, shared Back local
   SampleNavEffects.kt       one-shot SageEvent -> app navigation seam (CompositionLocal)
-  SampleNavScaffold.kt      top bar + bottom bar/rail driven by WidthClass
-  SampleTopBar.kt           title/back from the active screen's SAGE title state
+  SampleNavScaffold.kt      SAGE top bar (title/back from the active screen) + bottom bar/rail by WidthClass
   SampleChrome.kt           Compose chrome controller + locals (policy is in :core:nav)
   SamplePlatformBack.kt     platform Back seam (Android BackHandler, desktop keys/mouse)
   SampleBrowserNavigation.kt  browser history seam (null on Android/desktop)
