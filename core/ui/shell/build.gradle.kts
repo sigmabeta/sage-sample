@@ -42,6 +42,7 @@ kotlin {
                 implementation(libs.sage.common.ui.components)
                 implementation(libs.sage.common.ui.iconsReal)
                 implementation(libs.sage.common.ui.listScreens)
+                implementation(libs.sage.common.ui.searchScreen)
                 // Per-screen ViewModel store and the screen lifecycle effect for Voyager screens.
                 implementation(libs.sage.common.ui.voyager)
 

@@ -14,9 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,9 +41,9 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.composables.ArtworkHandoff
 import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.composables.LocalArtworkHandoff
-import net.sigmabeta.sage.sample.ui.components.api.SearchContent
+import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
 import net.sigmabeta.sage.sample.ui.components.api.text
-import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.list.ListViewModel
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen
 import net.sigmabeta.sage.ui.voyager.ScreenLifecycleEffect
 
@@ -85,10 +82,9 @@ data object SearchScreen : SampleScreen {
     override fun Content() {
         val viewModel: SearchViewModel = metroViewModel()
 
-        // The field owns its echo: typing updates this local state synchronously, while the view
-        // model's query flow lags behind the key events. Rendering the view model's value directly
-        // lets fast keystrokes race the state update and reorder characters.
-        var fieldText by remember(viewModel) { mutableStateOf(viewModel.query.value) }
+        // The field shows the pipeline's text. SAGE's field keeps what was typed (and the cursor)
+        // while this value catches up, and follows history refills and clears from the view model.
+        val fieldText by viewModel.query.collectAsStateWithLifecycle()
         val navEffects = LocalSampleNavEffects.current
         val chromeController = LocalSampleChromeController.current
 
@@ -98,26 +94,15 @@ data object SearchScreen : SampleScreen {
             chromeController.set(SampleScreenChrome(showTopBar = false))
         }
 
-        // History refills and clears are the only text changes the user did not type.
-        LaunchedEffect(viewModel) {
-            viewModel.fieldUpdates.collect { fieldText = it }
-        }
-
         SampleListScreen(viewModel) { state ->
-            SearchContent(
+            SageSearchScreen(
                 listItems = state.listItems,
                 query = fieldText,
                 hint = SampleStringId.SEARCH_HINT.text(),
                 clearContentDescription = SampleStringId.SEARCH_CLEAR_DESCRIPTION.text(),
                 backContentDescription = SampleStringId.SEARCH_BACK_DESCRIPTION.text(),
-                onQueryChange = { newText ->
-                    fieldText = newText
-                    viewModel.sendAction(SageAction.SearchQueryEntered(newText))
-                },
-                onClear = {
-                    fieldText = ""
-                    viewModel.sendAction(SageAction.SearchClearClicked)
-                },
+                onQueryChange = { viewModel.sendAction(SageAction.SearchQueryEntered(it)) },
+                onClear = { viewModel.sendAction(SageAction.SearchClearClicked) },
                 onBack = {
                     navEffects.onEvent(SageEvent.NavigateBack(source = "SearchScreen"))
                 },
@@ -256,7 +241,8 @@ data object LoginScreen : Screen {
 }
 
 /**
- * Renders a [SampleListViewModel] with the shared
+ * Renders a SAGE [ListViewModel] (the sample's `SampleListViewModel`, or the Component
+ * Library's, which extends SAGE's gallery model) with the shared
  * [net.sigmabeta.sage.ui.composables.Content] renderer.
  *
  * Every destination goes through this, so the only per-screen decisions are which view model it
@@ -274,11 +260,11 @@ data object LoginScreen : Screen {
  *   when the active screen is visible and the host is in the foreground, [SageAction.Pause] when it
  *   is covered, left, or backgrounded. Screens outside the shell (previews, isolated render tests)
  *   get no owner and therefore no actions. SAGE's own title-change `Resume` is coalesced in
- *   [SampleListViewModel.sendAction], so feature side effects run once per foreground entry.
+ *   [ListViewModel.sendAction], so feature side effects run once per foreground entry.
  */
 @Composable
 private fun SampleListScreen(
-    viewModel: SampleListViewModel<*>,
+    viewModel: ListViewModel<*>,
     content: (@Composable (ListStateActual) -> Unit)? = null,
 ) {
     val state by viewModel.uiStateActual.collectAsStateWithLifecycle()

@@ -37,9 +37,8 @@ so a benchmark only needs the app and a device.
 
 ```kotlin
 plugins {
-    alias(libs.plugins.android.test)
-    alias(libs.plugins.ktlint)
-    alias(libs.plugins.detekt)
+    alias(libs.plugins.sage.android.benchmark)   // com.android.test, SDK levels, detekt, ktlint,
+                                                 // runner, self-instrumenting, `benchmark` build type
 }
 ```
 

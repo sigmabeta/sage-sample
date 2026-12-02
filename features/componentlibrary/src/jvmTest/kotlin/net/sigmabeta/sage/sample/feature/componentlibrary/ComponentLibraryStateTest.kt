@@ -18,15 +18,22 @@ class ComponentLibraryStateTest {
     @Test
     fun `column type follows the layout`() {
         ComponentLibraryLayout.entries.forEach { layout ->
-            val state = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
+            val state = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
             assertEquals(layout.columnType, state.columnType)
         }
-        assertEquals(ColumnType.One, ComponentLibraryState().columnType)
+        assertEquals(ColumnType.One, sampleComponentLibraryState().columnType)
+    }
+
+    @Test
+    fun `two states with the same config are equal`() {
+        // SAGE's state compares its title and row functions by reference, so the sample shares one
+        // instance of each; a new lambda per state would make every update look like a change.
+        assertEquals(sampleComponentLibraryState(), sampleComponentLibraryState())
     }
 
     @Test
     fun `the title is the library name with back shown`() {
-        val title = ComponentLibraryState().title(FakeStringProvider.ids())
+        val title = sampleComponentLibraryState().title(FakeStringProvider.ids())
 
         assertEquals(SampleStringId.NAV_COMPONENT_LIBRARY.toString(), title.title)
         assertTrue(title.shouldShowBack)
@@ -35,7 +42,7 @@ class ComponentLibraryStateTest {
     @Test
     fun `the sample form rows follow the catalog in every layout`() {
         ComponentLibraryLayout.entries.forEach { layout ->
-            val items = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
+            val items = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
                 .toListItems(FakeStringProvider.ids())
 
             assertEquals(1, items.filterIsInstance<TextFieldListModel>().size)
@@ -51,7 +58,7 @@ class ComponentLibraryStateTest {
     @Test
     fun `no two rows share a dataId, extras included`() {
         ComponentLibraryLayout.entries.forEach { layout ->
-            val items: List<ListModel> = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
+            val items: List<ListModel> = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
                 .toListItems(FakeStringProvider.ids())
             val ids = items.map { it.dataId }
 

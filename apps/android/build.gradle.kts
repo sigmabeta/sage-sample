@@ -1,23 +1,16 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose.compiler)
+    // SDK levels, Java 17, Compose, detekt and ktlint come from SAGE's application plugin.
+    alias(libs.plugins.sage.compose.android.app)
     // Metro is SAGE's DI compiler plugin. Every module that declares or consumes an
     // `@Inject` constructor / `@ContributesTo(AppScope::class)` binding applies it.
     alias(libs.plugins.metro)
-    alias(libs.plugins.detekt)
-    // The app applies plugins directly (SAGE's convention plugins target library modules), so it
-    // opts into ktlint itself — otherwise `./gradlew ktlintCheck` would skip this module.
-    alias(libs.plugins.ktlint)
 }
 
 android {
     namespace = "net.sigmabeta.sage.sample"
-    compileSdk = 37
 
     defaultConfig {
         applicationId = "net.sigmabeta.sage.sample"
-        minSdk = 26
-        targetSdk = 36
         versionCode = 1
         versionName = rootProject.version.toString()
 
@@ -40,7 +33,6 @@ android {
         // numbers describe production code, but debug-signed so it installs anywhere.
         create("benchmark") {
             initWith(getByName("release"))
-            isDebuggable = false
             isProfileable = true
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
@@ -60,13 +52,7 @@ android {
         getByName("test").kotlin.srcDir("src/testShared/kotlin")
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
     buildFeatures {
-        compose = true
         // BuildConfig.VERSION_NAME / VERSION_CODE / BUILD_TIME_MS feed the Settings About rows.
         buildConfig = true
     }
@@ -78,23 +64,6 @@ androidComponents {
     beforeVariants { variantBuilder ->
         (variantBuilder as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = true
     }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-
-detekt {
-    config.setFrom("$rootDir/detekt-config.yml")
-    baseline = file("detekt-baseline.xml")
-}
-
-ktlint {
-    // Pin the engine to SAGE's catalog version so the app formats identically to modules that go
-    // through the sage.jvm / sage.android conventions (which call configureKtlint()).
-    version.set(libs.versions.ktlintTool.get())
 }
 
 dependencies {

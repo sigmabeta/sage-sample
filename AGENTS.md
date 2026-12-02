@@ -77,7 +77,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
   `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
   `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
-  `SearchContent`, `SearchField`, `LocalSampleStringProvider`) plus `SampleRenderers`, whose
+  `LocalSampleStringProvider`) plus `SampleRenderers`, whose
   `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
   art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
   app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.
@@ -106,7 +106,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
   (the Compose compiler and JetBrains Compose plugins); `:apps:android` applies
-  `android.application`, Compose, `metro`, `detekt`, and `ktlint` directly; `:apps:js` applies the
+  SAGE's `sage.compose.android.app` + `metro` (and `:benchmark` applies `sage.android.benchmark`); `:apps:js` applies the
   raw KMP plugin + Compose + Metro + serialization + ktlint/detekt (single JS target);
   `:apps:server` applies `sage.jvm` + serialization + `application`. Add SAGE dependencies
   through `libs.sage.*`, never a local version.

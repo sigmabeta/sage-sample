@@ -123,9 +123,8 @@ Rules that hold across the graph:
 | `sage.compose.kmp` | `:common:images-coil` (SAGE), `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Compose Multiplatform for the KMP targets |
 | `sage.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
 
-`:apps:android` applies `android.application`, Compose, Metro, detekt and ktlint directly, because
-SAGE's convention plugins target library modules. Its ktlint engine is pinned to the catalog's
-`ktlintTool` version so it formats like every other module. `:apps:js` also applies the raw KMP
+`:apps:android` applies SAGE's `sage.compose.android.app` (application, Compose, SDK levels, detekt,
+ktlint) plus Metro, and `:benchmark` applies `sage.android.benchmark`. `:apps:js` also applies the raw KMP
 plugin (single browser target) plus Compose, Metro, serialization and both linters; `:apps:server`
 applies `sage.jvm`, serialization and `application`.
 

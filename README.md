@@ -80,6 +80,8 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 | `web` | `./gradlew -Psage.js=true :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist` |
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
+Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
+`static-analysis` is SAGE's reusable workflow, both pinned at the tag `ci-v1`.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
@@ -210,8 +212,6 @@ core/ui/components/models/  Compose-free form models (text field, button, messag
 core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
   SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
   FormListItems.kt          text field, button and inline message rows for forms
-  SearchField.kt            the search box chrome (back/clear actions, constant 48 dp height)
-  SearchContent.kt          app-owned search: adaptive grid with the field and status scrim
   LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
   (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
    :common:ui:composables)
@@ -442,13 +442,13 @@ signed-in User's favorite toggle, backed by `FavoritesRepository`: Room rows on 
 over the User-keyed `CachedFavoritesRepository` in `:core:repository:cache`.
 
 Search keeps the same feature-state / app-rendering split, with a search shell: the
-shared `SearchContent` overlays a `SearchField` on an adaptive results grid, with a status-bar scrim
-and a back action in the bar. Because the field replaces the top bar, `SearchScreen` sets
+SAGE's `SearchScreen` (`:common:ui:search-screen`) overlays its `SearchField` on an adaptive results grid, with a status-bar scrim
+and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen` sets
 `SampleScreenChrome(showTopBar = false)` on the app-owned `SampleChromeController`; the scaffold
 animates the top bar away, and `SampleNavHost` resets the chrome to `Default` on every destination
 change, so Search does not restore it on disposal. The field sends SAGE's `SearchQueryEntered` and
-`SearchClearClicked`; `SearchViewModel` waits 300 ms after typing and ignores queries shorter than
-three characters.
+`SearchClearClicked`; `SearchViewModel` feeds them to SAGE's `SearchPipeline` (`:common:search`), which waits 300 ms
+after typing and ignores queries shorter than three characters.
 A settled query then runs two independent repository calls. The demo `SearchRepository` seeds
 each call from the trimmed, lowercased query plus a list/grid salt, so the same query always produces
 the same rows and `generated://` artwork, while each call independently picks a random count from
