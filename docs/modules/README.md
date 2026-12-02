@@ -7,8 +7,7 @@ end-to-end architecture (navigation, screens, DI, layouts) see
 [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md).
 
 The build is a **Gradle composite build**: `settings.gradle.kts` includes `sage/`,
-`sage/sage-build-logic`, and the sample's own `build-logic/` (the screenshot convention), and reuses
-SAGE's own version catalog (`libs`). There are no `dependencySubstitution` rules — SAGE's published
+`sage/sage-build-logic`, and `sage.settings` supplies SAGE's own version catalog (`libs`). There are no `dependencySubstitution` rules — SAGE's published
 coordinates resolve to the included projects automatically.
 
 ## Module map
@@ -123,7 +122,7 @@ Rules that hold across the graph:
 | `sage.di` | `:apps:jvm` | Metro compiler plugin (KMP modules apply `metro` directly) |
 | `sage.kmp` + `sage.kmp.js` | features, `:core:models:api`, `:core:nav`, `:core:settings`, `:core:viewmodel`, `:core:repository:api`, `:core:repository:remote`, `:core:bitmaps`, `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Kotlin Multiplatform (Android + JVM, plus JS under `-Psage.js`) |
 | `sage.compose.kmp` | `:core:bitmaps`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Compose Multiplatform for the KMP targets |
-| `sagesample.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
+| `sage.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
 
 `:apps:android` applies `android.application`, Compose, Metro, detekt and ktlint directly, because
 SAGE's convention plugins target library modules. Its ktlint engine is pinned to the catalog's

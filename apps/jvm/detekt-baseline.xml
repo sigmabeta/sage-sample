@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:JvmSampleAppGraphTest.kt$JvmSampleAppGraphTest$if (previous == null) System.clearProperty(SETTINGS_FILE_PROPERTY) else System.setProperty(SETTINGS_FILE_PROPERTY, previous)</ID>
+  </CurrentIssues>
+</SmellBaseline>

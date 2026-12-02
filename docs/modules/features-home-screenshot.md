@@ -6,7 +6,7 @@ touching DI, repositories, the daily seed, or the demo delay.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -41,7 +41,7 @@ scripts/dev/paparazzi-diff.sh :features:home:screenshot:recordPaparazziDebug  # 
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:home`; the convention adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`.
 - **Text/theme:** both come from the shared modules — `SampleStringProvider` and `SampleTheme` — so the app and the golden cannot drift.

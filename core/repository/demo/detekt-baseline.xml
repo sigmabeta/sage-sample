@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MagicNumber:DemoContent.kt$3</ID>
+    <ID>MagicNumber:DemoContent.kt$4</ID>
+    <ID>ReturnCount:DemoContent.kt$private fun homeItemName(value: String): String?</ID>
+    <ID>ReturnCount:DemoContent.kt$private fun searchResultName(value: String): String?</ID>
+  </CurrentIssues>
+</SmellBaseline>

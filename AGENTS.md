@@ -102,8 +102,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
   and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed with `testImplementation`
-  only. `:features:*:screenshot` applies the sample's
-  `sagesample.screenshot` convention (from `build-logic/`), which layers `sage.android` +
+  only. `:features:*:screenshot` applies SAGE's
+  `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
   (the Compose compiler and JetBrains Compose plugins); `:apps:android` applies
   `android.application`, Compose, `metro`, `detekt`, and `ktlint` directly; `:apps:js` applies the
@@ -112,6 +112,10 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   through `libs.sage.*`, never a local version.
 - **Lint config is required:** `detekt-config.yml` and `.editorconfig` are read by SAGE's
   convention plugins — don't delete either.
+  `sage.detekt.sharedRules=true` layers SAGE's shared detekt rules under `detekt-config.yml`; findings
+  that predate it live in each module's `detekt-baseline.xml` (re-record with `./gradlew detektBaseline`,
+  only deliberately). `:apps:js` uses raw detekt and is not on the shared rules until it moves to SAGE's
+  web plugin.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
   test target); `:apps:server` and `:apps:jvm` use `src/test`; `:core:bitmaps` tests the seeded
   `specFor` value and fetcher routing in `src/jvmTest` (no Skia);

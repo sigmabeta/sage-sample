@@ -163,8 +163,6 @@ If SAGE renames a module, update the `libs.sage.*` alias used by the module that
 ## Layout
 
 ```
-build-logic/                 the sample's convention plugins (included build)
-  convention/                SageSampleScreenshotPlugin: the `sagesample.screenshot` id
 apps/android/               Android application
   SampleApplication.kt      owns the Metro AppScope graph
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
@@ -298,17 +296,17 @@ module detail; this README is the cross-cutting architecture.
 
 ### Composite build
 
-`settings.gradle.kts` includes SAGE, its build logic, and the sample's own build logic, and reuses
-SAGE's version catalog:
+`settings.gradle.kts` applies SAGE's `sage.settings` plugin (included through `pluginManagement`),
+which copies `local.properties` into `sage/`, sets the repositories, creates the `libs` catalog from
+SAGE's `gradle/libs.versions.toml` and enables type-safe project accessors. The sample then includes
+SAGE and its build logic:
 
 ```kotlin
-includeBuild("sage/sage-build-logic")
-includeBuild("build-logic")
-includeBuild("sage")
+pluginManagement { includeBuild("sage/sage-build-logic/sage-settings") }
+plugins { id("sage.settings") }
 
-versionCatalogs {
-    create("libs") { from(files("$settingsDir/sage/gradle/libs.versions.toml")) }
-}
+includeBuild("sage/sage-build-logic")
+includeBuild("sage")
 ```
 
 There are no `dependencySubstitution` rules: Gradle matches SAGE's published coordinates
@@ -342,7 +340,7 @@ other app.
 
 ### Screenshot tests
 
-Each `:features:<x>:screenshot` module applies `sagesample.screenshot` from `build-logic/`, which
+Each `:features:<x>:screenshot` module applies SAGE's `sage.screenshot` plugin, which
 layers Paparazzi on the SAGE Android/Compose conventions. Its previews render hand-built
 `ListState` fixtures through `:core:ui:previews` — never a ViewModel or repository — so goldens do
 not depend on time, DI, or the demo delay. Fixtures get their domain rows from
