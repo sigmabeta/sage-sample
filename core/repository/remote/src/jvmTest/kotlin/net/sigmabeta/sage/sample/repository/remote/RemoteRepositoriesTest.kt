@@ -5,6 +5,7 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
@@ -13,8 +14,13 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.appcomm.LCE
+import net.sigmabeta.sage.connectivity.HttpException
+import net.sigmabeta.sage.sample.repository.HomeCountResponse
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.models.HomeItem
+import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
+import net.sigmabeta.sage.sample.repository.LIST_ITEMS_OPERATION_NAME
+import net.sigmabeta.sage.sample.repository.SEARCH_LIST_OPERATION_NAME
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
@@ -133,8 +139,36 @@ class RemoteRepositoriesTest {
             settings,
         )
         val error = runCatching { repository.itemCount("s") }.exceptionOrNull()
-        assertTrue(error is IllegalStateException)
-        assertTrue(error?.message.orEmpty().contains("Not found"))
+        assertTrue(error is HttpException)
+        assertEquals(404, (error as HttpException).code)
+        assertTrue(error.message.orEmpty().contains("Not found"))
+    }
+
+    @Test
+    fun `a failing request keeps the message and carries the status code`() = runTest {
+        val api = client { HttpStatusCode.ServiceUnavailable to "" }
+
+        val get = runCatching { api.get<HomeCountResponse>("/api/home/count") }.exceptionOrNull()
+        assertEquals("GET /api/home/count failed (503)", get?.message)
+        assertEquals(503, (get as HttpException).code)
+
+        val send = runCatching { api.send(HttpMethod.Post, "/api/session/logout") }.exceptionOrNull()
+        assertEquals("POST /api/session/logout failed (503)", send?.message)
+        assertEquals(503, (send as HttpException).code)
+    }
+
+    @Test
+    fun `a failing list request becomes an error state for its operation`() = runTest {
+        val failing = client { HttpStatusCode.InternalServerError to """{"error":"Boom"}""" }
+
+        val list = RemoteSampleItemRepository(failing, settings).load(0, 10).single()
+        val grid = RemoteGridOfImagesRepository(failing, settings).load(0, 10).single()
+        val search = RemoteSearchRepository(failing, settings).searchList("q").single()
+
+        assertEquals(LIST_ITEMS_OPERATION_NAME, (list as LCE.Error).operationName)
+        assertEquals(GRID_OF_IMAGES_OPERATION_NAME, (grid as LCE.Error).operationName)
+        assertEquals(SEARCH_LIST_OPERATION_NAME, (search as LCE.Error).operationName)
+        assertTrue(list.error.message.orEmpty().contains("Boom"))
     }
 
     private fun responseFor(url: String): String = when {

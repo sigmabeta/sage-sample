@@ -184,6 +184,21 @@ class ListItemsWithImagesViewModelTest {
     }
 
     @Test
+    fun `the page after an overlapping one starts past every row fetched`() = runTest {
+        val viewModel = loadedViewModel(pagedItems(1..10))
+
+        viewModel.sendAction(SageAction.LoadMoreRequested)
+        advanceUntilIdle()
+        pagedRepository.emitLatest(LCE.Content(pagedItems(6..15)))
+        advanceUntilIdle()
+        viewModel.sendAction(SageAction.LoadMoreRequested)
+        advanceUntilIdle()
+
+        // Two full pages were fetched, so the next one starts at 20, however many rows are kept.
+        assertEquals(PageRequest(20, 10), pagedRepository.requests.last())
+    }
+
+    @Test
     fun `a burst of load more requests starts one page request`() = runTest {
         val viewModel = loadedViewModel(pagedItems(1..10))
 

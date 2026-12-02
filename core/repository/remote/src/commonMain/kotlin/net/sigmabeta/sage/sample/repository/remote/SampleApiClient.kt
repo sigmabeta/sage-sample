@@ -11,6 +11,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.isSuccess
+import net.sigmabeta.sage.connectivity.HttpException
 
 /**
  * The browser client's typed GET helper over the sample's JSON API.
@@ -29,7 +30,10 @@ class SampleApiClient(
     @PublishedApi internal val baseUrl: String,
     @PublishedApi internal val session: RemoteSessionState,
 ) {
-    /** Performs a GET and decodes the JSON body, failing with the server's message on non-2xx. */
+    /**
+     * Performs a GET and decodes the JSON body, failing with an [HttpException] carrying the
+     * server's message on non-2xx.
+     */
     suspend inline fun <reified T> get(
         path: String,
         params: Map<String, String> = emptyMap(),
@@ -48,7 +52,8 @@ class SampleApiClient(
             }
             if (!response.status.isSuccess()) {
                 val body = response.bodyAsText().takeIf { it.isNotBlank() }
-                throw IllegalStateException(
+                throw HttpException(
+                    response.status.value,
                     "GET $path failed (${response.status.value})" + (body?.let { ": $it" } ?: ""),
                 )
             }
@@ -58,7 +63,7 @@ class SampleApiClient(
 
     /**
      * Sends a state-changing [method] request (an empty JSON object body, as the server requires
-     * `application/json`) and fails on a non-2xx answer.
+     * `application/json`) and fails with an [HttpException] on a non-2xx answer.
      *
      * Unlike [get], a 401 is never retried after the next Sign in: that would apply this User's
      * change to whoever signs in next. It reports the refusal to [session] and fails instead.
@@ -71,7 +76,10 @@ class SampleApiClient(
         }
         if (response.status == HttpStatusCode.Unauthorized) session.rejected(sentWith)
         if (!response.status.isSuccess()) {
-            throw IllegalStateException("${method.value} $path failed (${response.status.value})")
+            throw HttpException(
+                response.status.value,
+                "${method.value} $path failed (${response.status.value})",
+            )
         }
     }
 

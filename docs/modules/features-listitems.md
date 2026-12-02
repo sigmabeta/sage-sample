@@ -33,7 +33,7 @@ Unpaginated. Loads the whole generated set, maps each item to `NameCaptionListMo
 
 `PaginationType.Standard(pageSize = 10)`, loading type `TEXT_CAPTION_IMAGE`. Rows are
 `ImageNameCaptionListModel` with a `generated://` `SourceInfo` (`list-items-with-images/<id>`,
-128 px). Tracks `windowStart`, `hasMoreAfter`, `loadingMore`, `loadingPrevious`; boundary loaders
+128 px). Holds a SAGE `PagedWindow`; boundary loaders (`PagedWindow.toListItems`)
 render only beside non-empty content. Row taps navigate to
 `content-detail/list-items-with-images:<id>`.
 
@@ -44,20 +44,21 @@ window widens). `PaginationType.Standard(pageSize = 20, LoadingType.SQUARE)` ove
 Cells are `GridImageListModel` with `grid-of-images/<id>` art. Taps navigate to
 `content-detail/grid-of-images:<id>`.
 
-## Shared paging — `PagedListItemsViewModel`
+## Shared paging — SAGE's `PagedWindowController`
 
-Abstract base for the two paginated screens:
+Both paginated screens hold a `PagedWindow<SampleItem>` in their state and own a
+`PagedWindowController` (`:common:list`), built by `samplePagedWindowController`:
 
-- one `pageJob` serializes requests, coalescing scroll-signal bursts;
-- `InitNoArgs` opens a page at offset 0; `InitWithPageNumber` opens at a page offset (a hook for
-  future "resume where I left off");
+- one request runs at a time; a trigger while any page is in flight is dropped;
+- `InitNoArgs` opens the window at offset 0; `InitWithPageNumber` opens at a page offset (a hook
+  for future "resume where I left off");
 - `LoadMoreRequested` appends, `LoadPreviousRequested` prepends (no-op at offset 0);
-- appends keep existing rows on failure and dedupe by `SampleItem.id` (`appendDistinct` /
-  `prependDistinct`);
-- a short or empty page sets `hasMoreAfter = false`.
+- a failed later page keeps the rows and clears its loader; rows are distinct by `SampleItem.id`;
+- a short or empty page ends paging; the next page starts at the window's `end` (rows fetched,
+  not rows kept), so an overlapping page never makes the next request repeat.
 
-Each screen supplies six small hooks: `pageSize`, `fetchPage`, `contentOf`, `windowStartOf`,
-`hasMoreAfterOf`, `withPaging`. Fetches apply the Settings delay then run on the disk dispatcher.
+`samplePagedWindowController` applies the Settings delay, then runs the repository call on the disk
+dispatcher.
 
 ## Strings
 

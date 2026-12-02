@@ -28,6 +28,8 @@ import net.sigmabeta.sage.analytics.AnalyticsScreen
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appcomm.hasContent
+import net.sigmabeta.sage.appcomm.isTerminal
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
@@ -262,10 +264,6 @@ class SearchViewModel(
         }
     }
 }
-
-private fun LCE<List<*>>.hasContent(): Boolean = this is LCE.Content && data.isNotEmpty()
-
-private fun LCE<List<*>>.isTerminal(): Boolean = this is LCE.Content || this is LCE.Error
 
 /** Whether [query] is still submitted and its two result sections have both finished loading. */
 private fun SearchState.hasSettled(query: String): Boolean =
