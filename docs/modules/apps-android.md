@@ -5,16 +5,13 @@ Voyager shell itself is shared with the desktop app in `:core:ui:shell`.
 
 ```kotlin
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.sage.compose.android.app)   // application, Compose, SDK levels, detekt, ktlint
     alias(libs.plugins.metro)
-    alias(libs.plugins.detekt)
-    alias(libs.plugins.ktlint)   // applied directly: SAGE conventions target libraries
 }
 ```
 
-`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk`/`targetSdk` 36, `minSdk`
-26, JVM 17. Version comes from the root project (`0.1.0`). `buildConfig` is enabled because Settings'
+`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
+`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from the root project (`0.1.0`). `buildConfig` is enabled because Settings'
 About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
 generation). All build types are unminified; release is unsigned.
 
