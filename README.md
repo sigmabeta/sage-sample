@@ -130,7 +130,7 @@ physical device for real numbers; see [`benchmark/README.md`](benchmark/README.m
 table, startup first-content wiring, and device-driver notes.
 
 Unit tests live beside each module (`src/test/kotlin`): plain JUnit in the feature modules,
-`:core:viewmodel`, and the desktop app; `:core:bitmaps`, `:core:strings:real` and
+`:core:viewmodel`, and the desktop app; `:common:images-coil` (SAGE), `:core:strings:real` and
 `:core:ui:shell` use the KMP `jvmTest` source set. The per-feature screenshot modules
 (`:features:<x>:screenshot`) use Paparazzi to compare hand-built `ListState` fixtures against
 committed LFS goldens. No emulator or device is needed; there is no native target.
@@ -196,10 +196,6 @@ core/repository/api/        KMP repository interfaces, wire DTOs + API route con
 core/repository/cache/      KMP User-keyed favorites cache shared by the demo and remote sources
 core/repository/demo/       JVM deterministic sources bound by Android/desktop (and used by the server)
 core/repository/remote/     Ktor-client repository implementations used by the browser app
-core/bitmaps/               KMP Compose module shared by every app
-  BitmapGenerator.kt        deterministic gradient ImageBitmap seeded by a source object
-  GeneratedBitmap.kt        @Preview-facing composable that renders a generated bitmap
-  GeneratedImageFetcher.kt  Coil fetcher for generated:// URLs, seeded by the request URL
 core/database/              Room KMP Users + Sessions over bundled SQLite (Android + JVM, no JS)
   schemas/                  committed Room schema JSON, one file per version
 core/identity/              UserDirectory, SessionStore, Demo accounts, sign-in limiter over
@@ -212,7 +208,7 @@ core/strings/api/           SampleStringId: the one id vocabulary for all user-v
 core/strings/real/          SampleStringProvider: the single id -> English table
 core/ui/components/models/  Compose-free form models (text field, button, message) features build
 core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
-  SampleRenderers.kt        contentFor (form rows) + previewImage (:core:bitmaps art)
+  SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
   FormListItems.kt          text field, button and inline message rows for forms
   LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
   (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
@@ -427,7 +423,7 @@ to `NameCaptionListModel`; the image variant maps the same data to `ImageNameCap
 with a deterministic `generated://` URL in its `SourceInfo`; Grid of Images asks the generator
 for 50 items and maps them to `GridImageListModel` cells at a 160 dp column width. The shared
 `ImageNameCaptionListItem` and `GridImage` renderers load those URLs through Coil, so the artwork
-comes from `:core:bitmaps`' fetcher rather than bundled bitmap assets.
+comes from SAGE's `:common:images-coil` fetcher rather than bundled bitmap assets.
 
 Content Detail is a generic detail layout driven entirely by generated content. `ContentDetailState`
 renders a hero image, a column of CTA rows whose text and icons both come from the seed, a block
@@ -467,7 +463,7 @@ loading and error rows. If both calls come back empty, the screen shows its no-r
 `:apps:js` is a Kotlin/JS browser executable gated behind `-Psage.js`. It builds a
 `WebSampleAppGraph`, mounts the same `SampleApp` in a `ComposeViewport`, persists settings in
 `window.localStorage`, and binds `:core:repository:remote` instead of the demo sources. Artwork is
-drawn directly by `:core:bitmaps` (`LocalForceFakeImages`), so the browser needs no Coil fetcher.
+drawn directly by `:common:images-coil` (SAGE) (`LocalForceFakeImages`), so the browser needs no Coil fetcher.
 
 `:apps:server` is a Ktor/Netty server that holds Users and Sessions in a Room database file
 (`SAGE_SAMPLE_DB_PATH`) through `:core:identity`. It serves the webpack bundle from

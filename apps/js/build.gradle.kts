@@ -85,7 +85,7 @@ kotlin {
                 implementation(projects.core.ui.shell)
                 implementation(projects.core.repository.remote)
                 implementation(projects.core.repository.api)
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
                 implementation(projects.core.settings)
                 implementation(projects.core.strings.api)
                 implementation(projects.core.strings.real)

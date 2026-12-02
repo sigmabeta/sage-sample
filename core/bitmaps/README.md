@@ -1,1 +1,0 @@
-../../docs/modules/core-bitmaps.md

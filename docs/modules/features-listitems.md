@@ -72,7 +72,7 @@ string exists in the enum but the screens currently navigate instead of showing 
 | `:core:viewmodel` (`api`) | Base classes |
 | `:core:models:api` | `SampleItem` + the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
-| `:core:bitmaps` | `generated://` URLs |
+| `:common:images-coil` (SAGE) | `generated://` URLs |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |
 

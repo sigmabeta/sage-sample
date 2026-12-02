@@ -38,7 +38,7 @@ import net.sigmabeta.sage.sample.feature.search.SearchViewModel
 import net.sigmabeta.sage.sample.feature.settings.SettingsViewModel
 import net.sigmabeta.sage.sample.feature.componentlibrary.ComponentLibraryViewModel
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.composables.ArtworkHandoff
 import net.sigmabeta.sage.ui.composables.Content

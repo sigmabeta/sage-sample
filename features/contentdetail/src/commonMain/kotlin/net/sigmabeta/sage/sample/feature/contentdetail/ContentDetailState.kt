@@ -30,7 +30,7 @@ import net.sigmabeta.sage.components.WideItemListModel
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.list.ListState
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.CONTENT_DETAIL_OPERATION_NAME

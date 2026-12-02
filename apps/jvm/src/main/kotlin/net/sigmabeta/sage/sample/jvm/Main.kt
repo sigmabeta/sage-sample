@@ -16,7 +16,7 @@ import coil3.SingletonImageLoader
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.sigmabeta.sage.sample.bitmaps.generatedImageLoader
+import net.sigmabeta.sage.images.coil.generatedImageLoader
 import net.sigmabeta.sage.sample.jvm.di.JvmSampleAppGraph
 import net.sigmabeta.sage.sample.jvm.ui.DesktopPlatformBack
 import net.sigmabeta.sage.sample.jvm.ui.rememberPersistedWindowState
@@ -58,7 +58,7 @@ fun main(args: Array<String>) {
     )
 
     // Register before any composable resolves the singleton, so AsyncImage requests for
-    // `generated://` URLs reach :core:bitmaps' fetcher instead of the default loader.
+    // `generated://` URLs reach SAGE's :common:images-coil fetcher instead of the default loader.
     SingletonImageLoader.setSafe { context -> generatedImageLoader(context) }
 
     application {

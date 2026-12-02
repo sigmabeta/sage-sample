@@ -39,7 +39,7 @@ dependencies {
     implementation(projects.core.database)
 
     // JVM platform seams used directly by this module.
-    implementation(projects.core.bitmaps)
+    implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
@@ -74,7 +74,7 @@ dependencies {
     // so without this artifact `viewModelScope` fails with "Main dispatcher is missing".
     implementation(libs.kotlinx.coroutines.swing)
 
-    // `SingletonImageLoader` registers :core:bitmaps' `generated://` fetcher at startup.
+    // `SingletonImageLoader` registers SAGE's :common:images-coil `generated://` fetcher at startup.
     implementation(libs.coil.kt.meta)
 
     // Voyager supplies the `Screen`/`ScreenModel` types the per-screen store hangs off.

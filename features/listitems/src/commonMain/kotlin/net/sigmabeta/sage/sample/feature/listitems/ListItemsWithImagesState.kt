@@ -16,7 +16,7 @@ import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.list.toListItems
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 
@@ -24,7 +24,7 @@ import net.sigmabeta.sage.ui.StringProvider
  * List Items with Images' content, declared as a SAGE [ListState].
  *
  * The rows carry the same generated [SampleItem] data as List Items, but each one renders as an
- * [ImageNameCaptionListModel]. Its [SourceInfo] is a `generated://` URL: `:core:bitmaps`'
+ * [ImageNameCaptionListModel]. Its [SourceInfo] is a `generated://` URL: SAGE's `:common:images-coil`'
  * Coil fetcher turns that URL into deterministic artwork, so the same item always shows the same
  * image without shipping any bitmap assets.
  *

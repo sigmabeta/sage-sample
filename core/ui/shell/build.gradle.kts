@@ -25,7 +25,7 @@ kotlin {
                 api(projects.core.ui.components.api)
                 api(projects.core.ui.theme.api)
                 // Serves the generated-bitmap preview harness that now lives here.
-                api(projects.core.bitmaps)
+                api(libs.sage.common.images.coil)
 
                 // The shell is the one module that maps destinations to feature view models.
                 api(projects.features.browse)

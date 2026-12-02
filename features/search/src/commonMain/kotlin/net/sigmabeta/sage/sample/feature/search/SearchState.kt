@@ -15,7 +15,7 @@ import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.list.ListState
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.SEARCH_GRID_OPERATION_NAME

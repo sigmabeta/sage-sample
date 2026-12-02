@@ -26,7 +26,7 @@ shipped app.
 Both install:
 
 - `:core:ui:theme:api`'s `SampleTheme` (light/dark schemes + `sampleTypography`),
-- `LocalInspectionMode = true`, so `CrossfadeImage` renders the shared `:core:bitmaps` generated
+- `LocalInspectionMode = true`, so `CrossfadeImage` renders the shared `:common:images-coil` (SAGE) generated
   art instead of trying (and failing) to fetch through Coil,
 - `LocalSampleStringProvider` backed by `:core:strings:real`'s `SampleStringProvider`, so the
   preview and the running app resolve identical text.
