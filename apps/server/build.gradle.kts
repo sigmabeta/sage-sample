@@ -76,6 +76,8 @@ dependencies {
     implementation(projects.core.identity)
     implementation(projects.core.database)
 
+    // Env reads, the loopback check, the SPA bundle and the JSON API 404.
+    implementation(libs.sage.common.server.support)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)

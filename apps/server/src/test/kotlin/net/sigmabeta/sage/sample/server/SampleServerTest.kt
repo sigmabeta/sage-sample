@@ -2,7 +2,9 @@ package net.sigmabeta.sage.sample.server
 
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.int
@@ -115,6 +117,26 @@ class SampleServerTest {
         assertEquals(HttpStatusCode.NotFound, client.get("/missing.js").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/wasm/missing.wasm").status)
         assertEquals(HttpStatusCode.NotFound, client.get("/missing.png").status)
+    }
+
+    @Test
+    fun `without a bundled shell an app route is a JSON 503 naming the flag to build with`() = testApplication {
+        application { configureSampleServer(TestIdentity().identity) }
+        val response = client.get("/browse")
+
+        assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+        assertTrue(ContentType.Application.Json.match(response.contentType()!!))
+        val error = json(response.bodyAsText()).jsonObject["error"]!!.jsonPrimitive.content
+        assertEquals(
+            "The web bundle is not bundled into this server. Run `./gradlew :apps:server:run -Psage.js=true`.",
+            error,
+        )
+    }
+
+    @Test
+    fun `a missing asset is a plain Not found`() = testApplication {
+        application { configureSampleServer(TestIdentity().identity) }
+        assertEquals("Not found", client.get("/missing.js").bodyAsText())
     }
 
     private fun json(text: String) = Json.parseToJsonElement(text)
