@@ -170,7 +170,6 @@ apps/android/               Android application
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
   di/SampleBindings.kt      app-side implementations of SAGE seams
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
-  storage/PreferencesStorage.kt  DataStore-backed SAGE Storage (settings persistence)
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
   ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
@@ -178,7 +177,6 @@ apps/jvm/                   Compose Desktop application (shares the feature modu
   JvmBuildInfo.kt           generated version/build time for the About rows
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
-  storage/JvmStorage.kt     properties-file-backed SAGE Storage (settings persistence)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
   ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
   ui/PersistedWindowState.kt  window size restored from Storage between runs
@@ -188,7 +186,6 @@ apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
   di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
-  storage/LocalStorageStorage.kt  window.localStorage-backed SAGE Storage
   navigation/BrowserHistoryNavigation.kt  pushState/popstate <-> SampleRoute
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)

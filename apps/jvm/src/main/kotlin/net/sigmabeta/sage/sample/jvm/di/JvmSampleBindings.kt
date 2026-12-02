@@ -17,7 +17,7 @@ import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.JvmBuildInfo
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
-import net.sigmabeta.sage.sample.jvm.storage.JvmStorage
+import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
 import java.io.File
@@ -63,7 +63,8 @@ object JvmSampleBindings {
      */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStorage(): Storage = JvmStorage(settingsFile())
+    fun provideStorage(): Storage =
+        PropertiesFileStorage(settingsFile(), header = "SAGE Sample desktop settings")
 
     /**
      * The Users and Sessions database behind the in-process identity source in
