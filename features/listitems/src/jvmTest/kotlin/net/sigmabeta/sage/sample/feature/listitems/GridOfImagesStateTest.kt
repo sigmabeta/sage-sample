@@ -15,6 +15,7 @@ import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.list.ColumnType
+import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.ui.Icon
 import org.junit.Assert.assertEquals
@@ -185,8 +186,10 @@ class GridOfImagesStateTest {
     @Test
     fun `content appends a footer loader while another page is in flight`() {
         val rows = GridOfImagesState(
-            content = LCE.Content(items),
-            loadingMore = true,
+            PagedWindow(
+                content = LCE.Content(items),
+                loadingMore = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(
@@ -202,9 +205,11 @@ class GridOfImagesStateTest {
     @Test
     fun `prepending a page shows a header loader above the cells`() {
         val rows = GridOfImagesState(
-            content = LCE.Content(items),
-            windowStart = 20,
-            loadingPrevious = true,
+            PagedWindow(
+                content = LCE.Content(items),
+                start = 20,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         val loader = rows.first() as LoadingItemListModel
@@ -225,9 +230,11 @@ class GridOfImagesStateTest {
     @Test
     fun `an empty window never shows a boundary loader`() {
         val rows = GridOfImagesState(
-            content = LCE.Content(emptyList()),
-            loadingMore = true,
-            loadingPrevious = true,
+            PagedWindow(
+                content = LCE.Content(emptyList()),
+                loadingMore = true,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(1, rows.size)
@@ -237,9 +244,11 @@ class GridOfImagesStateTest {
     @Test
     fun `an error page never shows a boundary loader`() {
         val rows = GridOfImagesState(
-            content = LCE.Error(GRID_OF_IMAGES_OPERATION_NAME, IllegalStateException("boom")),
-            loadingMore = true,
-            loadingPrevious = true,
+            PagedWindow(
+                content = LCE.Error(GRID_OF_IMAGES_OPERATION_NAME, IllegalStateException("boom")),
+                loadingMore = true,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(1, rows.size)

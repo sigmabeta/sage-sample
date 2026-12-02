@@ -9,12 +9,13 @@ import net.sigmabeta.sage.components.EmptyStateListModel
 import net.sigmabeta.sage.components.ErrorStateListModel
 import net.sigmabeta.sage.components.ImageNameCaptionListModel
 import net.sigmabeta.sage.components.ListModel
-import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.list.ListState
+import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.PaginationType
+import net.sigmabeta.sage.list.toListItems
 import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
@@ -27,26 +28,23 @@ import net.sigmabeta.sage.ui.StringProvider
  * Coil fetcher turns that URL into deterministic artwork, so the same item always shows the same
  * image without shipping any bitmap assets.
  *
- * The screen is a [PaginationType.Standard] window: [windowStart] is the absolute index of
- * [content]'s first row, and [loadingMore]/[loadingPrevious] add an inline boundary loader while a
- * page is in flight. Loaders only appear beside non-empty content, so an initial empty result still
- * renders the one localized [EmptyStateListModel] and a failed load still renders the one localized
- * [ErrorStateListModel] naming the operation.
+ * The screen is a [PaginationType.Standard] window held as a SAGE [PagedWindow]: its loading flags
+ * add an inline boundary loader while a page is in flight. Loaders only appear beside non-empty
+ * content, so an initial empty result still renders the one localized [EmptyStateListModel] and a
+ * failed load still renders the one localized [ErrorStateListModel] naming the operation.
  */
 data class ListItemsWithImagesState(
-    val content: LCE<List<SampleItem>> = LCE.Loading(
-        LIST_ITEMS_WITH_IMAGES_OPERATION_NAME,
+    val window: PagedWindow<SampleItem> = PagedWindow(
+        content = LCE.Loading(LIST_ITEMS_WITH_IMAGES_OPERATION_NAME),
     ),
-    /** Absolute index of [content]'s first row within the catalogue. */
-    val windowStart: Int = 0,
-    /** Whether a page may still exist below the current window. */
-    val hasMoreAfter: Boolean = true,
-    /** Whether the next page is in flight; renders a footer loader beside existing rows. */
-    val loadingMore: Boolean = false,
-    /** Whether the previous page is in flight; renders a header loader beside existing rows. */
-    val loadingPrevious: Boolean = false,
 ) : ListState() {
-    override val paginationType: PaginationType = PaginationType.Standard(
+    /** Convenience for fixtures and tests: a window that holds [content] and nothing else. */
+    constructor(content: LCE<List<SampleItem>>) : this(PagedWindow(content = content))
+
+    /** The window's rows, or the state of its first page. */
+    val content: LCE<List<SampleItem>> get() = window.content
+
+    override val paginationType: PaginationType.Standard = PaginationType.Standard(
         loadingType = LoadingType.TEXT_CAPTION_IMAGE,
         pageSize = LIST_ITEMS_WITH_IMAGES_PAGE_SIZE,
     )
@@ -58,7 +56,7 @@ data class ListItemsWithImagesState(
         )
 
     override fun toListItems(stringProvider: StringProvider): List<ListModel> =
-        when (val loaded = content) {
+        when (val loaded = window.content) {
             is LCE.Error -> listOf(
                 ErrorStateListModel(
                     failedOperationName = LIST_ITEMS_WITH_IMAGES_OPERATION_NAME,
@@ -72,30 +70,10 @@ data class ListItemsWithImagesState(
             is LCE.Content -> if (loaded.data.isEmpty()) {
                 listOf(emptyState(stringProvider))
             } else {
-                buildList {
-                    if (loadingPrevious) add(pageLoader(LOAD_PREVIOUS_OPERATION))
-                    loaded.data.forEach { item ->
-                        add(
-                            ImageNameCaptionListModel(
-                                dataId = item.id,
-                                name = item.name,
-                                caption = item.caption,
-                                sourceInfo = imageSourceFor(item),
-                                imagePlaceholder = Icon.Person,
-                                clickAction = ListItemsWithImagesAction.ItemClicked(
-                                    item = item,
-                                    artwork = ContentArtworkSize(
-                                        width = LIST_ITEMS_WITH_IMAGES_IMAGE_SIZE,
-                                        height = LIST_ITEMS_WITH_IMAGES_IMAGE_SIZE,
-                                        // The row's thumbnail is a circle.
-                                        corner = ArtworkCorner.Circle,
-                                    ),
-                                ),
-                            ),
-                        )
-                    }
-                    if (loadingMore) add(pageLoader(LOAD_MORE_OPERATION))
-                }
+                window.toListItems(
+                    pagination = paginationType,
+                    operationName = LIST_ITEMS_WITH_IMAGES_OPERATION_NAME,
+                ) { _, item -> row(item) }
             }
 
             is LCE.Loading,
@@ -106,10 +84,21 @@ data class ListItemsWithImagesState(
             )
         }
 
-    private fun pageLoader(operationName: String) = LoadingItemListModel(
-        loadingType = LoadingType.TEXT_CAPTION_IMAGE,
-        loadOperationName = operationName,
-        loadPositionOffset = 0,
+    private fun row(item: SampleItem) = ImageNameCaptionListModel(
+        dataId = item.id,
+        name = item.name,
+        caption = item.caption,
+        sourceInfo = imageSourceFor(item),
+        imagePlaceholder = Icon.Person,
+        clickAction = ListItemsWithImagesAction.ItemClicked(
+            item = item,
+            artwork = ContentArtworkSize(
+                width = LIST_ITEMS_WITH_IMAGES_IMAGE_SIZE,
+                height = LIST_ITEMS_WITH_IMAGES_IMAGE_SIZE,
+                // The row's thumbnail is a circle.
+                corner = ArtworkCorner.Circle,
+            ),
+        ),
     )
 
     private fun emptyState(stringProvider: StringProvider) = EmptyStateListModel(
@@ -147,9 +136,6 @@ const val LIST_ITEMS_WITH_IMAGES_OPERATION_NAME = "list-items-with-images"
 
 /** Rows fetched per page by List Items with Images' standard paging window. */
 const val LIST_ITEMS_WITH_IMAGES_PAGE_SIZE = 10
-
-private const val LOAD_MORE_OPERATION = "$LIST_ITEMS_WITH_IMAGES_OPERATION_NAME.load_more"
-private const val LOAD_PREVIOUS_OPERATION = "$LIST_ITEMS_WITH_IMAGES_OPERATION_NAME.load_previous"
 
 private const val LIST_ITEMS_WITH_IMAGES_SEED_PREFIX = "list-items-with-images"
 

@@ -9,12 +9,13 @@ import net.sigmabeta.sage.components.EmptyStateListModel
 import net.sigmabeta.sage.components.ErrorStateListModel
 import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.components.ListModel
-import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.list.ListState
+import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.PaginationType
+import net.sigmabeta.sage.list.toListItems
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
@@ -27,28 +28,25 @@ import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
  * choose SAGE's `GridScreen`: 160 dp cells give two columns on a compact window and more as it
  * widens.
  *
- * The grid is a [PaginationType.Standard] window: [windowStart] is the absolute index of
- * [content]'s first cell, and [loadingMore]/[loadingPrevious] add an inline boundary loader while a
- * page is in flight. Loaders only appear beside non-empty content, so an initial empty result still
- * renders the one localized [EmptyStateListModel] and a failed load still renders the one localized
- * [ErrorStateListModel] naming the operation.
+ * The grid is a [PaginationType.Standard] window held as a SAGE [PagedWindow]: its loading flags add
+ * an inline boundary loader while a page is in flight. Loaders only appear beside non-empty
+ * content, so an initial empty result still renders the one localized [EmptyStateListModel] and a
+ * failed load still renders the one localized [ErrorStateListModel] naming the operation.
  */
 data class GridOfImagesState(
-    val content: LCE<List<SampleItem>> = LCE.Loading(
-        GRID_OF_IMAGES_OPERATION_NAME,
+    val window: PagedWindow<SampleItem> = PagedWindow(
+        content = LCE.Loading(GRID_OF_IMAGES_OPERATION_NAME),
     ),
-    /** Absolute index of [content]'s first cell within the catalogue. */
-    val windowStart: Int = 0,
-    /** Whether a page may still exist below the current window. */
-    val hasMoreAfter: Boolean = true,
-    /** Whether the next page is in flight; renders a footer loader beside existing cells. */
-    val loadingMore: Boolean = false,
-    /** Whether the previous page is in flight; renders a header loader beside existing cells. */
-    val loadingPrevious: Boolean = false,
 ) : ListState() {
+    /** Convenience for fixtures and tests: a window that holds [content] and nothing else. */
+    constructor(content: LCE<List<SampleItem>>) : this(PagedWindow(content = content))
+
+    /** The window's rows, or the state of its first page. */
+    val content: LCE<List<SampleItem>> get() = window.content
+
     override val columnType = ColumnType.Regular(GRID_OF_IMAGES_CELL_WIDTH_DP)
 
-    override val paginationType: PaginationType = PaginationType.Standard(
+    override val paginationType: PaginationType.Standard = PaginationType.Standard(
         loadingType = LoadingType.SQUARE,
         pageSize = GRID_OF_IMAGES_PAGE_SIZE,
     )
@@ -60,7 +58,7 @@ data class GridOfImagesState(
         )
 
     override fun toListItems(stringProvider: StringProvider): List<ListModel> =
-        when (val loaded = content) {
+        when (val loaded = window.content) {
             is LCE.Error -> listOf(
                 ErrorStateListModel(
                     failedOperationName = GRID_OF_IMAGES_OPERATION_NAME,
@@ -72,34 +70,10 @@ data class GridOfImagesState(
             is LCE.Content -> if (loaded.data.isEmpty()) {
                 listOf(emptyState(stringProvider))
             } else {
-                buildList {
-                    if (loadingPrevious) add(pageLoader(LOAD_PREVIOUS_OPERATION))
-                    loaded.data.forEach { item ->
-                        add(
-                            GridImageListModel(
-                                dataId = item.id,
-                                name = item.name,
-                                sourceInfo = imageSourceFor(
-                                    item = item,
-                                    seedPrefix = GRID_OF_IMAGES_SEED_PREFIX,
-                                    imageSize = GRID_OF_IMAGES_IMAGE_SIZE,
-                                ),
-                                imagePlaceholder = Icon.Person,
-                                clickAction = GridOfImagesAction.ItemClicked(
-                                    contentId = gridOfImagesContentId(item.id),
-                                    artwork = ContentArtworkSize(
-                                        width = GRID_OF_IMAGES_IMAGE_SIZE,
-                                        height = GRID_OF_IMAGES_IMAGE_SIZE,
-                                        corner = ArtworkCorner.Rounded(
-                                            GRID_OF_IMAGES_CORNER_RADIUS_DP,
-                                        ),
-                                    ),
-                                ),
-                            ),
-                        )
-                    }
-                    if (loadingMore) add(pageLoader(LOAD_MORE_OPERATION))
-                }
+                window.toListItems(
+                    pagination = paginationType,
+                    operationName = GRID_OF_IMAGES_OPERATION_NAME,
+                ) { _, item -> cell(item) }
             }
 
             is LCE.Loading,
@@ -110,10 +84,23 @@ data class GridOfImagesState(
             )
         }
 
-    private fun pageLoader(operationName: String) = LoadingItemListModel(
-        loadingType = LoadingType.SQUARE,
-        loadOperationName = operationName,
-        loadPositionOffset = 0,
+    private fun cell(item: SampleItem) = GridImageListModel(
+        dataId = item.id,
+        name = item.name,
+        sourceInfo = imageSourceFor(
+            item = item,
+            seedPrefix = GRID_OF_IMAGES_SEED_PREFIX,
+            imageSize = GRID_OF_IMAGES_IMAGE_SIZE,
+        ),
+        imagePlaceholder = Icon.Person,
+        clickAction = GridOfImagesAction.ItemClicked(
+            contentId = gridOfImagesContentId(item.id),
+            artwork = ContentArtworkSize(
+                width = GRID_OF_IMAGES_IMAGE_SIZE,
+                height = GRID_OF_IMAGES_IMAGE_SIZE,
+                corner = ArtworkCorner.Rounded(GRID_OF_IMAGES_CORNER_RADIUS_DP),
+            ),
+        ),
     )
 
     private fun emptyState(stringProvider: StringProvider) = EmptyStateListModel(
@@ -129,9 +116,6 @@ data class GridOfImagesState(
 
 /** Cells fetched per page by Grid of Images' standard paging window. */
 const val GRID_OF_IMAGES_PAGE_SIZE = 20
-
-private const val LOAD_MORE_OPERATION = "$GRID_OF_IMAGES_OPERATION_NAME.load_more"
-private const val LOAD_PREVIOUS_OPERATION = "$GRID_OF_IMAGES_OPERATION_NAME.load_previous"
 
 private const val GRID_OF_IMAGES_SEED_PREFIX = "grid-of-images"
 

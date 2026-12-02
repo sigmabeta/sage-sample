@@ -8,6 +8,7 @@ import net.sigmabeta.sage.components.ErrorStateListModel
 import net.sigmabeta.sage.components.ImageNameCaptionListModel
 import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
+import net.sigmabeta.sage.list.PagedWindow
 import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.ui.Icon
 import org.junit.Assert.assertEquals
@@ -162,8 +163,10 @@ class ListItemsWithImagesStateTest {
     @Test
     fun `content appends a footer loader while another page is in flight`() {
         val rows = ListItemsWithImagesState(
-            content = LCE.Content(items),
-            loadingMore = true,
+            PagedWindow(
+                content = LCE.Content(items),
+                loadingMore = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(
@@ -179,9 +182,11 @@ class ListItemsWithImagesStateTest {
     @Test
     fun `prepending a page shows a header loader above the rows`() {
         val rows = ListItemsWithImagesState(
-            content = LCE.Content(items),
-            windowStart = 10,
-            loadingPrevious = true,
+            PagedWindow(
+                content = LCE.Content(items),
+                start = 10,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         val loader = rows.first() as LoadingItemListModel
@@ -202,9 +207,11 @@ class ListItemsWithImagesStateTest {
     @Test
     fun `an empty window never shows a boundary loader`() {
         val rows = ListItemsWithImagesState(
-            content = LCE.Content(emptyList()),
-            loadingMore = true,
-            loadingPrevious = true,
+            PagedWindow(
+                content = LCE.Content(emptyList()),
+                loadingMore = true,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(1, rows.size)
@@ -214,12 +221,14 @@ class ListItemsWithImagesStateTest {
     @Test
     fun `an error page never shows a boundary loader`() {
         val rows = ListItemsWithImagesState(
-            content = LCE.Error(
+            PagedWindow(
+                content = LCE.Error(
                 LIST_ITEMS_WITH_IMAGES_OPERATION_NAME,
                 IllegalStateException("boom"),
             ),
-            loadingMore = true,
-            loadingPrevious = true,
+                loadingMore = true,
+                loadingPrevious = true,
+            ),
         ).toListItems(strings)
 
         assertEquals(1, rows.size)
