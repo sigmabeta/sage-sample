@@ -4,20 +4,17 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.BluntHatchet
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.JvmBuildInfo
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
-import net.sigmabeta.sage.sample.jvm.storage.JvmStorage
+import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
 import java.io.File
@@ -36,10 +33,10 @@ object JvmSampleBindings {
     @SingleIn(AppScope::class)
     fun provideStringProvider(): StringProvider = SampleStringProvider
 
-    /** Silent logger: the sample has no logcat, and desktop analytics are no-ops. */
+    /** Logs to stdout/stderr (WARN and above to stderr); desktop analytics are no-ops. */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = BluntHatchet()
+    fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -63,7 +60,8 @@ object JvmSampleBindings {
      */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStorage(): Storage = JvmStorage(settingsFile())
+    fun provideStorage(): Storage =
+        PropertiesFileStorage(settingsFile(), header = "SAGE Sample desktop settings")
 
     /**
      * The Users and Sessions database behind the in-process identity source in
@@ -77,31 +75,8 @@ object JvmSampleBindings {
         return SampleDatabases.file(File(directory, DATABASE_FILE_NAME).path)
     }
 
-    /**
-     * SAGE's coroutine seam. `main` is the AWT event queue on desktop, which is why the module
-     * depends on `kotlinx-coroutines-swing`.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideDispatchers(): SageDispatchers = SageDispatchers(
-        computation = Dispatchers.Default,
-        disk = Dispatchers.IO,
-        network = Dispatchers.IO,
-        main = Dispatchers.Main,
-    )
-
-    /** App-lifetime scope for state shared across screens (the settings manager's flows). */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
-        CoroutineScope(dispatchers.computation)
-
+    private const val HATCHET_TAG = "SageSample"
     private const val DATABASE_FILE_NAME = "sage-sample.db"
 
-    private fun settingsFile(): File {
-        val overridePath = System.getProperty("sage.sample.settingsFile")
-        if (overridePath != null) return File(overridePath)
-
-        return File(System.getProperty("user.home"), ".sage-sample/settings.properties")
-    }
+    private fun settingsFile(): File = SampleDesktopPaths.settingsFile()
 }

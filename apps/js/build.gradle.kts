@@ -95,6 +95,8 @@ kotlin {
                 implementation(libs.sage.common.analytics)
                 implementation(libs.sage.common.appinfo)
                 implementation(libs.sage.common.coroutines)
+                implementation(libs.sage.common.coroutines.bindings)
+                implementation(libs.sage.common.viewmodel.factory)
                 implementation(libs.sage.common.logging)
                 implementation(libs.sage.common.storage.common)
                 implementation(libs.sage.common.ui.strings)

@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.di
 
 import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
@@ -17,11 +18,18 @@ import net.sigmabeta.sage.sample.BuildConfig
 import net.sigmabeta.sage.sample.database.AndroidSampleDatabases
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.feature.home.HomeDay
-import net.sigmabeta.sage.sample.storage.PreferencesStorage
-import net.sigmabeta.sage.sample.storage.settingsDataStore
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
+import net.sigmabeta.sage.storage.common.DataStoreStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
+
+/**
+ * The app's single Preferences DataStore, created once per process by the property delegate. Built
+ * inside [SampleBindings.provideStorage] rather than bound in the graph: Metro fails on a
+ * `DataStore<Preferences>` binding consumed from another module's graph. The name is the on-disk
+ * file, so it must not change.
+ */
+private val Context.settingsDataStore by preferencesDataStore(name = "sage_sample_settings")
 
 /**
  * App-side implementations of SAGE's platform seams.
@@ -59,7 +67,7 @@ object SampleBindings {
         context: Context,
         scope: CoroutineScope,
         dispatchers: SageDispatchers,
-    ): Storage = PreferencesStorage(
+    ): Storage = DataStoreStorage(
         dataStore = context.settingsDataStore,
         scope = scope,
         dispatchers = dispatchers,

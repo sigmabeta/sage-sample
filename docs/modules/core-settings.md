@@ -68,7 +68,7 @@ running it off the main thread is the caller's job (Settings does this).
 The concrete managers are `@SingleIn(AppScope::class)` + `@ContributesBinding(AppScope::class)`, so
 Metro binds each interface to its implementation without a module listing them. Each app supplies
 the `Storage` and `CoroutineScope`: Android uses Preferences DataStore
-(`PreferencesStorage`), desktop a properties file (`JvmStorage`).
+(SAGE's `DataStoreStorage`), desktop a properties file (SAGE's `PropertiesFileStorage`).
 
 ## Tests
 
