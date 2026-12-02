@@ -6,8 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.Flow
-import net.sigmabeta.sage.sample.jvm.ui.navigation.backMouseButton
 import net.sigmabeta.sage.sample.ui.shell.SamplePlatformBack
+import net.sigmabeta.sage.ui.desktopwindow.backMouseButton
 
 /**
  * The desktop window's Back input.

@@ -179,9 +179,7 @@ apps/jvm/                   Compose Desktop application (shares the feature modu
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
   ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
-  ui/PersistedWindowState.kt  window size restored from Storage between runs
-  ui/WindowFocusLifecycle.kt  window focus as the screen foreground lifecycle
-  ui/navigation/            desktop Back-key detection (pure, unit-tested)
+  ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
