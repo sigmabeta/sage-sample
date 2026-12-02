@@ -45,7 +45,7 @@ import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.composables.LocalArtworkHandoff
 import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
 import net.sigmabeta.sage.sample.ui.components.api.text
-import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.list.ListViewModel
 import net.sigmabeta.sage.ui.list.GridScreen
 import net.sigmabeta.sage.ui.list.ListScreen
 
@@ -243,7 +243,8 @@ data object LoginScreen : Screen {
 }
 
 /**
- * Renders a [SampleListViewModel] with the shared
+ * Renders a SAGE [ListViewModel] (the sample's `SampleListViewModel`, or the Component
+ * Library's, which extends SAGE's gallery model) with the shared
  * [net.sigmabeta.sage.ui.composables.Content] renderer.
  *
  * Every destination goes through this, so the only per-screen decisions are which view model it
@@ -261,11 +262,11 @@ data object LoginScreen : Screen {
  *   when the active screen is visible and the host is in the foreground, [SageAction.Pause] when it
  *   is covered, left, or backgrounded. Screens outside the shell (previews, isolated render tests)
  *   get no owner and therefore no actions. SAGE's own title-change `Resume` is coalesced in
- *   [SampleListViewModel.sendAction], so feature side effects run once per foreground entry.
+ *   [ListViewModel.sendAction], so feature side effects run once per foreground entry.
  */
 @Composable
 private fun SampleListScreen(
-    viewModel: SampleListViewModel<*>,
+    viewModel: ListViewModel<*>,
     content: (@Composable (ListStateActual) -> Unit)? = null,
 ) {
     val state by viewModel.uiStateActual.collectAsStateWithLifecycle()
