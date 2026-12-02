@@ -20,6 +20,8 @@ kotlin {
                 // The User-keyed favorites cache, in front of the HTTP source.
                 implementation(projects.core.repository.cache)
                 api(projects.core.settings)
+                // `HttpException`, thrown by the API client on a non-2xx response.
+                api(libs.sage.common.connectivity)
 
                 api(libs.ktor.client.core)
                 api(libs.ktor.client.content.negotiation)
