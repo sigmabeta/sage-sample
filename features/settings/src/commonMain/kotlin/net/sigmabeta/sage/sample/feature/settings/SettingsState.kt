@@ -29,8 +29,8 @@ import net.sigmabeta.sage.ui.StringProvider
  * Settings' content, declared as a SAGE [ListState].
  *
  * The dropdowns are closed sets built with SAGE's `DropdownSettingListModel.ofEnum`: their option
- * order mirrors the enum's `entries` and each option carries its typed selection action. At most one dropdown is expanded at a time, matching
- * the list's single interaction focus.
+ * order mirrors the enum's `entries` and each option carries its typed selection action. At most
+ * one dropdown is expanded at a time, matching the list's single interaction focus.
  */
 data class SettingsState(
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
