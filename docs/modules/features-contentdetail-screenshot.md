@@ -24,7 +24,7 @@ dependencies {
 | `ContentDetailError` | `LCE.Error`, rendering the standard error row. |
 
 The state declares `ColumnType.Staggered(320, false)`, so compact windows snapshot the single-column
-list and wider devices snapshot the staggered grid — the same split `screenLayoutFor` makes in the
+list and wider devices snapshot the staggered grid — the same split SAGE's `adaptiveLayoutFor` makes in the
 app.
 
 ## Files

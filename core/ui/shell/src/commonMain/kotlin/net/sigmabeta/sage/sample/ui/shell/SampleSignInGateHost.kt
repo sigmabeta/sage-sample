@@ -32,6 +32,7 @@ import net.sigmabeta.sage.sample.nav.topBarState
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 
 /**
  * The Sign-in gate above the tabbed shell.
@@ -118,7 +119,7 @@ private fun SampleLoginSurface(onBack: () -> Unit) {
     CompositionLocalProvider(
         LocalSampleNavEffects provides navEffects,
         LocalSampleTitleBarSink provides titleBarSink,
-        LocalSampleWidthClass provides currentWidthClass(),
+        LocalSampleWidthClass provides currentWindowWidthClass(),
     ) {
         SampleSystemBack(enabled = true, onBack = onBack)
 

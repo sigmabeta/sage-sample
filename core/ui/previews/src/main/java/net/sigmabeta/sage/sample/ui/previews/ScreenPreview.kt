@@ -171,20 +171,10 @@ private fun PreviewChrome(
 }
 
 /**
- * Mirrors the app's private width-class derivation; used as the `@Preview` default so the IDE
- * gutter renders a sensible layout.
+ * Derives the width class the way the app does (SAGE's `WidthClass.fromDp`); used as the
+ * `@Preview` default so the IDE gutter renders a sensible layout.
  */
 @Composable
-fun previewWidthClass(): WidthClass {
-    val widthDp = LocalConfiguration.current.screenWidthDp
-    return when {
-        widthDp < WIDTH_BREAKPOINT_MEDIUM -> WidthClass.COMPACT
-        widthDp < WIDTH_BREAKPOINT_EXPANDED -> WidthClass.MEDIUM
-        else -> WidthClass.EXPANDED
-    }
-}
+fun previewWidthClass(): WidthClass = WidthClass.fromDp(LocalConfiguration.current.screenWidthDp)
 
 private val SCREEN_SIDE_MARGIN = 16.dp
-
-private const val WIDTH_BREAKPOINT_MEDIUM = 600
-private const val WIDTH_BREAKPOINT_EXPANDED = 840

@@ -1,7 +1,6 @@
 package net.sigmabeta.sage.sample.nav
 
 import net.sigmabeta.sage.components.TitleBarModel
-import net.sigmabeta.sage.list.WidthClass
 
 /**
  * The shell chrome a screen can request.
@@ -80,15 +79,3 @@ fun topBarState(
         SampleTopBarLeading.MENU
     },
 )
-
-/**
- * Maps a window width in dp onto SAGE's [WidthClass] breakpoints: 600 dp and 840 dp.
- *
- * Shared by the navigation suite (bottom bar below 600 dp, rail at or above it) and by layout
- * selection, so both agree on what "compact" means.
- */
-fun widthClassFromDp(widthDp: Int): WidthClass = when {
-    widthDp < 600 -> WidthClass.COMPACT
-    widthDp < 840 -> WidthClass.MEDIUM
-    else -> WidthClass.EXPANDED
-}

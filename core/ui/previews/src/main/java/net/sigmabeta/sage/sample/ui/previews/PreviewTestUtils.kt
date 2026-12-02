@@ -69,12 +69,5 @@ fun DeviceConfig.toWidthClass(): WidthClass {
     val scalingFactor = density.toFloat() / DisplayMetrics.DENSITY_DEFAULT
     val relevantWidthDp = round(this.screenWidth / scalingFactor)
 
-    return when {
-        relevantWidthDp < WIDTH_DP_COMPACT_MAX -> WidthClass.COMPACT
-        relevantWidthDp < WIDTH_DP_MEDIUM_MAX -> WidthClass.MEDIUM
-        else -> WidthClass.EXPANDED
-    }
+    return WidthClass.fromDp(relevantWidthDp)
 }
-
-private const val WIDTH_DP_COMPACT_MAX = 600
-private const val WIDTH_DP_MEDIUM_MAX = 840

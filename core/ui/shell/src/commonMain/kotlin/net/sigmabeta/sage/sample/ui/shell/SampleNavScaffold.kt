@@ -1,6 +1,5 @@
 package net.sigmabeta.sage.sample.ui.shell
 import net.sigmabeta.sage.sample.ui.components.api.text
-import net.sigmabeta.sage.sample.nav.widthClassFromDp
 import net.sigmabeta.sage.sample.nav.SampleTopBarState
 import net.sigmabeta.sage.sample.nav.SampleScreenChrome
 import net.sigmabeta.sage.sample.nav.SampleDestination
@@ -46,7 +45,7 @@ import net.sigmabeta.sage.ui.vector
  * replaces it); [SampleNavHost] resets the chrome on every route change. The Scaffold uses zero
  * content insets: the top and bottom bars supply their own system-bar insets, and
  * a screen that hides the top bar handles the status bar itself (as Search does). The width class is
- * computed once by [SampleNavHost] from the window size (see [widthClassFromDp]); using SAGE's
+ * computed once by [SampleNavHost] from the window size (see `currentWindowWidthClass`); using SAGE's
  * [WidthClass] keeps the nav suite and list/grid layout on the same breakpoints. The rail is a
  * sibling of the [Scaffold] rather than part of it, so it spans the full window height next to the
  * content instead of sitting below the top bar.
