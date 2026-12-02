@@ -19,8 +19,10 @@ plugins {
 
 ## Bundle wiring
 
-- `:apps:server:run -Psage.js=true` runs `copyJsBundle`, which depends on
-  `:apps:js:jsBrowserDevelopmentExecutableDistribution` and copies it into
+The server applies SAGE's `sage.server.web` plugin (`sageServerWeb { jsProject = ":apps:js" }`):
+
+- `:apps:server:run -Psage.js=true` runs `copyJsBundle`, which copies the development bundle that
+  `:apps:js:jsBrowserDevelopmentExecutableDistribution` produces into
   `build/generated/static/static` (a resource root).
 - `installDist` / `distZip` / `distTar` depend on `installProductionJsBundle`, which copies the
   production bundle and fails loudly without `-Psage.js=true`.

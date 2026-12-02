@@ -7,7 +7,7 @@ the HTTP repositories from `:core:repository:remote`, and persists settings in `
 ./gradlew :apps:js:jsBrowserDevelopmentExecutableDistribution -Psage.js=true
 ```
 
-Requires Node 22 + Yarn 1.x on `PATH`; the root build disables Kotlin's own Node/Yarn download
+Requires Node 22 + Yarn 1.x on `PATH`; the root build (SAGE's `js-toolchain.gradle.kts`) disables Kotlin's own Node/Yarn download
 because `FAIL_ON_PROJECT_REPOS` rejects its project repositories. The module only exists when
 `-Psage.js=true` is set.
 
