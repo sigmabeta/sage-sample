@@ -15,9 +15,5 @@ enum class SimulateDelay(val millis: Long) {
 
     companion object {
         val DEFAULT: SimulateDelay = NONE
-
-        /** Parses a persisted [name] back into a [SimulateDelay], falling back to [DEFAULT]. */
-        fun fromStorageValue(value: String?): SimulateDelay =
-            entries.firstOrNull { it.name == value } ?: DEFAULT
     }
 }

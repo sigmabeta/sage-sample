@@ -1,7 +1,6 @@
 package net.sigmabeta.sage.sample.feature.settings
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
-import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.components.CtaListModel
@@ -22,16 +21,16 @@ import net.sigmabeta.sage.sample.settings.DEFAULT_HOME_SHOWS_SAME_CONTENT
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.sample.settings.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.ui.Icon
 import net.sigmabeta.sage.ui.StringProvider
 
 /**
  * Settings' content, declared as a SAGE [ListState].
  *
- * The dropdowns are closed sets: their option order mirrors the enum's `entries`, so the picked
- * index maps straight back to an enum value. At most one dropdown is expanded at a time, matching
- * the list's single interaction focus.
+ * The dropdowns are closed sets built with SAGE's `DropdownSettingListModel.ofEnum`: their option
+ * order mirrors the enum's `entries` and each option carries its typed selection action. At most
+ * one dropdown is expanded at a time, matching the list's single interaction focus.
  */
 data class SettingsState(
     val themeMode: ThemeMode = ThemeMode.DEFAULT,
@@ -100,88 +99,63 @@ data class SettingsState(
         ),
     )
 
-    private fun themeDropdown(stringProvider: StringProvider): ListModel {
-        val settingId = SampleStringId.SETTINGS_LABEL_THEME.name
-        return DropdownSettingListModel.ofLabels(
-            settingId = settingId,
-            name = stringProvider.getString(SampleStringId.SETTINGS_LABEL_THEME),
-            selectedPosition = themeMode.ordinal,
-            labels = ThemeMode.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
-            expanded = expandedDropdownId == settingId,
-            onExpandClicked = SettingsAction.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index ->
-                SettingsAction.ThemeModeSelected(ThemeMode.entries[index])
-            },
-        )
-    }
+    private fun themeDropdown(stringProvider: StringProvider): ListModel = enumDropdown(
+        stringProvider = stringProvider,
+        labelId = SampleStringId.SETTINGS_LABEL_THEME,
+        selected = themeMode,
+        optionLabelId = { it.labelId() },
+        onSelected = SettingsAction::ThemeModeSelected,
+    )
 
-    private fun fontDropdown(stringProvider: StringProvider): ListModel {
-        val settingId = SampleStringId.SETTINGS_LABEL_FONT.name
-        return DropdownSettingListModel.ofLabels(
-            settingId = settingId,
-            name = stringProvider.getString(SampleStringId.SETTINGS_LABEL_FONT),
-            selectedPosition = fontChoice.ordinal,
-            labels = FontChoice.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
-            expanded = expandedDropdownId == settingId,
-            onExpandClicked = SettingsAction.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index ->
-                SettingsAction.FontChoiceSelected(FontChoice.entries[index])
-            },
-        )
-    }
+    private fun fontDropdown(stringProvider: StringProvider): ListModel = enumDropdown(
+        stringProvider = stringProvider,
+        labelId = SampleStringId.SETTINGS_LABEL_FONT,
+        selected = fontChoice,
+        optionLabelId = { it.labelId() },
+        onSelected = SettingsAction::FontChoiceSelected,
+    )
 
-    private fun simulateDelayDropdown(stringProvider: StringProvider): ListModel {
-        val settingId = SampleStringId.SETTINGS_LABEL_SIMULATE_DELAY.name
-        return DropdownSettingListModel.ofLabels(
-            settingId = settingId,
-            name = stringProvider.getString(SampleStringId.SETTINGS_LABEL_SIMULATE_DELAY),
-            selectedPosition = simulateDelay.ordinal,
-            labels = SimulateDelay.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
-            expanded = expandedDropdownId == settingId,
-            onExpandClicked = SettingsAction.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index ->
-                SettingsAction.SimulateDelaySelected(SimulateDelay.entries[index])
-            },
-        )
-    }
+    private fun simulateDelayDropdown(stringProvider: StringProvider): ListModel = enumDropdown(
+        stringProvider = stringProvider,
+        labelId = SampleStringId.SETTINGS_LABEL_SIMULATE_DELAY,
+        selected = simulateDelay,
+        optionLabelId = { it.labelId() },
+        onSelected = SettingsAction::SimulateDelaySelected,
+    )
 
-    private fun animationScaleDropdown(stringProvider: StringProvider): ListModel {
-        val settingId = SampleStringId.SETTINGS_LABEL_ANIMATION_SCALE.name
-        return DropdownSettingListModel.ofLabels(
-            settingId = settingId,
-            name = stringProvider.getString(SampleStringId.SETTINGS_LABEL_ANIMATION_SCALE),
-            selectedPosition = animationScale.ordinal,
-            labels = AnimationScale.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
-            expanded = expandedDropdownId == settingId,
-            onExpandClicked = SettingsAction.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index ->
-                SettingsAction.AnimationScaleSelected(AnimationScale.entries[index])
-            },
-        )
-    }
+    private fun animationScaleDropdown(stringProvider: StringProvider): ListModel = enumDropdown(
+        stringProvider = stringProvider,
+        labelId = SampleStringId.SETTINGS_LABEL_ANIMATION_SCALE,
+        selected = animationScale,
+        optionLabelId = { it.labelId() },
+        onSelected = SettingsAction::AnimationScaleSelected,
+    )
 
-    private fun demoOutcomeDropdown(stringProvider: StringProvider): ListModel {
-        val settingId = SampleStringId.SETTINGS_LABEL_DEMO_OUTCOME.name
-        return DropdownSettingListModel.ofLabels(
+    private fun demoOutcomeDropdown(stringProvider: StringProvider): ListModel = enumDropdown(
+        stringProvider = stringProvider,
+        labelId = SampleStringId.SETTINGS_LABEL_DEMO_OUTCOME,
+        selected = demoOutcome,
+        optionLabelId = { it.labelId() },
+        onSelected = SettingsAction::DemoOutcomeSelected,
+    )
+
+    /** One dropdown over every entry of [E]; the row is expanded while [expandedDropdownId] is its id. */
+    private inline fun <reified E : Enum<E>> enumDropdown(
+        stringProvider: StringProvider,
+        labelId: SampleStringId,
+        selected: E,
+        noinline optionLabelId: (E) -> SampleStringId,
+        noinline onSelected: (E) -> SageAction,
+    ): ListModel {
+        val settingId = labelId.name
+        return DropdownSettingListModel.ofEnum(
             settingId = settingId,
-            name = stringProvider.getString(SampleStringId.SETTINGS_LABEL_DEMO_OUTCOME),
-            selectedPosition = demoOutcome.ordinal,
-            labels = DemoOutcome.entries
-                .map { stringProvider.getString(it.labelId()) }
-                .toImmutableList(),
+            name = stringProvider.getString(labelId),
+            selected = selected,
+            label = { stringProvider.getString(optionLabelId(it)) },
+            onSelected = onSelected,
             expanded = expandedDropdownId == settingId,
             onExpandClicked = SettingsAction.DropdownExpandClicked(settingId),
-            onNewOptionSelected = { index ->
-                SettingsAction.DemoOutcomeSelected(DemoOutcome.entries[index])
-            },
         )
     }
 

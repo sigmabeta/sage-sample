@@ -9,7 +9,7 @@ import androidx.compose.ui.text.font.FontFamily
 /**
  * The sample's single Compose theme.
  *
- * [darkTheme] comes from the user's [net.sigmabeta.sage.sample.settings.ThemeMode] resolved against
+ * [darkTheme] comes from the user's [net.sigmabeta.sage.settings.ThemeMode] resolved against
  * the system setting (or directly from the device config in previews). [fontFamily] is supplied by
  * the platform app because Android loads the bundled Inter weights from `R.font` and desktop loads
  * them from the classpath; the shared type scale is [sampleTypography].
