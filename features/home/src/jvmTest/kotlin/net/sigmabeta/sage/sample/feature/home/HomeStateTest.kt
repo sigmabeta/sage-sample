@@ -1,5 +1,6 @@
 package net.sigmabeta.sage.sample.feature.home
 
+import net.sigmabeta.sage.testing.FakeStringProvider
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
@@ -19,7 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     @Test
     fun `a single-item section renders its header and item without a scroller`() {

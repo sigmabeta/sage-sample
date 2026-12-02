@@ -1,5 +1,6 @@
 package net.sigmabeta.sage.sample.feature.componentlibrary
 
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.components.ListModel
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
@@ -25,7 +26,7 @@ class ComponentLibraryStateTest {
 
     @Test
     fun `the title is the library name with back shown`() {
-        val title = ComponentLibraryState().title(FakeStringProvider)
+        val title = ComponentLibraryState().title(FakeStringProvider.ids())
 
         assertEquals(SampleStringId.NAV_COMPONENT_LIBRARY.toString(), title.title)
         assertTrue(title.shouldShowBack)
@@ -35,7 +36,7 @@ class ComponentLibraryStateTest {
     fun `the sample form rows follow the catalog in every layout`() {
         ComponentLibraryLayout.entries.forEach { layout ->
             val items = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
-                .toListItems(FakeStringProvider)
+                .toListItems(FakeStringProvider.ids())
 
             assertEquals(1, items.filterIsInstance<TextFieldListModel>().size)
             assertEquals(1, items.filterIsInstance<ButtonListModel>().size)
@@ -51,7 +52,7 @@ class ComponentLibraryStateTest {
     fun `no two rows share a dataId, extras included`() {
         ComponentLibraryLayout.entries.forEach { layout ->
             val items: List<ListModel> = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
-                .toListItems(FakeStringProvider)
+                .toListItems(FakeStringProvider.ids())
             val ids = items.map { it.dataId }
 
             assertEquals("duplicate dataIds in $layout", ids.size, ids.toSet().size)

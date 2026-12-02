@@ -37,6 +37,7 @@ kotlin {
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
                 // The demo repository/generator tests live beside the feature they exercise.

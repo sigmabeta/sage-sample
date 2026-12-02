@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.search
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.repository.SEARCH_GRID_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.SEARCH_LIST_OPERATION_NAME
@@ -21,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SearchStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     private val listResults = listOf(
         SearchResult(id = 11L, name = "Fermentum Pellentesque", caption = "Elias Conrad"),

@@ -2,9 +2,7 @@ package net.sigmabeta.sage.sample.settings
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.testing.FakeStorage
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -51,25 +49,4 @@ class StorageSampleSettingsManagerTest {
 
     private fun manager(): StorageSampleSettingsManager =
         StorageSampleSettingsManager(storage = storage, scope = scope)
-}
-
-/** In-memory [Storage] mirroring SAGE's key-value semantics with reactive flows. */
-private class FakeStorage : Storage {
-    private val strings = mutableMapOf<String, MutableStateFlow<String?>>()
-    private val ints = mutableMapOf<String, MutableStateFlow<Int?>>()
-
-    override fun saveString(key: String, value: String) {
-        flowFor(strings, key).value = value
-    }
-
-    override fun savedStringFlow(key: String): Flow<String?> = flowFor(strings, key)
-
-    override fun saveInt(key: String, value: Int) {
-        flowFor(ints, key).value = value
-    }
-
-    override fun savedIntFlow(key: String): Flow<Int?> = flowFor(ints, key)
-
-    private fun <T> flowFor(flows: MutableMap<String, MutableStateFlow<T?>>, key: String) =
-        flows.getOrPut(key) { MutableStateFlow(null) }
 }

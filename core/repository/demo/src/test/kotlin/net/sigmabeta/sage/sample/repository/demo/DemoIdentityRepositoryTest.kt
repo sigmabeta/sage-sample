@@ -1,9 +1,6 @@
 package net.sigmabeta.sage.sample.repository.demo
 
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -19,7 +16,8 @@ import net.sigmabeta.sage.sample.identity.fake.FakeUserDirectory
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
-import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.testing.FakeStorage
+import net.sigmabeta.sage.testing.single
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,7 +34,7 @@ class DemoIdentityRepositoryTest {
     private val clock = FakeClock(Instant.fromEpochMilliseconds(1_000_000))
     private val users = FakeUserDirectory()
     private val sessions = FakeSessionStore(clock)
-    private val storage = MapStorage()
+    private val storage = FakeStorage()
 
     private fun TestScope.repository(): DemoIdentityRepository {
         val dispatcher = StandardTestDispatcher(testScheduler)
@@ -46,7 +44,7 @@ class DemoIdentityRepositoryTest {
             signInService = SignInService(users, sessions, SignInLimiter(clock)),
             storage = storage,
             scope = CoroutineScope(dispatcher),
-            dispatchers = SageDispatchers(dispatcher, dispatcher, dispatcher, dispatcher),
+            dispatchers = SageDispatchers.single(dispatcher),
         )
     }
 
@@ -81,7 +79,7 @@ class DemoIdentityRepositoryTest {
         advanceUntilIdle()
 
         assertEquals(IdentityState.SignedOut, repository.state.value)
-        assertTrue(storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
+        assertTrue(storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
     }
 
     @Test
@@ -92,7 +90,7 @@ class DemoIdentityRepositoryTest {
         advanceUntilIdle()
 
         assertEquals(IdentityState.SignedOut, repository.state.value)
-        assertTrue(storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
+        assertTrue(storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
     }
 
     @Test
@@ -137,7 +135,7 @@ class DemoIdentityRepositoryTest {
 
         assertEquals(SignInOutcome.Rejected, repository.signIn("demo", "Sage"))
         assertEquals(IdentityState.SignedOut, repository.state.value)
-        assertTrue(storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
+        assertTrue(storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
     }
 
     @Test
@@ -156,12 +154,12 @@ class DemoIdentityRepositoryTest {
         val repository = repository()
         advanceUntilIdle()
         repository.signIn("demo", "sage")
-        val token = storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
+        val token = storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
 
         repository.signOut()
 
         assertEquals(IdentityState.SignedOut, repository.state.value)
-        assertTrue(storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
+        assertTrue(storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN).isNullOrEmpty())
         assertNull(sessions.lookup(token))
     }
 
@@ -171,12 +169,12 @@ class DemoIdentityRepositoryTest {
         val repository = repository()
         advanceUntilIdle()
         repository.signIn("demo", "sage")
-        val first = storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
+        val first = storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
 
         repository.signIn(DemoAccounts.DEMO2.username, DemoAccounts.DEMO2.password)
 
         assertNull(sessions.lookup(first))
-        assertTrue(sessions.lookup(storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN)!!) != null)
+        assertTrue(sessions.lookup(storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN)!!) != null)
     }
 
     @Test
@@ -184,7 +182,7 @@ class DemoIdentityRepositoryTest {
         val repository = repository()
         advanceUntilIdle()
         repository.signIn("demo", "sage")
-        val token = storage.stored(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
+        val token = storage.raw(DemoIdentityRepository.KEY_SESSION_TOKEN)!!
 
         repository.signIn("demo", "wrong")
 
@@ -199,22 +197,5 @@ class DemoIdentityRepositoryTest {
         repository.signOut()
 
         assertEquals(IdentityState.SignedOut, repository.state.value)
-    }
-
-    /** An in-memory [Storage]; one flow per key, like the app backends. */
-    private class MapStorage : Storage {
-        private val values = MutableStateFlow<Map<String, String>>(emptyMap())
-
-        fun stored(key: String): String? = values.value[key]
-
-        override fun saveString(key: String, value: String) {
-            values.value += key to value
-        }
-
-        override fun savedStringFlow(key: String): Flow<String?> = values.map { it[key] }
-
-        override fun saveInt(key: String, value: Int) = saveString(key, value.toString())
-
-        override fun savedIntFlow(key: String): Flow<Int?> = values.map { it[key]?.toIntOrNull() }
     }
 }

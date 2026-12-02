@@ -1,19 +1,21 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.GridOfImagesRepository
 import net.sigmabeta.sage.sample.models.SampleItem
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -38,14 +40,14 @@ class GridOfImagesViewModelTest {
     @Before
     fun setUp() {
         dispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
         repository = FakeGridOfImagesRepository()
         pagedRepository = ControlledGridOfImagesRepository()
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -336,14 +338,9 @@ class GridOfImagesViewModelTest {
     private fun createViewModel(
         repository: GridOfImagesRepository = this.repository,
     ) = GridOfImagesViewModel(
-        stringProvider = FakeStringProvider(),
+        stringProvider = FakeStringProvider.prefixed("str-"),
         analytics = FakeAnalytics(),
-        dispatchers = SageDispatchers(
-            computation = dispatcher,
-            disk = dispatcher,
-            network = dispatcher,
-            main = dispatcher,
-        ),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = 0L
         },

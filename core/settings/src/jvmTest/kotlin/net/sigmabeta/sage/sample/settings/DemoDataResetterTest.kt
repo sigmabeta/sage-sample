@@ -2,10 +2,8 @@ package net.sigmabeta.sage.sample.settings
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
-import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.testing.FakeStorage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -16,7 +14,7 @@ import org.junit.Test
  */
 class DemoDataResetterTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
-    private val storage = FakeResetterStorage()
+    private val storage = FakeStorage()
 
     @Test
     fun `reset clears persisted searches and restores the demo defaults`() = runBlocking {
@@ -40,25 +38,4 @@ class DemoDataResetterTest {
     private fun historyManager() = StorageSearchHistoryManager(storage = storage, scope = scope)
 
     private fun settingsManager() = StorageSampleSettingsManager(storage = storage, scope = scope)
-}
-
-/** In-memory [Storage] mirroring SAGE's key-value semantics with reactive flows. */
-private class FakeResetterStorage : Storage {
-    private val strings = mutableMapOf<String, MutableStateFlow<String?>>()
-    private val ints = mutableMapOf<String, MutableStateFlow<Int?>>()
-
-    override fun saveString(key: String, value: String) {
-        flowFor(strings, key).value = value
-    }
-
-    override fun savedStringFlow(key: String): Flow<String?> = flowFor(strings, key)
-
-    override fun saveInt(key: String, value: Int) {
-        flowFor(ints, key).value = value
-    }
-
-    override fun savedIntFlow(key: String): Flow<Int?> = flowFor(ints, key)
-
-    private fun <T> flowFor(flows: MutableMap<String, MutableStateFlow<T?>>, key: String) =
-        flows.getOrPut(key) { MutableStateFlow(null) }
 }
