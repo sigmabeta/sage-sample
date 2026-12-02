@@ -6,6 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import net.sigmabeta.sage.appcomm.LCE
+import net.sigmabeta.sage.appcomm.lceOf
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.models.ContentDetail
 import net.sigmabeta.sage.sample.models.ContentId
@@ -177,13 +178,16 @@ private fun paging(offset: Int, limit: Int): Map<String, String> = mapOf(
     SampleApiParams.LIMIT to limit.toString(),
 )
 
-/** Applies the demo outcome to a suspending list load. */
+/**
+ * Applies the demo outcome to a suspending list load. A failing request becomes an [LCE.Error]
+ * for [operationName], so the screen shows its error state instead of the failure escaping the flow.
+ */
 private suspend fun <T> loadList(
     operationName: String,
     outcome: DemoOutcome,
     load: suspend () -> List<T>,
 ): LCE<List<T>> = when (outcome) {
-    DemoOutcome.CONTENT -> LCE.Content(load())
+    DemoOutcome.CONTENT -> lceOf(operationName) { load() }
     DemoOutcome.EMPTY -> LCE.Content(emptyList())
     DemoOutcome.ERROR -> LCE.Error(operationName, demoOutcomeFailure())
 }

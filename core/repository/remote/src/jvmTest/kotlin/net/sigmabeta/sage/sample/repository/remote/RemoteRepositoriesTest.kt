@@ -15,6 +15,9 @@ import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.models.HomeItem
+import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
+import net.sigmabeta.sage.sample.repository.LIST_ITEMS_OPERATION_NAME
+import net.sigmabeta.sage.sample.repository.SEARCH_LIST_OPERATION_NAME
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
@@ -135,6 +138,20 @@ class RemoteRepositoriesTest {
         val error = runCatching { repository.itemCount("s") }.exceptionOrNull()
         assertTrue(error is IllegalStateException)
         assertTrue(error?.message.orEmpty().contains("Not found"))
+    }
+
+    @Test
+    fun `a failing list request becomes an error state for its operation`() = runTest {
+        val failing = client { HttpStatusCode.InternalServerError to """{"error":"Boom"}""" }
+
+        val list = RemoteSampleItemRepository(failing, settings).load(0, 10).single()
+        val grid = RemoteGridOfImagesRepository(failing, settings).load(0, 10).single()
+        val search = RemoteSearchRepository(failing, settings).searchList("q").single()
+
+        assertEquals(LIST_ITEMS_OPERATION_NAME, (list as LCE.Error).operationName)
+        assertEquals(GRID_OF_IMAGES_OPERATION_NAME, (grid as LCE.Error).operationName)
+        assertEquals(SEARCH_LIST_OPERATION_NAME, (search as LCE.Error).operationName)
+        assertTrue(list.error.message.orEmpty().contains("Boom"))
     }
 
     private fun responseFor(url: String): String = when {

@@ -6,11 +6,9 @@ import net.sigmabeta.sage.sample.models.HomeItem
 
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import net.sigmabeta.sage.appcomm.LCE
+import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.feature.home.HomeModule
@@ -45,20 +43,18 @@ class GridImagesModule(
 
     private val loadOperation = "home.$id.load"
 
-    override fun state(): Flow<LCE<HomeModuleSection>> = flow {
-        emit(LCE.Loading(loadOperation))
-        emitAll(gridContent())
-    }.catch { emit(LCE.Error(loadOperation, it)) }
-
-    private fun gridContent(): Flow<LCE<HomeModuleSection>> =
-        repository.gridImages(seed = id, limit = QUERY_LIMIT).map { imagesData ->
-            when (imagesData) {
-                LCE.Uninitialized -> LCE.Uninitialized
-                is LCE.Loading -> LCE.Loading(loadOperation)
-                is LCE.Error -> LCE.Error(loadOperation, imagesData.error)
-                is LCE.Content -> sectionOrHidden(imagesData.data)
+    override fun state(): Flow<LCE<HomeModuleSection>> =
+        repository.gridImages(seed = id, limit = QUERY_LIMIT)
+            .map { imagesData ->
+                when (imagesData) {
+                    LCE.Uninitialized -> LCE.Uninitialized
+                    is LCE.Loading -> LCE.Loading(loadOperation)
+                    is LCE.Error -> LCE.Error(loadOperation, imagesData.error)
+                    is LCE.Content -> sectionOrHidden(imagesData.data)
+                }
             }
-        }
+            .asLce(loadOperation)
+            .map { it.flatten() }
 
     private fun sectionOrHidden(items: List<HomeItem>): LCE<HomeModuleSection> {
         if (items.size < MIN_ITEMS) return LCE.Uninitialized
