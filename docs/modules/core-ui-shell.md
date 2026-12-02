@@ -71,7 +71,7 @@ preview harness; the Android target uses the AndroidX BOM + preview artifact.
 `jvmTest` holds the shared `SampleChromeTest` (chrome defaults/reset), `SampleTabsTest` (stable
 tab roots, one tab per top-level destination, every destination mapped to a screen, and the pending
 root reset a tab switch leaves behind), `SampleDeepLinkSourceTest` (a pending native route is
-consumed once and a plain launch leaves it alone), `ScreenDirectionTest` (only a Voyager pop runs SAGE's push/pop transition backwards), `SampleSignInGateHolderTest` (the surface
+consumed once and a plain launch leaves it alone), `ScreenDirectionTest` (only a Voyager pop runs SAGE's push/pop transition backwards), `SnackbarDurationTest` (a plain snackbar is short, one with an action indefinite), `SampleSignInGateHolderTest` (the surface
 follows identity, gated deep links are held and consumed — including one racing the startup check
 to Signed in, which is left for the shell rather than dropped — a 401 restores the shell's route,
 `signOut` restores Home, the saver round trip), and `ContentDetailScreenSerializationTest` (the

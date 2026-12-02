@@ -13,6 +13,7 @@ import net.sigmabeta.sage.sample.nav.navActionFor
 import net.sigmabeta.sage.sample.nav.routeKeyFor
 import net.sigmabeta.sage.sample.nav.topBarState
 import net.sigmabeta.sage.ui.composables.LocalSharedTransitionScope
+import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.sample.ui.components.api.text
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -21,7 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -386,7 +387,8 @@ private class DefaultSampleShellNavigation(
 }
 
 /**
- * Applies a feature's one-shot effect: a snackbar is rendered by the scaffold's host, and every
+ * Applies a feature's one-shot effect: a snackbar is rendered by the scaffold's host through SAGE's
+ * [showSageSnackbar] (an action click or a dismissal is reported to the event's own sink), and every
  * other event goes through [navActionFor] to the shell's navigation operations. A deliberate Sign
  * out goes to [onSignOut], the host's hand-off to the Sign-in gate.
  */
@@ -418,15 +420,14 @@ private fun handleEffect(
     }
 
     scope.launch {
-        val result = snackbarHostState.showSnackbar(
-            message = event.message,
-            actionLabel = event.actionDetails?.clickActionLabel,
-            withDismissAction = event.withDismissAction,
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            event.actionDetails?.let { details ->
-                details.actionSink.sendAction(details.clickAction)
-            }
-        }
+        snackbarHostState.showSageSnackbar(event, snackbarDurationFor(event))
     }
 }
+
+/**
+ * How long [event] stays up: Material's own `showSnackbar` default, which the shell kept before SAGE
+ * made the duration explicit. A plain message is [SnackbarDuration.Short]; one with an action button
+ * is [SnackbarDuration.Indefinite], so the user has time to act on it.
+ */
+internal fun snackbarDurationFor(event: SageEvent.ShowSnackbar): SnackbarDuration =
+    if (event.actionDetails == null) SnackbarDuration.Short else SnackbarDuration.Indefinite
