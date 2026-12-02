@@ -81,7 +81,7 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` is SAGE's reusable workflow, both pinned at the tag `ci-v1`.
+`static-analysis` is SAGE's reusable workflow, both pinned at the tag `v1`.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
