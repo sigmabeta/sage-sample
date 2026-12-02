@@ -19,7 +19,8 @@ class SampleDesktopPathsTest {
     fun `the settings file property names the file itself and wins over everything`() {
         File(home, ".sage-sample").mkdirs()
 
-        val file = SampleDesktopPaths.settingsFile(host("Linux", mapOf("sage.sample.settingsFile" to "/tmp/x/s.properties")))
+        val properties = mapOf("sage.sample.settingsFile" to "/tmp/x/s.properties")
+        val file = SampleDesktopPaths.settingsFile(host("Linux", properties))
 
         assertEquals(File("/tmp/x/s.properties"), file)
     }
