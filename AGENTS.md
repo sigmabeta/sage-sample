@@ -102,7 +102,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
   and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed with `testImplementation`
-  only. `:features:*:screenshot` applies SAGE's
+  only. `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
+  `:features:*:screenshot` applies SAGE's
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
   (the Compose compiler and JetBrains Compose plugins); `:apps:android` applies
@@ -124,7 +125,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   clock and a low PBKDF2 iteration count; `:core:identity:fake` uses `src/test`;
   `:core:nav` owns the pure shell policy tests and `:core:ui:shell` owns the tab/chrome tests in
   its `jvmTest` source set; the apps keep only host-local tests; `:features:*:screenshot` uses
-  Paparazzi over committed LFS goldens. No emulator, device suite, or native code.
+  Paparazzi over committed LFS goldens; `:uitest` runs Compose specs over the real shell and a fake
+  graph, headless on the desktop in `unit-test` and on a device as a manual gate. No emulator or
+  native code.
 - **Screenshots snapshot hand-built state.** A `:features:<x>:screenshot` fixture is a `ListState`
   built from public model constructors (usually `FakeModelGenerator`) and rendered through
   `:core:ui:previews` — never collected from a ViewModel or repository, so the golden cannot drift
@@ -168,6 +171,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 ./gradlew verifyPaparazziDebug            # check the committed screenshot goldens
 ./gradlew recordPaparazziDebug            # re-record goldens (intentional UI change only)
 scripts/dev/paparazzi-diff.sh             # rank changed goldens + write review montages
+./gradlew :uitest:jvmTest                 # UI specs over the real shell, headless desktop
+./gradlew :uitest:connectedAndroidDeviceTest   # the same specs on an attached device
 ./gradlew :benchmark:compileBenchmarkKotlin          # compile the device benchmark APK
 ./gradlew :benchmark:connectedBenchmarkAndroidTest   # run both axes (physical device)
 scripts/benchmark/device-ui.sh [--record]            # gate UI scroll against a local baseline (--record: median of 3)
@@ -236,7 +241,7 @@ Don't `git commit` or `git push` unless explicitly asked.
 
 See [`README.md § Layout`](README.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
-macrobenchmarks), `core/ui/components/api/` (sample-owned
+macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/` (sample-owned
 rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
 and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device-gate

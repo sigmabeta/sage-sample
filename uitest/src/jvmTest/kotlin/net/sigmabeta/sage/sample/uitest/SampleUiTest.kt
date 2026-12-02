@@ -1,0 +1,120 @@
+package net.sigmabeta.sage.sample.uitest
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
+import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.sample.nav.SampleDestination
+import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
+import net.sigmabeta.sage.sample.ui.shell.SampleApp
+import net.sigmabeta.sage.sample.uitest.harness.createTestSampleAppGraph
+import net.sigmabeta.sage.testing.uitest.SageUiTest
+import net.sigmabeta.sage.testing.uitest.runSageUiTest
+
+/**
+ * Runs [block] against the real sample shell over a fresh fake graph. The entry point every spec
+ * starts from.
+ */
+@OptIn(ExperimentalTestApi::class)
+fun runSampleUiTest(block: SampleUiTest.() -> Unit) = runSageUiTest(create = ::SampleUiTest, block = block)
+
+/**
+ * The sample's UI-test DSL: SAGE's [SageUiTest] verbs plus the few that know this app's shell.
+ *
+ * The content is the same [SampleApp] the apps host, under the same [ProvideSampleText], so a spec
+ * sees exactly what a user does. Text is looked up through [text] rather than written out, so a
+ * wording change in `:core:strings:real` does not break a spec.
+ */
+@OptIn(ExperimentalTestApi::class)
+class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(compose) {
+    private val graph = createTestSampleAppGraph()
+
+    override val hatchet: Hatchet get() = graph.hatchet
+    override val viewModelFactory: MetroViewModelFactory get() = graph.metroViewModelFactory
+
+    /** The app-scoped settings, for specs that check what a Settings change stored. */
+    val settings: SampleSettingsManager get() = graph.settingsManager
+
+    @Composable
+    override fun Content() {
+        ProvideSampleText(stringProvider = graph.stringProvider) {
+            SampleApp(
+                identityRepository = graph.identityRepository,
+                settingsManager = graph.settingsManager,
+                // The harness's resumed owner stands in for the window's or activity's foreground.
+                screenLifecycleOwner = lifecycleOwner,
+            )
+        }
+    }
+
+    /** The text [id] shows, from the same table the apps use. */
+    fun text(id: SampleStringId): String = graph.stringProvider.getString(id)
+
+    // Acting
+
+    /**
+     * Selects the top-level tab for [destination] in the navigation bar or rail. The tab is matched
+     * by its role, because a tab root's title reads the same as its label.
+     */
+    fun openTab(destination: SampleDestination) {
+        require(destination.isTopLevel) { "$destination is not a tab" }
+        pauseForObservation()
+        compose.onNode(hasText(text(destination.label)) and isTab).performClick()
+        compose.waitForIdle()
+    }
+
+    /** Opens Settings from the top bar's menu button, as a user does from a tab root. */
+    fun openSettings() = clickDescribed(text(SampleStringId.NAV_OPEN_SETTINGS_DESCRIPTION))
+
+    /** Presses the top bar's back arrow. */
+    fun navigateBack() = clickDescribed(text(SampleStringId.NAV_BACK_DESCRIPTION))
+
+    /** Types [query] into the search field. */
+    fun typeSearch(query: String) {
+        pauseForObservation()
+        compose.onNode(hasSetTextAction()).performTextInput(query)
+        compose.waitForIdle()
+    }
+
+    // Waiting
+
+    /** Waits for [id]'s text to show, for content that loads off the Compose clock. */
+    fun waitForContent(id: SampleStringId) = waitForContent(text(id))
+
+    // Asserting
+
+    /**
+     * Asserts that the screen's title is [id]'s text. Unlike SAGE's `assertTitle(String)` it skips
+     * the navigation tabs, whose labels repeat the tab roots' titles.
+     */
+    fun assertTitle(id: SampleStringId) {
+        compose.onNode(hasText(text(id)) and !isTab).assertIsDisplayed()
+    }
+
+    /** Asserts that [destination]'s tab is the selected one. */
+    fun assertTabSelected(destination: SampleDestination) {
+        compose.onNode(hasText(text(destination.label)) and isTab).assertIsSelected()
+    }
+
+    private fun clickDescribed(description: String) {
+        pauseForObservation()
+        compose.onAllNodes(hasContentDescription(description)).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    private val isTab = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+}

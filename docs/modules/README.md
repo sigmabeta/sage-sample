@@ -19,6 +19,7 @@ coordinates resolve to the included projects automatically.
 | [`:apps:js`](apps-js.md) | Kotlin/JS application | Browser entry point, web graph, localStorage/HTTP seams, same navigation shell |
 | [`:apps:server`](apps-server.md) | JVM application | Ktor JSON API over `DemoContent` behind a Session gate; serves the browser bundle with an SPA fallback |
 | [`:benchmark`](benchmark.md) | Android test module | Device macrobenchmarks for UI scroll and startup, each started through the app's deep links |
+| [`:uitest`](uitest.md) | KMP UI-test module | Compose specs that drive the real shell over a fake graph, on the desktop and on a device |
 | SAGE's `:common:images-coil` | KMP Compose library | Deterministic placeholder art: generator, `@Preview` composable, `generated://` Coil fetcher |
 | [`:core:models:api`](core-models-api.md) | KMP library | Shared domain models + the Content detail route codec |
 | [`:core:nav`](core-nav.md) | KMP library | Shared destinations, route/Back policy, layout and top-bar derivation, URL codec, screen keys |
@@ -124,7 +125,8 @@ Rules that hold across the graph:
 | `sage.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
 
 `:apps:android` applies SAGE's `sage.compose.android.app` (application, Compose, SDK levels, detekt,
-ktlint) plus Metro, and `:benchmark` applies `sage.android.benchmark`. `:apps:js` also applies the raw KMP
+ktlint) plus Metro, `:benchmark` applies `sage.android.benchmark`, and `:uitest` applies `sage.kmp` +
+`sage.compose.uitest` + Metro. `:apps:js` also applies the raw KMP
 plugin (single browser target) plus Compose, Metro, serialization and both linters; `:apps:server`
 applies `sage.jvm`, serialization and `application`.
 

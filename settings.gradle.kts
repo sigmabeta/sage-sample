@@ -55,6 +55,9 @@ include(
     ":features:search:screenshot",
     ":features:settings",
     ":features:settings:screenshot",
+    // Compose UI specs that drive the real shell over a fake graph, on the desktop JVM and on a
+    // device. Test-only; nothing depends on it.
+    ":uitest",
 )
 
 // The browser app (and the Kotlin/JS variants its shared deps expose via sage.kmp.js) is gated
