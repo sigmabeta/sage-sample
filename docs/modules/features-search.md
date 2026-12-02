@@ -78,7 +78,7 @@ template, and the two section headers. `SEARCH_NO_RESULTS` takes one argument (t
 | `:core:settings` (`api`) | `SearchHistoryManager` |
 | `:core:models:api` | `SearchResult` + the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
-| `:core:bitmaps` | `generated://` URLs |
+| `:common:images-coil` (SAGE) | `generated://` URLs |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |
 

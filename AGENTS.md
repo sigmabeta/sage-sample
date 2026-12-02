@@ -78,7 +78,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
   `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
   `SearchContent`, `SearchField`, `LocalSampleStringProvider`) plus `SampleRenderers`, whose
-  `contentFor` maps the form models to their rows and whose `previewImage` draws `:core:bitmaps`
+  `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
   art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
   app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.
 - **The composition root and Compose/Voyager shell live in `:core:ui:shell`.** That module owns
@@ -93,7 +93,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Module plugins:** `:features:*`, `:core:models:api`, `:core:nav`, `:core:viewmodel`,
   `:core:settings`, `:core:repository:api`, `:core:repository:cache` and `:core:repository:remote` apply `sage.kmp` +
   `sage.kmp.js` (the ones with Metro bindings also apply `metro` directly — `sage.di`'s
-  top-level `implementation` does not fit KMP source sets). `:core:bitmaps`,
+  top-level `implementation` does not fit KMP source sets). `:common:images-coil` (SAGE),
   `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell` and
   `:core:ui:theme:api` apply `sage.kmp` + `sage.kmp.js` (the UI/renderer modules also
   `sage.compose.kmp`). `:core:repository:demo` is JVM-only (`sage.jvm` + `metro`) because SAGE's
@@ -117,8 +117,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   only deliberately). `:apps:js` uses raw detekt and is not on the shared rules until it moves to SAGE's
   web plugin.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
-  test target); `:apps:server` and `:apps:jvm` use `src/test`; `:core:bitmaps` tests the seeded
-  `specFor` value and fetcher routing in `src/jvmTest` (no Skia);
+  test target); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
+  placeholder-art tests live in SAGE;
   `:core:database` round-trips its DAOs over an in-memory bundled-SQLite database in `src/jvmTest`;
   `:core:identity` tests its Room-backed rules and the limiter in `src/jvmTest` with an injected
   clock and a low PBKDF2 iteration count; `:core:identity:fake` uses `src/test`;
@@ -133,7 +133,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `./gradlew verifyPaparazziDebug`, re-record deliberately with `recordPaparazziDebug`.
   **Presenting screenshots to the user for review:** run `scripts/dev/paparazzi-diff.sh` and follow
   [`sage/CODING_STANDARDS.md`](sage/CODING_STANDARDS.md#presenting-screenshots-for-review).
-- **Generated bitmaps are placeholder art:** `:core:bitmaps` serves `@Preview`s and
+- **Generated bitmaps are placeholder art:** `:common:images-coil` (SAGE) serves `@Preview`s and
   `generated://` Coil requests (seeded by the URL's scheme/authority/path; `?width=&height=`
   picks the size without changing the art). Don't treat them as real image content; add a
   network fetcher/decoder before pointing a request at an arbitrary URL.
@@ -236,7 +236,7 @@ Don't `git commit` or `git push` unless explicitly asked.
 
 See [`README.md § Layout`](README.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
-macrobenchmarks), `core/bitmaps/` (KMP Compose preview art), `core/ui/components/api/` (sample-owned
+macrobenchmarks), `core/ui/components/api/` (sample-owned
 rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
 and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device-gate

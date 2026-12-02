@@ -13,12 +13,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
-import net.sigmabeta.sage.sample.bitmaps.GeneratedBitmap
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
-import net.sigmabeta.sage.sample.bitmaps.generatedImageLoader
+import net.sigmabeta.sage.images.coil.GeneratedBitmap
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.generatedImageLoader
 
 /**
- * Shows the deterministic placeholder art from `:core:bitmaps`. The List Items with Images screen
+ * Shows the deterministic placeholder art from `:common:images-coil` (SAGE). The List Items with Images screen
  * requests the same art at runtime through Coil; these previews exercise the generator directly.
  */
 @Preview

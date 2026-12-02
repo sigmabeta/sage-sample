@@ -63,7 +63,7 @@ without a per-app copy.
 
 `:core:ui:shell` (which re-exports the features and shared core modules), the in-process data
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
-seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`, `:core:bitmaps`,
+seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`, `:common:images-coil` (SAGE),
 JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
 on the AWT event queue), Voyager navigator/screenmodel (for the per-screen store), Coil core, and

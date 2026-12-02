@@ -30,7 +30,7 @@ kotlin {
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
 
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
 

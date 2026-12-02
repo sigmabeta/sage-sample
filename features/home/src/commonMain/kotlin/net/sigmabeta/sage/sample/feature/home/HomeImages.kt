@@ -2,7 +2,7 @@ package net.sigmabeta.sage.sample.feature.home
 import net.sigmabeta.sage.sample.models.HomeItem
 
 import net.sigmabeta.sage.images.SourceInfo
-import net.sigmabeta.sage.sample.bitmaps.GeneratedImageFetcher
+import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 
 /**
  * Builds a `generated://` image source for one Home item.
