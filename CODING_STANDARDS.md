@@ -10,8 +10,9 @@ Any pure function that maps a closed set — an enum, a sealed type, `ColumnType
 `SampleDestination`, `SageAction`/`SageEvent` — gets a table test that names every case.
 Include the empty, zero, one, and boundary values, not just the comfortable middle.
 
-- `screenLayoutFor`: every `WidthClass` against `ColumnType.One`, a `Regular` that fits 0, 1,
-  and more than 1 column, and a `Staggered` with each flag value.
+- `adaptiveLayoutFor` (SAGE's, tested in `:common:list`): every `WidthClass` against
+  `ColumnType.One`, a `Regular` that fits 0, 1, and more than 1 column, and a `Staggered` with
+  each flag value.
 - `navActionFor`: every destination the app can reach, every handled event type, and an
   unknown route.
 

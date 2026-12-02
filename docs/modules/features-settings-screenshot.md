@@ -25,7 +25,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Settings.kt` | The two `@DevicePreviews` composables and the `SettingsState` fixture. |
-| `src/test/java/.../SettingsScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../SettingsScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (2 states × 12 device/theme configs). |
 
 ## Module facts

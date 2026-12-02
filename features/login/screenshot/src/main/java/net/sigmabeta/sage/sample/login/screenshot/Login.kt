@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.list.WidthClass
 import net.sigmabeta.sage.sample.feature.login.LoginState
 import net.sigmabeta.sage.sample.feature.login.LoginStatus
-import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
 

@@ -54,7 +54,7 @@ without a per-app copy.
   `SamplePlatformBack` seam as Android's `BackHandler`.
 - **Chrome and layout.** `:core:ui:shell` hosts the Compose/Voyager shell; its policy comes from the
   shared `:core:nav` (`SampleDestination`, `navActionFor`, `backActionFor`, `topBarState`,
-  `screenLayoutFor`, route/screen keys); top bar vs. rail and list vs. grid use the same width
+  route/screen keys); top bar vs. rail and list vs. grid use the same width
   classes.
 - **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`; this app passes
   Inter loaded from the classpath (`resources/fonts/`) rather than `res/font`.

@@ -65,7 +65,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Chrome comes from the active screen's `ListStateActual.title`** (`title` +
   `shouldShowBack`), with the destination as the pre-report fallback. Navigation-tab labels and
   icons stay app-owned.
-- **Layout is derived:** `screenLayoutFor(columnType, widthClass)` keeps `ListScreen` at one or
+- **Layout is derived:** SAGE's `AdaptiveListScreen` (`adaptiveLayoutFor(columnType, widthClass)`) keeps `ListScreen` at one or
   zero columns and uses `GridScreen` (staggered when the column type asks) above that.
 - **One foreground pair:** the shared screen sends `Resume`/`Pause`; SAGE's list screens also
   send `Resume` on title change, coalesced by SAGE's `ListViewModel.sendAction` (the base of `SampleListViewModel`).

@@ -6,9 +6,7 @@ import net.sigmabeta.sage.sample.models.contentHeroImageSeed
 import net.sigmabeta.sage.sample.models.contentIdOrNull
 import net.sigmabeta.sage.sample.nav.SampleDestination
 import net.sigmabeta.sage.sample.nav.SampleScreenChrome
-import net.sigmabeta.sage.sample.nav.SampleScreenLayout
 import net.sigmabeta.sage.sample.nav.contentDetailScreenKey
-import net.sigmabeta.sage.sample.nav.screenLayoutFor
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,8 +47,7 @@ import net.sigmabeta.sage.ui.composables.LocalArtworkHandoff
 import net.sigmabeta.sage.sample.ui.components.api.SearchContent
 import net.sigmabeta.sage.sample.ui.components.api.text
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
-import net.sigmabeta.sage.ui.list.GridScreen
-import net.sigmabeta.sage.ui.list.ListScreen
+import net.sigmabeta.sage.ui.list.AdaptiveListScreen
 
 /**
  * A Voyager [Screen] that knows which app destination it renders. The scaffold reads
@@ -268,7 +265,7 @@ data object LoginScreen : Screen {
  * The shared path owns three cross-cutting behaviours:
  * - **Chrome:** the screen's [net.sigmabeta.sage.list.ListStateActual.title] is reported through
  *   [LocalSampleTitleBarSink], so a dynamic title updates the shared top bar.
- * - **Layout:** [screenLayoutFor] picks SAGE's `ListScreen` or `GridScreen` (staggered when the
+ * - **Layout:** SAGE's `AdaptiveListScreen` picks `ListScreen` or `GridScreen` (staggered when the
  *   state asks for it) from the state's [net.sigmabeta.sage.list.ColumnType] and the window's
  *   [net.sigmabeta.sage.list.WidthClass]. A state that fits at most one column keeps the existing
  *   list presentation.
@@ -318,28 +315,15 @@ private fun SampleListScreen(
     val sideMargin = SCREEN_SIDE_MARGIN_DP.dp
     val screenModifier = Modifier.fillMaxSize()
 
-    when (val layout = screenLayoutFor(state.columnType, widthClass)) {
-        SampleScreenLayout.List -> ListScreen(
-            state = state,
-            actionSink = viewModel,
-            showDebug = false,
-            sideMargin = sideMargin,
-            modifier = screenModifier,
-            itemContent = itemContent,
-        )
-
-        is SampleScreenLayout.Grid -> GridScreen(
-            state = state,
-            actionSink = viewModel,
-            showDebug = false,
-            numberOfColumns = layout.columns,
-            staggered = layout.staggered,
-            allowHorizScroller = layout.allowHorizScroller,
-            sideMargin = sideMargin,
-            modifier = screenModifier,
-            itemContent = itemContent,
-        )
-    }
+    AdaptiveListScreen(
+        state = state,
+        actionSink = viewModel,
+        showDebug = false,
+        widthClass = widthClass,
+        sideMargin = sideMargin,
+        modifier = screenModifier,
+        itemContent = itemContent,
+    )
 }
 
 private const val SCREEN_SIDE_MARGIN_DP = 16

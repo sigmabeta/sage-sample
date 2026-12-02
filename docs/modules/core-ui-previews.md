@@ -1,7 +1,10 @@
 # `:core:ui:previews`
 
 Paparazzi / `@Preview` scaffolding: renders a screen's SAGE `ListState` through the real list
-pipeline with no ViewModels or DI, so a snapshot is deterministic and meaningful.
+pipeline with no ViewModels or DI, so a snapshot is deterministic and meaningful. The device matrix,
+the `ScreenshotTest` base class, `@DevicePreviews` and the list-screen preview itself come from SAGE's
+`:testing:screenshot-harness` (re-exported as `api`); this module adds the sample's theme, text and
+fixtures on top.
 
 ```kotlin
 plugins {
@@ -20,8 +23,8 @@ shipped app.
 
 | Composable | Use |
 |---|---|
-| `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | A screen whose state renders through the generic list/grid pipeline. Calls `ListState.toActual` with the shared `SampleStringProvider`, then `ListScreen` or `GridScreen` exactly as the app's `SampleListScreen` would. |
-| `ScreenPreview(darkTheme, content)` | A screen that owns its presentation (Search draws its own field over an adaptive grid). Gives `content` the shared `StringProvider` so it can turn a `ListStateActual` into items itself. |
+| `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | A thin wrapper over the harness's `ListScreenPreview` with the sample's theme and `SampleStringProvider`. The harness calls `ListState.toActual`, then `AdaptiveListScreen`, as the app's `SampleListScreen` does. |
+| `ScreenPreview(darkTheme, content)` | The harness's `ScreenPreview` with the same theme. For a screen that owns its presentation (Search draws its own field over an adaptive grid); gives `content` the shared `StringProvider` so it can turn a `ListStateActual` into items itself. |
 
 Both install:
 
@@ -31,7 +34,7 @@ Both install:
 - `LocalSampleStringProvider` backed by `:core:strings:real`'s `SampleStringProvider`, so the
   preview and the running app resolve identical text.
 
-`ListScreenPreview` also wraps the content in a VM-free `PreviewChrome`: a Material 3 top bar
+`ListScreenPreview` also wraps the content in the harness's VM-free `TopBarChrome`: a Material 3 top bar
 showing the state's title. The nav bar/rail and the scrolling top bar are app-shell concerns and
 are intentionally not snapshot.
 
@@ -39,9 +42,22 @@ are intentionally not snapshot.
 
 | File | Contents |
 |---|---|
-| `DevicePreviews.kt` | `@DevicePreviews`: light/dark × phone/foldable/tablet Compose previews for the IDE gutter. |
-| `PreviewTestUtils.kt` | `INTERESTING_DEVICES` (six devices × light/dark), the parameterized-test name format, and `DeviceConfig.toWidthClass()` mapped onto SAGE's 600 dp / 840 dp breakpoints. |
+| `DevicePreviews.kt` | `@DevicePreviews` for the Search and Component Library screenshot modules; the other modules use the harness's. Delete with `PreviewTestUtils` once those two move onto `ScreenshotTest`. |
+| `PreviewTestUtils.kt` | `INTERESTING_DEVICES`, `SUFFIX_TESTNAME` and `DeviceConfig.toWidthClass()`, now delegating to the harness; kept for the same two modules. |
 | `fake/FakeModelGenerator.kt` | Deterministic `HomeItem` / `SampleItem` / `SearchResult` / `ContentDetail` generator seeded once per call. |
+
+## Writing a screenshot test
+
+A screenshot test class extends the harness's `ScreenshotTest` and keeps its package, class name and
+method names: Paparazzi derives each golden's file name from them, so renaming any of them renames the
+golden.
+
+```kotlin
+class HomeScreenshots : ScreenshotTest() {
+    @Test
+    fun home() = snapshot { Home(syntheticWidthClass = widthClass) }
+}
+```
 
 ## Using it
 
@@ -74,4 +90,4 @@ domain rows so a fixture does not hardcode names and captions.
   SAGE renderer suite, including `ListModel.Content`),
   `:core:models:api` (generator types), `:core:strings:real` (shared text), `:core:ui:theme:api`
   (theme), SAGE `list`, `appcomm`, `ui.listScreens`, `ui.components`, `ui.strings`, Compose via the
-  convention, and `paparazzi.runtime` for `DeviceConfig`/`NightMode`.
+  convention, and `paparazzi.runtime` for `DeviceConfig`/`NightMode`, and `libs.sage.testing.screenshotHarness` (`api`).

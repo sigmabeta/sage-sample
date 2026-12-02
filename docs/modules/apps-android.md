@@ -80,7 +80,7 @@ Navigation facts worth knowing:
   restore it on disposal.
 - `ContentDetailScreen` keys its Voyager screen with `:core:nav`'s `contentDetailScreenKey`, so each
   ID gets its own view model and load.
-- Layout is derived by `screenLayoutFor`: `ColumnType.One` or at most one computed column renders
+- Layout is derived by SAGE's `AdaptiveListScreen`: `ColumnType.One` or at most one computed column renders
   `ListScreen`; more columns renders `GridScreen` (staggered when the column type asks).
 
 ## Dependencies
@@ -99,7 +99,7 @@ Coil core.
 
 The Android module has no unit tests of its own: the shared chrome and tab tests moved to
 `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
-`SampleNavActionTest`, `SampleBackActionTest`, `SampleScreenLayoutTest`, `SampleTopBarStateTest`,
+`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
 `SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`, `ScreenLifecycleTest`) live once in
 `:core:nav`.
 

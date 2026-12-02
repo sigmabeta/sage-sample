@@ -12,7 +12,6 @@ import net.sigmabeta.sage.sample.nav.backActionFor
 import net.sigmabeta.sage.sample.nav.navActionFor
 import net.sigmabeta.sage.sample.nav.routeKeyFor
 import net.sigmabeta.sage.sample.nav.topBarState
-import net.sigmabeta.sage.sample.nav.widthClassFromDp
 import net.sigmabeta.sage.ui.composables.LocalSharedTransitionScope
 import net.sigmabeta.sage.sample.ui.components.api.text
 
@@ -35,15 +34,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.TitleBarModel
-import net.sigmabeta.sage.list.WidthClass
-import kotlin.math.roundToInt
+import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 
 /**
  * The app shell: a Voyager [TabNavigator] whose top-level tabs are Home, Browse and Search.
@@ -180,7 +176,7 @@ private fun SampleTabbedShell(
     val titleBarSink = remember(activeScreen) {
         SampleTitleBarSink { reported -> titleBar = reported }
     }
-    val widthClass = currentWidthClass()
+    val widthClass = currentWindowWidthClass()
     val signOut by rememberUpdatedState(onSignOut)
     val navEffects = remember(activeNavigator, shellNavigation, snackbarHostState) {
         SampleNavEffects { event ->
@@ -433,13 +429,4 @@ private fun handleEffect(
             }
         }
     }
-}
-
-/** Reads the window width in dp and maps it onto SAGE's [WidthClass]. */
-@Composable
-internal fun currentWidthClass(): WidthClass {
-    val windowWidth = LocalWindowInfo.current.containerSize.width
-    val density = LocalDensity.current
-    val widthDp = with(density) { windowWidth.toDp().value }.roundToInt()
-    return widthClassFromDp(widthDp)
 }

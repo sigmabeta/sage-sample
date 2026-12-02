@@ -381,7 +381,7 @@ SAGE splits a screen in two:
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `LocalSampleTitleBarSink`, and passes the state to SAGE's `ListScreen` — or to `GridScreen`
-   when `screenLayoutFor` sees more than one column. It supplies SAGE's shared `ListModel.Content`
+   when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
    renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
    through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
    through to a spacer, so features can add their own models without breaking either app.

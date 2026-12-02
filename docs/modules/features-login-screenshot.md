@@ -29,7 +29,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Login.kt` | The six `@DevicePreviews` composables and their `LoginState` fixtures. |
-| `src/test/java/.../LoginScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../LoginScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (6 states × 12 device/theme configs). |
 
 ## Module facts
