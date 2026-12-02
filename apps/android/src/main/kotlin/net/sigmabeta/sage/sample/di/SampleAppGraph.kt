@@ -10,6 +10,7 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
  * The application-wide dependency graph.
@@ -21,10 +22,11 @@ import net.sigmabeta.sage.ui.StringProvider
  * Extending [ViewModelGraph] adds Metro's ViewModel multibinding map, so each feature contributes
  * its view model (`@ContributesIntoMap` + `@ViewModelKey`) and screens resolve it with
  * `metroViewModel<...>()`. The graph therefore needs no accessor per screen — only
- * `metroViewModelFactory`, which MainActivity installs via `LocalMetroViewModelFactory`.
+ * `metroViewModelFactory` (bound by SAGE's opt-in `ViewModelFactoryBindings`, listed in
+ * `bindingContainers`), which MainActivity installs via `LocalMetroViewModelFactory`.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class)
+@DependencyGraph(AppScope::class, bindingContainers = [ViewModelFactoryBindings::class])
 interface SampleAppGraph : ViewModelGraph {
     /**
      * The composition root reads the persisted theme from this app-scoped manager before any

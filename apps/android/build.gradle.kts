@@ -123,6 +123,7 @@ dependencies {
     implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
+    implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.common.ui.strings)
     implementation(libs.sage.common.storage.common)

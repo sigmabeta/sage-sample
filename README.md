@@ -370,8 +370,8 @@ app. The entry points:
   code reads bindings from the graph rather than receiving member injection.
 
 Every feature module applies SAGE's KMP conventions plus the Metro compiler plugin, so its view
-model's constructor (and its ViewModel-map entry) is processed at compile time for every target. `:core:viewmodel` contributes the one `SampleMetroViewModelFactory`
-binding that reads that map; each app installs it with `LocalMetroViewModelFactory`, and screens
+model's constructor (and its ViewModel-map entry) is processed at compile time for every target. each app graph lists SAGE's `ViewModelFactoryBindings`
+container, whose factory reads that map; each app installs it with `LocalMetroViewModelFactory`, and screens
 call `metroViewModel<TheirViewModel>()`.
 
 ### Screens

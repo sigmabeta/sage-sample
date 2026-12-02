@@ -10,6 +10,7 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
  * The desktop app's dependency graph — the JVM counterpart of the Android `SampleAppGraph`.
@@ -25,7 +26,11 @@ import net.sigmabeta.sage.ui.StringProvider
 @SingleIn(AppScope::class)
 @DependencyGraph(
     AppScope::class,
-    bindingContainers = [JvmDispatcherBindings::class, AppScopeBindings::class],
+    bindingContainers = [
+        JvmDispatcherBindings::class,
+        AppScopeBindings::class,
+        ViewModelFactoryBindings::class,
+    ],
 )
 interface JvmSampleAppGraph : ViewModelGraph {
     /**

@@ -10,6 +10,7 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
 /**
  * The browser app's dependency graph — the JS twin of `JvmSampleAppGraph` / `SampleAppGraph`.
@@ -22,7 +23,11 @@ import net.sigmabeta.sage.ui.StringProvider
 @SingleIn(AppScope::class)
 @DependencyGraph(
     AppScope::class,
-    bindingContainers = [AllDefaultDispatcherBindings::class, AppScopeBindings::class],
+    bindingContainers = [
+        AllDefaultDispatcherBindings::class,
+        AppScopeBindings::class,
+        ViewModelFactoryBindings::class,
+    ],
 )
 interface WebSampleAppGraph : ViewModelGraph {
     /** The composition root reads the persisted theme before any screen exists. */

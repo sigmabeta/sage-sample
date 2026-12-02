@@ -14,16 +14,14 @@ plugins {
 ## Why multiplatform
 
 The base class depends only on `androidx.lifecycle`'s multiplatform `ViewModel` and SAGE's common
-modules, so features stay free of Android types and every app can share them. The module also owns
-`SampleMetroViewModelFactory`, the one `MetroViewModelFactory` binding both app graphs resolve, so
-neither app keeps its own copy.
+modules, so features stay free of Android types and every app can share them. The
+`MetroViewModelFactory` behind `metroViewModel<T>()` is SAGE's `ViewModelFactoryBindings`, listed in
+each app graph's `bindingContainers`; an app that wants its own factory simply leaves it out.
 
 ## Public API
 
 `SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and implements
-SAGE's `ActionSink`. `SampleMetroViewModelFactory` (`SampleMetroViewModelFactory.kt`) is the
-`@ContributesBinding(AppScope::class)` factory behind `metroViewModel<T>()`; Metro fills its
-`viewModelProviders` map from the graph's ViewModel multibindings.
+SAGE's `ActionSink`.
 
 Implementors supply:
 
