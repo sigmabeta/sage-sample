@@ -35,7 +35,7 @@ dependency. `jvmTest` holds the shared shell tests.
 | `PerScreenViewModelStore.kt` | `PerScreenSampleScreenContainer`: the desktop/web store (a Voyager `ScreenModel` owns the `ViewModelStore`). |
 | `SampleBrowserNavigation.kt` | Browser-history seam: the shell reports `SampleRoute`s and accepts deep links/`popstate` through `SampleShellNavigation`. Null on Android/desktop. |
 | `SampleDeepLink.kt` | Native deep-link seam: `SampleDeepLinkSource` (a pending route + `consume`) and the shared `MutableSampleDeepLinkSource` an Android/desktop host offers a decoded route to. Null on web. |
-| `jvmMain/GeneratedBitmapPreview.kt` | Desktop `@Preview` harness for `:core:bitmaps` placeholder art. |
+| `jvmMain/GeneratedBitmapPreview.kt` | Desktop `@Preview` harness for `:common:images-coil` (SAGE) placeholder art. |
 
 ## Platform seams
 
@@ -57,7 +57,7 @@ dependency. `jvmTest` holds the shared shell tests.
 
 Re-exported (`api`), because the apps consume these through the shell: `:core:nav`,
 `:core:models:api`, `:core:strings:api`, `:core:viewmodel`, `:core:settings`,
-`:core:ui:components:api`, `:core:ui:theme:api`, `:core:bitmaps`, and every `:features:*` module
+`:core:ui:components:api`, `:core:ui:theme:api`, `:common:images-coil` (SAGE), and every `:features:*` module
 (`:features:login` included)
 (so every app graph sees the contributed view models). Internal: SAGE `list`, `appcomm`,
 `ui.components`, `ui.iconsReal`, `ui.listScreens`, Metro's Compose resolver, Voyager

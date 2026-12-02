@@ -107,7 +107,7 @@ dependencies {
     implementation(projects.core.database)
 
     // Android platform seams used directly by this module.
-    implementation(projects.core.bitmaps)
+    implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
@@ -137,7 +137,7 @@ dependencies {
 
     implementation(libs.androidx.activity.compose)
 
-    // `SingletonImageLoader` registers :core:bitmaps' `generated://` fetcher at startup.
+    // `SingletonImageLoader` registers SAGE's :common:images-coil `generated://` fetcher at startup.
     implementation(libs.coil.kt.meta)
 
     testImplementation(libs.junit4)

@@ -21,7 +21,6 @@ include(
     // The macrobenchmark test APK. Its driver, result contract and diff CLI come from SAGE
     // (:sage:testing:perfbench*). Nothing shipped depends on it.
     ":benchmark",
-    ":core:bitmaps",
     ":core:database",
     ":core:identity",
     ":core:identity:fake",

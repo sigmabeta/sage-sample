@@ -55,7 +55,7 @@ Short links such as `/settings` land on Home and are canonicalised to `/home/set
 | `:core:ui:shell` (`api` graph) | Same composition root, screens and policy |
 | `:core:repository:remote` | HTTP implementations of every repository seam |
 | `:core:repository:api` | Route constants, wire DTOs, search seed contract |
-| `:core:bitmaps`, `:core:settings`, `:core:strings:*`, `:core:ui:components:api` | Shared art, preferences, text, renderers |
+| `:common:images-coil` (SAGE), `:core:settings`, `:core:strings:*`, `:core:ui:components:api` | Shared art, preferences, text, renderers |
 | Metro (`metrox-viewmodel`, `-compose`) + `androidx.lifecycle.viewmodel` | ViewModel map + per-screen stores |
 | Voyager navigator/screenmodel | Same navigation stack as desktop |
 | Ktor client core/js/content-negotiation + serialization | JSON API |

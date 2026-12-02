@@ -25,7 +25,7 @@ kotlin {
 
                 // `SampleRenderers.previewImage` renders the shared preview art instead of a Coil
                 // placeholder, keeping the Paparazzi goldens byte-identical.
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
     }

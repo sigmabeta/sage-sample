@@ -1,6 +1,6 @@
 package net.sigmabeta.sage.sample.ui.components.api
 
-import net.sigmabeta.sage.sample.bitmaps.GeneratedBitmap
+import net.sigmabeta.sage.images.coil.GeneratedBitmap
 import net.sigmabeta.sage.sample.ui.components.models.ButtonListModel
 import net.sigmabeta.sage.sample.ui.components.models.FormMessageListModel
 import net.sigmabeta.sage.sample.ui.components.models.TextFieldListModel
@@ -14,7 +14,7 @@ import net.sigmabeta.sage.ui.composables.SageRenderers
  * the old `ComposableMapping` handled — still render through the shared entry point. Every other
  * model falls through to SAGE's built-ins.
  *
- * `previewImage` plugs the sample's `:core:bitmaps` generated art back into SAGE's inspection-mode
+ * `previewImage` plugs the sample's `:common:images-coil` (SAGE) generated art back into SAGE's inspection-mode
  * stand-in, so the Paparazzi goldens stay byte-identical to the old `subs/FakeImage`.
  */
 val SampleRenderers = SageRenderers(

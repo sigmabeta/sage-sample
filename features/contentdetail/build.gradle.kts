@@ -31,7 +31,7 @@ kotlin {
 
                 // `GeneratedImageFetcher.urlFor` is the single source of truth for `generated://`
                 // request URLs. The feature only builds the URL; the apps' loaders do the rendering.
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
 
