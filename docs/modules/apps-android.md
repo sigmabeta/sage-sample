@@ -36,7 +36,7 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds the shared `SampleStringProvider`, plus `Hatchet`, `Analytics`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The app owns no text table. |
 
@@ -91,7 +91,7 @@ Navigation facts worth knowing:
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
 `metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
-Android logging/coroutines/strings modules, AndroidX DataStore Preferences, activity-compose and
+Android logging/coroutines/strings/themes modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.
 
 ## Tests

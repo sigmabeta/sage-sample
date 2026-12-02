@@ -131,6 +131,8 @@ dependencies {
     implementation(libs.sage.android.coroutines)
     implementation(libs.sage.android.logging)
     implementation(libs.sage.android.ui.strings)
+    // Edge-to-edge system bars whose icons follow the app's Theme setting.
+    implementation(libs.sage.android.ui.themes)
 
     // Preferences DataStore backs the app's SAGE Storage implementation (settings, theme).
     implementation(libs.androidx.dataStore.preferences)

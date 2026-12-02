@@ -9,9 +9,11 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -22,6 +24,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import net.sigmabeta.sage.list.WidthClass
 import net.sigmabeta.sage.ui.composables.ReExpandTopBarOnRouteChange
@@ -29,6 +32,7 @@ import net.sigmabeta.sage.ui.composables.SageTopBar
 import net.sigmabeta.sage.ui.composables.TopBarLeading
 import net.sigmabeta.sage.ui.composables.rememberTopBarScroll
 import net.sigmabeta.sage.ui.composables.topBarNestedScroll
+import net.sigmabeta.sage.ui.list.LocalListSideInsets
 import net.sigmabeta.sage.ui.vector
 
 /**
@@ -45,6 +49,11 @@ import net.sigmabeta.sage.ui.vector
  * [WidthClass] keeps the nav suite and list/grid layout on the same breakpoints. The rail is a
  * sibling of the [Scaffold] rather than part of it, so it spans the full window height next to the
  * content instead of sitting below the top bar.
+ *
+ * Edge to edge, the rail pads itself past the start edge's cutout and system bars ([railInsetSides]);
+ * the content gets the remaining side insets as SAGE's [LocalListSideInsets]
+ * ([listSideInsetSides]), so list and grid rows stay clear of a landscape cutout or 3-button
+ * navigation bar while their backgrounds still reach the window edge.
  *
  * The top bar shows the active screen's title and a hamburger that opens Settings
  * ([SampleTopBarLeading.MENU]) or a back arrow that pops the screen ([SampleTopBarLeading.BACK]).
@@ -71,7 +80,7 @@ fun SampleNavScaffold(
 
     Row(modifier = Modifier.fillMaxSize()) {
         if (useRail) {
-            NavigationRail(modifier = Modifier.safeDrawingPadding()) {
+            NavigationRail(windowInsets = WindowInsets.safeDrawing.only(railInsetSides)) {
                 SampleDestination.topLevel.forEach { item ->
                     NavigationRailItem(
                         selected = item == selectedDestination,
@@ -113,10 +122,25 @@ fun SampleNavScaffold(
                     }
                 }
             },
-            content = content,
-        )
+        ) { innerPadding ->
+            CompositionLocalProvider(
+                LocalListSideInsets provides WindowInsets.safeDrawing.only(listSideInsetSides(useRail)),
+            ) {
+                content(innerPadding)
+            }
+        }
     }
 }
+
+/** The edges the navigation rail pads itself past: the start edge it sits on, and its full height. */
+internal val railInsetSides: WindowInsetsSides = WindowInsetsSides.Start + WindowInsetsSides.Vertical
+
+/**
+ * The side edges list and grid content must clear itself ([LocalListSideInsets]): only the end
+ * edge beside the rail, which already covers the start; both sides when there is no rail.
+ */
+internal fun listSideInsetSides(useRail: Boolean): WindowInsetsSides =
+    if (useRail) WindowInsetsSides.End else WindowInsetsSides.Horizontal
 
 /** The bar's leading button for [leading]; the descriptions are the sample's own text. */
 @Composable
