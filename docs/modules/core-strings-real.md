@@ -17,8 +17,7 @@ copy any more — the only app-owned string resource is `app_name` for the manif
 
 | Piece | Role |
 |---|---|
-| `SampleStringProvider` | `StringProvider` over one `Map<SageStringId, String>`. An unmapped id throws, so a missing string fails loudly instead of rendering blank. |
-| `formatSampleString` | Multiplatform replacement for `String.format` over the Android-style `%1$s` / `%1$d` / `%s` / `%d` specifiers the sample uses. View models cannot use `stringResource`, so formatting lives here. |
+| `SampleStringProvider` | `StringProvider` delegating to SAGE's `MapStringProvider` over the sample's table plus `SageComponentStrings.english`. An unmapped id throws, so a missing string fails loudly instead of rendering blank. SAGE's `formatPlaceholders` handles the `%1$s` / `%1$d` / `%s` / `%d` specifiers. |
 | `SampleStringProvider.string(id)` | Non-composable lookup for fixtures and the desktop window title. |
 
 Values are a plain Kotlin map rather than Compose resources. The sample has a small, static,
