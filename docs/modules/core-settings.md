@@ -17,7 +17,7 @@ plugins {
 
 | Type | Values / contract |
 |---|---|
-| `ThemeMode` | `LIGHT`, `DARK`, `SYSTEM` (default). `isDark(systemDark)` resolves the system case. `fromStorageValue` falls back to the default. |
+| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Persisted under `setting.appearance.theme` by `enumFlow`/`saveEnum`. |
 | `FontChoice` | `STANDARD` (platform family, default), `INTER` (bundled). Compose-free: each app maps it to a `FontFamily`. |
 | `SimulateDelay` | `NONE` (default), `ONE_SECOND`, `TWO_SECONDS`, `FIVE_SECONDS`, each with `millis`. |
 | `AnimationScale` | `ONE_X` (default), `TWO_X`, `THREE_X`, `FIVE_X`, each with its `Float` multiplier. The shell supplies it as the renderers' `LocalAnimationScale`. |
@@ -72,7 +72,7 @@ the `Storage` and `CoroutineScope`: Android uses Preferences DataStore
 
 ## Tests
 
-- `SettingsModelsTest` — enum defaults, `fromStorageValue`, `isDark`, `DemoOutcome.select`.
+- `SettingsModelsTest` — entry payloads and `DemoOutcome.select`.
 - `StorageSampleSettingsManagerTest` — persistence, defaults, fallback parsing.
 - `StorageSearchHistoryManagerTest` — ordering, dedupe, cap, escaping, persistence round-trip.
 - `DemoDataResetterTest` — reset sequencing and defaults.

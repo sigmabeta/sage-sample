@@ -16,10 +16,6 @@ enum class DemoOutcome {
 
     companion object {
         val DEFAULT: DemoOutcome = CONTENT
-
-        /** Parses a persisted [name] back into a [DemoOutcome], falling back to [DEFAULT]. */
-        fun fromStorageValue(value: String?): DemoOutcome =
-            entries.firstOrNull { it.name == value } ?: DEFAULT
     }
 }
 
