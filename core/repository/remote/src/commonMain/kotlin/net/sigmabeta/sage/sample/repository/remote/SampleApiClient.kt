@@ -30,7 +30,10 @@ class SampleApiClient(
     @PublishedApi internal val baseUrl: String,
     @PublishedApi internal val session: RemoteSessionState,
 ) {
-    /** Performs a GET and decodes the JSON body, failing with an [HttpException] carrying the server's message on non-2xx. */
+    /**
+     * Performs a GET and decodes the JSON body, failing with an [HttpException] carrying the
+     * server's message on non-2xx.
+     */
     suspend inline fun <reified T> get(
         path: String,
         params: Map<String, String> = emptyMap(),
