@@ -10,8 +10,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.lifecycleScope
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.launch
+import net.sigmabeta.sage.android.firstcontent.firstContentReporter
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
 import net.sigmabeta.sage.sample.ui.AndroidPlatformBack
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
@@ -35,16 +35,10 @@ class MainActivity : ComponentActivity() {
 
     // In benchmark builds, report the app fully drawn the first time a content-bearing image
     // composes — the "first content" the device startup macrobenchmark measures
-    // (StartupTimingMetric's `timeToFullDisplayMs`). A fresh guard per Activity instance, so every
-    // warm relaunch reports again. Outside the benchmark build the reporter is null and costs
-    // nothing.
-    private val firstContentReporter: (() -> Unit)? = if (BuildConfig.BENCHMARK) {
-        val reported = AtomicBoolean(false)
-        val report: () -> Unit = { if (reported.compareAndSet(false, true)) reportFullyDrawn() }
-        report
-    } else {
-        null
-    }
+    // (StartupTimingMetric's `timeToFullDisplayMs`). SAGE's reporter calls `reportFullyDrawn()`
+    // once and is built per Activity instance, so every warm relaunch reports again. Outside the
+    // benchmark build it is null and costs nothing.
+    private val firstContentReporter: (() -> Unit)? = firstContentReporter(enabled = BuildConfig.BENCHMARK)
 
     /**
      * Draws edge to edge with system bar icons that follow the app's Theme setting rather than the

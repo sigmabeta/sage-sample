@@ -20,7 +20,8 @@ generation). All build types are unminified; release is unsigned.
 
 A third build type, `benchmark`, extends `release`, is non-debuggable + profileable, and sets
 `BuildConfig.BENCHMARK = true`. The `:benchmark` test APK instruments it; only that variant wires
-`LocalFirstContentReporter` to `Activity.reportFullyDrawn()`, so the startup macrobenchmark can
+`LocalFirstContentReporter` to `Activity.reportFullyDrawn()` (once per Activity, through SAGE's
+`:android:first-content` `firstContentReporter`), so the startup macrobenchmark can
 measure first content without production paying for the callback.
 
 The same variant is the only one that can start Signed in. `src/benchmark` holds `BenchmarkSignIn`,
@@ -91,7 +92,7 @@ Navigation facts worth knowing:
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
 `metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
-Android logging/coroutines/strings/themes modules, AndroidX DataStore Preferences, activity-compose and
+Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.
 
 ## Tests

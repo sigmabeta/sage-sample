@@ -133,6 +133,8 @@ dependencies {
     implementation(libs.sage.android.ui.strings)
     // Edge-to-edge system bars whose icons follow the app's Theme setting.
     implementation(libs.sage.android.ui.themes)
+    // Once-only reportFullyDrawn() for the benchmark build's first-content measurement.
+    implementation(libs.sage.android.first.content)
 
     // Preferences DataStore backs the app's SAGE Storage implementation (settings, theme).
     implementation(libs.androidx.dataStore.preferences)
