@@ -28,7 +28,6 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
-import net.sigmabeta.sage.sample.ui.shell.PerScreenSampleScreenContainer
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 
 /**
@@ -108,7 +107,6 @@ fun main(args: Array<String>) {
                         settingsManager = graph.settingsManager,
                         interFontFamily = InterFontFamily,
                         platformBack = platformBack,
-                        screenContainer = PerScreenSampleScreenContainer,
                         screenLifecycleOwner = screenLifecycleOwner,
                         deepLinkSource = deepLinks,
                     )

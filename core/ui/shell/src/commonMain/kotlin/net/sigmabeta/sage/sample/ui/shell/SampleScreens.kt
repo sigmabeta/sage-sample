@@ -45,6 +45,7 @@ import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
 import net.sigmabeta.sage.sample.ui.components.api.text
 import net.sigmabeta.sage.list.ListViewModel
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen
+import net.sigmabeta.sage.ui.voyager.ScreenLifecycleEffect
 
 /**
  * A Voyager [Screen] that knows which app destination it renders. The scaffold reads

@@ -25,14 +25,11 @@ dependency. `jvmTest` holds the shared shell tests.
 | `SampleSignInGateHolder.kt` | Holds the `:core:nav` gate: `observeIdentityAndGatedDeepLinks` follows `IdentityRepository.state` and takes deep links off the source while gated (deciding against the current gate in the same update that records the link), records the shell's route, saves the route to restore as a `SampleRouteUrl` string, and `signOut(browser)` (a deliberate sign-out restores Home; with a browser bridge the URL is first replaced with Home's). A feature's `SignOutRequested` reaches it through `handleEffect`. |
 | `SampleNavHost.kt` | `TabNavigator` shell (only while Signed in; reports its route to the gate and opens on the gate's restore route): tab switching (leaves the outgoing stack alone, marks it to reopen at root), pushed screens, width class, chrome reset, Back application. |
 | `SampleScreens.kt` | One Voyager `Screen` per destination, resolving its own view model with `metroViewModel<...>()`; the shared `SampleListScreen` renders title, layout and lifecycle. `ContentDetailScreen` stores its ID/artwork as wire strings because Voyager writes Screens into the Activity saved state as `java.io.Serializable`. |
-| `SampleTabs.kt` | Home/Browse/Search tabs with retained inner `Navigator`s, the slide/fade between them (`SampleCurrentTab`), the per-tab navigator saver that reopens a left tab at its root, active-tab registration, the shared Back local, and `screenFor`. |
+| `SampleTabs.kt` | Home/Browse/Search tabs with retained inner `Navigator`s, SAGE's tab-switch transition between them (`SampleCurrentTab`) and its push/pop transition inside each tab, the per-tab navigator saver that reopens a left tab at its root, active-tab registration, the shared Back local, and `screenFor`. |
 | `SampleNavEffects.kt` | `LocalSampleNavEffects`: forwards a feature `SageEvent` into the app. |
-| `SampleNavScaffold.kt` / `SampleTopBar.kt` | Bottom bar vs. rail by width class; top bar title/leading affordance from the active screen's SAGE title state. |
+| `SampleNavScaffold.kt` | Bottom bar vs. rail by width class (the rail pads its own start edge; the content gets the remaining side insets as SAGE's `LocalListSideInsets`); SAGE's `SageTopBar` with the title/leading affordance from the active screen's SAGE title state, collapsing on scroll and re-expanding on every route change. |
 | `SampleChrome.kt` | Compose state: `SampleChromeController`, title-bar/width/chrome locals. Policy lives in `:core:nav`. |
-| `ScreenLifecycle.kt` | `LocalScreenLifecycleOwner` + `ScreenLifecycleEffect`: exactly one foreground `Resume`/`Pause` pair per visible screen. |
 | `SamplePlatformBack.kt` | `SamplePlatformBack` seam + `SampleSystemBack`; the app supplies the platform input. |
-| `SampleScreenContainer.kt` | `SampleScreenContainer` seam: wraps each screen with a per-screen ViewModel store where the navigator does not supply one. |
-| `PerScreenViewModelStore.kt` | `PerScreenSampleScreenContainer`: the desktop/web store (a Voyager `ScreenModel` owns the `ViewModelStore`). |
 | `SampleBrowserNavigation.kt` | Browser-history seam: the shell reports `SampleRoute`s and accepts deep links/`popstate` through `SampleShellNavigation`. Null on Android/desktop. |
 | `SampleDeepLink.kt` | Native deep-link seam: `SampleDeepLinkSource` (a pending route + `consume`) and the shared `MutableSampleDeepLinkSource` an Android/desktop host offers a decoded route to. Null on web. |
 | `jvmMain/GeneratedBitmapPreview.kt` | Desktop `@Preview` harness for `:common:images-coil` (SAGE) placeholder art. |
@@ -46,12 +43,16 @@ dependency. `jvmTest` holds the shared shell tests.
 | `identityRepository` (required) | graph's `IdentityRepository` (demo) | graph's `IdentityRepository` (demo on desktop, `RemoteIdentityRepository` on web) |
 | `interFontFamily` | `res/font` OTF family | classpath `fonts/` OTF family (desktop); default family (web) |
 | `platformBack` | `AndroidPlatformBack` (`BackHandler`) | `DesktopPlatformBack` (Escape/Backspace + mouse back) / `WebPlatformBack` (Escape) |
-| `screenContainer` | passthrough (Voyager supplies stores) | `PerScreenSampleScreenContainer` (store off a `ScreenModel`; desktop + web) |
 | `screenLifecycleOwner` | `null` → activity lifecycle | `rememberWindowFocusLifecycleOwner()` (desktop); composition owner on web |
 | `browserNavigation` | `null` | `null` (desktop) / `BrowserHistoryNavigation` (web) |
 | `deepLinkSource` | `MainActivity.deepLinks` (offered by that Activity's intents) | `MutableSampleDeepLinkSource` from the launch argument (desktop) / `null` (web) |
 
 `onOuterBack` is the policy's `Outer` branch: Android supplies `finish()`, desktop leaves it empty.
+
+Per-screen view-model stores and the foreground `Resume`/`Pause` pair come from SAGE's
+`:common:ui:voyager`: the tabs and the Login surface wrap every screen in `WithPerScreenViewModelStore`
+(a passthrough on Android, a `ScreenModel`-held store on desktop and web), `SampleApp` provides
+`screenLifecycleOwner` as `LocalScreenLifecycleOwner`, and `SampleListScreen` runs `ScreenLifecycleEffect`.
 
 ## Dependencies
 
@@ -60,7 +61,7 @@ Re-exported (`api`), because the apps consume these through the shell: `:core:na
 `:core:ui:components:api`, `:core:ui:theme:api`, `:common:images-coil` (SAGE), and every `:features:*` module
 (`:features:login` included)
 (so every app graph sees the contributed view models). Internal: SAGE `list`, `appcomm`,
-`ui.components`, `ui.iconsReal`, `ui.listScreens`, Metro's Compose resolver, Voyager
+`ui.components`, `ui.iconsReal`, `ui.listScreens`, `ui.voyager`, Metro's Compose resolver, Voyager
 navigator/screenmodel/tab-navigator/transitions, lifecycle-runtime-compose and coroutines. The
 desktop `jvmMain` source set adds `coil-compose` and the JetBrains `ui-tooling-preview` for the
 preview harness; the Android target uses the AndroidX BOM + preview artifact.
@@ -70,7 +71,7 @@ preview harness; the Android target uses the AndroidX BOM + preview artifact.
 `jvmTest` holds the shared `SampleChromeTest` (chrome defaults/reset), `SampleTabsTest` (stable
 tab roots, one tab per top-level destination, every destination mapped to a screen, and the pending
 root reset a tab switch leaves behind), `SampleDeepLinkSourceTest` (a pending native route is
-consumed once and a plain launch leaves it alone), `SampleSignInGateHolderTest` (the surface
+consumed once and a plain launch leaves it alone), `ScreenDirectionTest` (only a Voyager pop runs SAGE's push/pop transition backwards), `SnackbarDurationTest` (a plain snackbar is short, one with an action indefinite), `ListSideInsetsTest` (lists clear only the end edge beside the rail, both sides without it), `SampleSignInGateHolderTest` (the surface
 follows identity, gated deep links are held and consumed — including one racing the startup check
 to Signed in, which is left for the shell rather than dropped — a 401 restores the shell's route,
 `signOut` restores Home, the saver round trip), and `ContentDetailScreenSerializationTest` (the

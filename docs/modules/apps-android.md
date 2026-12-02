@@ -17,7 +17,8 @@ generation). All build types are unminified; release is unsigned.
 
 A third build type, `benchmark`, extends `release`, is non-debuggable + profileable, and sets
 `BuildConfig.BENCHMARK = true`. The `:benchmark` test APK instruments it; only that variant wires
-`LocalFirstContentReporter` to `Activity.reportFullyDrawn()`, so the startup macrobenchmark can
+`LocalFirstContentReporter` to `Activity.reportFullyDrawn()` (once per Activity, through SAGE's
+`:android:first-content` `firstContentReporter`), so the startup macrobenchmark can
 measure first content without production paying for the callback.
 
 The same variant is the only one that can start Signed in. `src/benchmark` holds `BenchmarkSignIn`,
@@ -33,7 +34,7 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds the shared `SampleStringProvider`, plus `Hatchet`, `Analytics`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The app owns no text table. |
 
@@ -49,7 +50,6 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 |---|---|
 | `platformBack` | `AndroidPlatformBack` (`ui/AndroidPlatformBack.kt`), an `androidx.activity.compose.BackHandler`. |
 | `interFontFamily` | the three Inter OTF weights from `res/font`. |
-| `screenContainer` | the default passthrough (Voyager already supplies per-screen stores). |
 | `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
 | `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents — a per-Activity source stops an outgoing shell consuming the next launch's route. |
 | `onOuterBack` | `finish()`. |
@@ -89,7 +89,7 @@ Navigation facts worth knowing:
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
 `metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
-Android logging/coroutines/strings modules, AndroidX DataStore Preferences, activity-compose and
+Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.
 
 ## Tests
@@ -97,7 +97,7 @@ Coil core.
 The Android module has no unit tests of its own: the shared chrome and tab tests moved to
 `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
 `SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`, `ScreenLifecycleTest`) live once in
+`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in
 `:core:nav`.
 
 ## Verify

@@ -84,7 +84,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **The composition root and Compose/Voyager shell live in `:core:ui:shell`.** That module owns
   `SampleApp`, the tabs, screens, nav host/scaffold/top bar, chrome and screen lifecycle. An app
   keeps only its entry point, Metro graph/bindings, storage, and platform seams: a
-  `SamplePlatformBack`, a `SampleScreenContainer` when its navigator lacks per-screen stores, a
+  `SamplePlatformBack`, a
   screen lifecycle owner, and its Inter family. Don't re-add a navigation host or a
   destination-to-screen mapping to an app.
 - **Component Library is the reference integration of `:common:ui:component-library`.** `:features:componentlibrary`

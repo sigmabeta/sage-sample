@@ -5,11 +5,12 @@ import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.nav.SampleDestination
 import net.sigmabeta.sage.sample.nav.activeScreenFor
 import net.sigmabeta.sage.sample.nav.backActionFor
-import net.sigmabeta.sage.ui.composables.BASE_FADE_IN_MILLIS
-import net.sigmabeta.sage.ui.composables.BASE_FADE_OUT_MILLIS
 import net.sigmabeta.sage.ui.composables.LocalAnimationScale
 import net.sigmabeta.sage.ui.composables.LocalScreenTransitionScope
-import net.sigmabeta.sage.ui.composables.scaledMillis
+import net.sigmabeta.sage.ui.composables.ScreenDirection
+import net.sigmabeta.sage.ui.composables.screenTransition
+import net.sigmabeta.sage.ui.composables.tabSwitchSpec
+import net.sigmabeta.sage.ui.composables.tabSwitchTransition
 import net.sigmabeta.sage.sample.ui.components.api.text
 
 import androidx.compose.runtime.Composable
@@ -35,23 +36,11 @@ import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.IntOffset
 import cafe.adriel.voyager.core.stack.StackEvent
 import cafe.adriel.voyager.transitions.ScreenTransition
 import net.sigmabeta.sage.ui.vector
+import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
 
 /**
  * A top-level destination as a Voyager [Tab].
@@ -100,34 +89,20 @@ fun tabFor(destination: SampleDestination): SampleTab? =
  *
  * Voyager's `CurrentTab` swaps tabs with no transition. This keeps its saveable-state contract —
  * each tab's `rememberSaveable` state and retained inner navigator are keyed by the tab — and uses
- * the shape real SAGE apps use for a tab switch, deliberately distinct from the horizontal slide a
- * push uses inside a tab. The duration follows the animation-scale setting.
+ * SAGE's tab-switch transition ([tabSwitchTransition]), deliberately distinct from the horizontal
+ * slide a push uses inside a tab. The duration follows the animation-scale setting.
  */
 @Composable
 fun SampleCurrentTab() {
     val tabNavigator = LocalTabNavigator.current
     val animationScale = LocalAnimationScale.current
-    val durationMillis = remember(animationScale) {
-        scaledMillis(TAB_SWITCH_BASE_MILLIS, animationScale)
-    }
-    val maxSlidePx = with(LocalDensity.current) { TAB_SWITCH_MAX_SLIDE.roundToPx() }
+    val spec = remember(animationScale) { tabSwitchSpec(animationScale) }
+    val density = LocalDensity.current
 
     AnimatedContent(
         targetState = tabNavigator.current,
         contentKey = { it.key },
-        transitionSpec = {
-            val enter = slideInHorizontally(
-                animationSpec = tween(durationMillis = durationMillis),
-                initialOffsetX = { fullWidth -> -fullWidth },
-            )
-            val exit = slideOutVertically(
-                animationSpec = tween(durationMillis = durationMillis),
-                targetOffsetY = { fullHeight -> minOf(fullHeight, maxSlidePx) },
-            ) + fadeOut(
-                animationSpec = tween(durationMillis = durationMillis),
-            )
-            enter togetherWith exit
-        },
+        transitionSpec = { tabSwitchTransition(spec, density) },
         label = "TabSwitch",
     ) { tab ->
         tabNavigator.saveableState("currentTab", tab) {
@@ -136,15 +111,6 @@ fun SampleCurrentTab() {
     }
 }
 
-// Top-level tab switches: the outgoing tab slides down and fades out while the incoming tab slides
-// in from the left. Deliberately distinct from the horizontal slide used for push/pop within a
-// tab's hierarchy.
-private const val TAB_SWITCH_BASE_MILLIS = 210
-
-// Cap how far the outgoing tab travels downward, so on tall screens it fades out rather than
-// sliding the full height.
-private val TAB_SWITCH_MAX_SLIDE = 400.dp
-
 /**
  * Hosts one tab's inner back stack. Registering [navigator] together with its tab lets the shell
  * pop the active tab from outside this tab's composition. The registration can lag the selected
@@ -152,9 +118,9 @@ private val TAB_SWITCH_MAX_SLIDE = 400.dp
  * it (see [activeScreenFor]).
  *
  * `onBackPressed` routes platform Back through the shell's shared handler ([LocalSampleBackHandler])
- * and returns `false` to decline Voyager's own pop. Each screen is wrapped by the active
- * [LocalSampleScreenContainer]; Android passes screens straight through, desktop adds the
- * per-screen view-model store that Voyager supplies only on Android.
+ * and returns `false` to decline Voyager's own pop. Each screen is wrapped in SAGE's
+ * [WithPerScreenViewModelStore]: a passthrough on Android, where Voyager supplies per-screen stores,
+ * and a store held by a Voyager `ScreenModel` on desktop and web.
  *
  * A tab left through a switch reopens at its root (see [tabNavigatorSaver]) without the stack
  * being popped while the switch animates: the exit animation keeps showing the screen the user
@@ -190,40 +156,14 @@ private fun SampleTabContent(tab: SampleTab) {
                 onDispose { activeTabNavigator.unregister(navigator) }
             }
 
-            val screens = LocalSampleScreenContainer.current
-
-            // One scale for the whole move: the fade specs stretch linearly, and the spring's
-            // natural period is stretched with them (see screenSlideSpec), so slowing the
-            // transition down keeps its shape instead of ending in a fade tail behind a slide
-            // that already settled.
+            // SAGE's push/pop transition: one animation scale stretches the fades and the slide's
+            // spring together, and the fade makes content without a shared element dissolve while
+            // the artwork that has one travels, instead of reading as two stacked pages.
             val animationScale = LocalAnimationScale.current
-            val fadeInSpec = remember(animationScale) {
-                tween<Float>(scaledMillis(BASE_FADE_IN_MILLIS, animationScale))
-            }
-            val fadeOutSpec = remember(animationScale) {
-                tween<Float>(scaledMillis(BASE_FADE_OUT_MILLIS, animationScale))
-            }
-            val slideSpec = remember(animationScale) { screenSlideSpec(animationScale) }
-
-            // Voyager's SlideTransition moves the screens but leaves them fully opaque, so a push
-            // reads as one page sliding over another. Adding a fade to the same offsets makes the
-            // content that has no shared element dissolve while the artwork that does travels: the
-            // overlap stops looking like two stacked pages.
             ScreenTransition(
                 navigator = navigator,
                 transition = {
-                    val (initialOffset, targetOffset) = when (navigator.lastEvent) {
-                        StackEvent.Pop -> ({ size: Int -> -size }) to ({ size: Int -> size })
-                        else -> ({ size: Int -> size }) to ({ size: Int -> -size })
-                    }
-
-                    (
-                        slideInHorizontally(slideSpec, initialOffset) +
-                            fadeIn(fadeInSpec)
-                        ) togetherWith (
-                        slideOutHorizontally(slideSpec, targetOffset) +
-                            fadeOut(fadeOutSpec)
-                        )
+                    screenTransition(screenDirectionFor(navigator.lastEvent), animationScale)
                 },
             ) { screen ->
                 // `this` is the screen's slot in the navigator's AnimatedContent: the scope the
@@ -231,7 +171,7 @@ private fun SampleTabContent(tab: SampleTab) {
                 // outgoing and the incoming screen get their own, which is what lets an image
                 // morph between them.
                 CompositionLocalProvider(LocalScreenTransitionScope provides this) {
-                    screens.Content(screen) {
+                    WithPerScreenViewModelStore(screen) {
                         screen.Content()
                     }
                 }
@@ -377,13 +317,8 @@ internal fun screenFor(
     SampleDestination.COMPONENT_LIBRARY -> ComponentLibraryScreen
 }
 
-/**
- * The slide's spring, at Voyager's default stiffness when [scale] is one.
- *
- * A spring has no duration, so the scale is applied to what shapes its timing: its period is
- * proportional to `1 / sqrt(stiffness)`, hence the squared divisor.
- */
-private fun screenSlideSpec(scale: Float): FiniteAnimationSpec<IntOffset> = spring(
-    stiffness = Spring.StiffnessMediumLow / (scale * scale),
-    visibilityThreshold = IntOffset.VisibilityThreshold,
-)
+/** The direction of SAGE's push/pop transition for [event]: only a pop runs backwards. */
+internal fun screenDirectionFor(event: StackEvent): ScreenDirection = when (event) {
+    StackEvent.Pop -> ScreenDirection.POP
+    StackEvent.Push, StackEvent.Replace, StackEvent.Idle -> ScreenDirection.PUSH
+}

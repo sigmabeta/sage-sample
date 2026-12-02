@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import net.sigmabeta.sage.sample.js.di.WebSampleAppGraph
 import net.sigmabeta.sage.sample.js.ui.WebPlatformBack
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
-import net.sigmabeta.sage.sample.ui.shell.PerScreenSampleScreenContainer
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.ui.composables.subs.LocalForceFakeImages
 import org.w3c.dom.HTMLInputElement
@@ -81,7 +80,6 @@ fun main() {
                         identityRepository = graph.identityRepository,
                         settingsManager = graph.settingsManager,
                         platformBack = WebPlatformBack(backKeys),
-                        screenContainer = PerScreenSampleScreenContainer,
                         browserNavigation = graph.browserNavigation,
                     )
                 }
