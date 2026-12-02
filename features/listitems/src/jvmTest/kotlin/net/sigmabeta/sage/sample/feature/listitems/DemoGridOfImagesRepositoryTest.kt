@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_ITEM_COUNT
 import net.sigmabeta.sage.sample.repository.GRID_OF_IMAGES_OPERATION_NAME
@@ -136,7 +137,7 @@ class DemoGridOfImagesRepositoryTest {
         settings.setDemoOutcome(DemoOutcome.EMPTY)
 
         val rows = GridOfImagesState(repository.load().single())
-            .toListItems(FakeStringProvider())
+            .toListItems(FakeStringProvider.prefixed("str-"))
 
         assertEquals(
             "str-GRID_OF_IMAGES_EMPTY",
@@ -149,7 +150,7 @@ class DemoGridOfImagesRepositoryTest {
         settings.setDemoOutcome(DemoOutcome.ERROR)
 
         val error = GridOfImagesState(repository.load().single())
-            .toListItems(FakeStringProvider())
+            .toListItems(FakeStringProvider.prefixed("str-"))
             .filterIsInstance<ErrorStateListModel>()
             .single()
 

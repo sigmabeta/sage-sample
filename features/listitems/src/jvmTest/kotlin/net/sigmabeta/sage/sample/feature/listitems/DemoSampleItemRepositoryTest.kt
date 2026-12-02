@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.repository.LIST_ITEMS_ITEM_COUNT
 import net.sigmabeta.sage.sample.repository.LIST_ITEMS_OPERATION_NAME
@@ -146,7 +147,7 @@ class DemoSampleItemRepositoryTest {
     fun `empty outcome reaches both list screens as one empty state`() = runTest {
         settings.setDemoOutcome(DemoOutcome.EMPTY)
         val loaded = repository.load().single()
-        val strings = FakeStringProvider()
+        val strings = FakeStringProvider.prefixed("str-")
 
         val textRows = ListItemsState(loaded).toListItems(strings)
         val imageRows = ListItemsWithImagesState(loaded).toListItems(strings)
@@ -165,7 +166,7 @@ class DemoSampleItemRepositoryTest {
     fun `error outcome reaches both list screens under their own operation names`() = runTest {
         settings.setDemoOutcome(DemoOutcome.ERROR)
         val loaded = repository.load().single()
-        val strings = FakeStringProvider()
+        val strings = FakeStringProvider.prefixed("str-")
 
         val textError = ListItemsState(loaded)
             .toListItems(strings)

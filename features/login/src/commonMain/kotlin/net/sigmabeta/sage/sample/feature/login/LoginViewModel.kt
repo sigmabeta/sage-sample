@@ -59,7 +59,7 @@ class LoginViewModel(
      * double tap cannot start a second attempt before the state shows Submitting.
      */
     private fun submit() {
-        val form = internalUiState.value
+        val form = state.value
         if (submitJob?.isActive == true || !form.canSubmit) {
             return
         }

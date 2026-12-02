@@ -117,7 +117,7 @@ abstract class PagedListItemsViewModel<StateType : ListState>(
     private fun loadNextPage() {
         if (pageJob?.isActive == true) return
 
-        val current = internalUiState.value
+        val current = state.value
         val loaded = (contentOf(current) as? LCE.Content)?.data ?: return
         if (!hasMoreAfterOf(current)) return
 
@@ -142,7 +142,7 @@ abstract class PagedListItemsViewModel<StateType : ListState>(
     private fun loadPreviousPage() {
         if (pageJob?.isActive == true) return
 
-        val current = internalUiState.value
+        val current = state.value
         if (contentOf(current) !is LCE.Content) return
         val windowStart = windowStartOf(current)
         if (windowStart <= 0) return

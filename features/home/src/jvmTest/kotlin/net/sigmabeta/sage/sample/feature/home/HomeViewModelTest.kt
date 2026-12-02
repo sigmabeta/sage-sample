@@ -1,8 +1,13 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.coroutines.SageDispatchers
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import net.sigmabeta.sage.sample.models.ContentId
 
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flow
@@ -13,9 +18,7 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.EmptyStateListModel
@@ -46,12 +49,12 @@ class HomeViewModelTest {
     @Before
     fun setUp() {
         dispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -298,9 +301,9 @@ class HomeViewModelTest {
     ) = HomeViewModel(
         moduleFactory = HomeModuleFactory(definitions.toSet()),
         settingsManager = settings,
-        stringProvider = FakeStringProvider(),
+        stringProvider = FakeStringProvider.prefixed("str-"),
         analytics = FakeAnalytics(),
-        dispatchers = testDispatchers(dispatcher),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = 0L
         },

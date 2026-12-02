@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.images.ArtworkCorner
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
 import net.sigmabeta.sage.sample.models.ContentId
@@ -23,7 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GridOfImagesStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     private val items = listOf(
         SampleItem(

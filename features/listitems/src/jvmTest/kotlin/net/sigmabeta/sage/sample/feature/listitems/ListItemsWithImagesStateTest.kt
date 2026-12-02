@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.SampleItem
 
 import net.sigmabeta.sage.appcomm.LCE
@@ -16,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ListItemsWithImagesStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     private val items = listOf(
         SampleItem(

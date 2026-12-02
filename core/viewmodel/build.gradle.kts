@@ -33,6 +33,7 @@ kotlin {
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
                 // `ListState` returns `ListModel`, and SAGE's list module keeps `ui:components`

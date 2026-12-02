@@ -378,9 +378,10 @@ SAGE splits a screen in two:
 
 1. The feature owns the state machine. `HomeState : ListState` declares a title and a list of
    `ListModel`s; `HomeViewModel : SampleListViewModel<HomeState>` owns actions and analytics.
-   `SampleListViewModel` (`:core:viewmodel`) is an `androidx.lifecycle.ViewModel` base with
-   `uiStateActual` mapped from `ListState` — SAGE's plain `ListViewModelBrain` (and the graph
-   accessor per screen) is a Dagger-era shell that Metro does not need.
+   `SampleListViewModel` (`:core:viewmodel`) is a thin subclass of SAGE's `ListViewModel`
+   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that wires in
+   the sample's dispatchers and simulated delay; Metro resolves it per screen, so no graph accessor
+   or shell is needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `LocalSampleTitleBarSink`, and passes the state to SAGE's `ListScreen` — or to `GridScreen`
@@ -389,7 +390,7 @@ SAGE splits a screen in two:
    through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
    through to a spacer, so features can add their own models without breaking either app.
 3. The shared screen owns the foreground pair: `Resume` when it enters composition,
-   `Pause` when it leaves. `SampleListViewModel.sendAction` coalesces those transitions,
+   `Pause` when it leaves. SAGE's `ListViewModel.sendAction` coalesces those transitions,
    so SAGE's extra title-change `Resume` does not run feature side effects twice.
 
 Text goes through `StringProvider` and the shared `SampleStringId` enum (`:core:strings:api`), so

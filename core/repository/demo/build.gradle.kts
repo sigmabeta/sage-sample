@@ -30,4 +30,5 @@ dependencies {
     testImplementation(projects.core.identity.fake)
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.sage.testing.testSupport)
 }

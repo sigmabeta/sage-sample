@@ -1,12 +1,14 @@
 package net.sigmabeta.sage.sample.feature.componentlibrary
 
-import kotlinx.coroutines.Dispatchers
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
@@ -26,12 +28,12 @@ class ComponentLibraryViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -66,14 +68,9 @@ class ComponentLibraryViewModelTest {
     }
 
     private fun createViewModel() = ComponentLibraryViewModel(
-        stringProvider = FakeStringProvider,
-        analytics = FakeAnalytics,
-        dispatchers = SageDispatchers(
-            computation = dispatcher,
-            disk = dispatcher,
-            network = dispatcher,
-            main = dispatcher,
-        ),
+        stringProvider = FakeStringProvider.ids(),
+        analytics = FakeAnalytics(),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = 0L
         },

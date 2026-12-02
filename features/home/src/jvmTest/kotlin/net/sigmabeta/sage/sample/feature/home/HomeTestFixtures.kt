@@ -13,7 +13,6 @@ import net.sigmabeta.sage.analytics.AnalyticsScreenId
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
@@ -22,42 +21,6 @@ import net.sigmabeta.sage.sample.settings.SimulateDelay
 import net.sigmabeta.sage.sample.settings.ThemeMode
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
-
-internal class FakeStringProvider : StringProvider {
-    override fun getString(string: SageStringId): String = "str-$string"
-
-    override fun getStringOneArg(string: SageStringId, arg: String): String =
-        "${getString(string)}:$arg"
-
-    override fun getStringOneInt(string: SageStringId, arg: Int): String =
-        "${getString(string)}:$arg"
-
-    override fun getStringTwoArgs(string: SageStringId, first: String, second: String): String =
-        "${getString(string)}:$first:$second"
-}
-
-internal class FakeAnalytics : Analytics {
-    override fun logScreenView(action: SageAction, screen: AnalyticsScreenId) = Unit
-
-    override fun logAction(action: SageAction, fromScreen: AnalyticsScreenId) = Unit
-
-    override fun logEvent(event: SageEvent) = Unit
-
-    override fun logAutoRefresh() = Unit
-
-    override fun logError(
-        failedOperationName: String,
-        errorString: String,
-        error: Throwable,
-    ) = Unit
-}
-
-internal fun testDispatchers(dispatcher: CoroutineDispatcher) = SageDispatchers(
-    computation = dispatcher,
-    disk = dispatcher,
-    network = dispatcher,
-    main = dispatcher,
-)
 
 /**
  * Home datasource seam used by module and view model tests.

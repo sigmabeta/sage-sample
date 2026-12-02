@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.repository.demo.DemoSampleItemRepository
 
@@ -16,7 +17,7 @@ import org.junit.Test
  * contract holds for the content the screens actually render.
  */
 class ListItemsListIdentityTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     @Test
     fun `both screens use the repository ids as unique lazy list keys`() = runTest {
