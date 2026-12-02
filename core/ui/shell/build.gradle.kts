@@ -42,6 +42,7 @@ kotlin {
                 implementation(libs.sage.common.ui.components)
                 implementation(libs.sage.common.ui.iconsReal)
                 implementation(libs.sage.common.ui.listScreens)
+                implementation(libs.sage.common.ui.searchScreen)
 
                 // `LocalViewModelStoreOwner` (used by PerScreenViewModelStore) comes with
                 // Metrox's Compose artifact, which resolves the JetBrains lifecycle variant on JS.

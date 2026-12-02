@@ -25,6 +25,7 @@ kotlin {
 
                 api(libs.sage.common.list)
                 api(libs.sage.common.appcomm)
+                implementation(libs.sage.common.search)
                 api(libs.sage.common.analytics)
                 api(libs.sage.common.logging)
                 api(libs.sage.common.ui.components)

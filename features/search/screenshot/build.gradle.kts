@@ -8,5 +8,6 @@ sageScreenshot {
     implementation(
         projects.core.strings.real,
         projects.features.search,
+        libs.sage.common.ui.searchScreen,
     )
 }

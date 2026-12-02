@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.sample.feature.search.SearchState
-import net.sigmabeta.sage.sample.ui.components.api.SearchContent
+import net.sigmabeta.sage.ui.search.SearchScreen
 import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
@@ -79,7 +79,7 @@ private fun SearchPreview(
 ) {
     ScreenPreview(darkTheme = darkTheme) { provider ->
         val state = screenState.toActual(provider)
-        SearchContent(
+        SearchScreen(
             listItems = state.listItems,
             query = query,
             hint = provider.getString(SampleStringId.SEARCH_HINT),
