@@ -61,8 +61,9 @@ VERIFY_TASKS=(
   # those goldens are LFS objects and the dedicated `screenshot` task below owns them, so exclude
   # the modules here (the CI unit-test job does the same). The perfbench host tests (schema, diff
   # CLI, device-side logic, and the device script against stub adb/gradlew) live in SAGE and run
-  # through the included build; the device script test needs bash and jq.
-  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
+  # through the included build; the device script test needs bash and jq. :uitest:jvmTest drives
+  # the real shell on the desktop (headless); its device half is a manual run, see uitest/README.md.
+  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
   "screenshot|gradle|verifyPaparazziDebug --continue"
   "android-lint|gradle|:apps:android:lintRelease"
   "apk|gradle|:apps:android:assembleDebug :apps:android:assembleRelease"
@@ -89,6 +90,8 @@ verify_collect() {
   fi
   # Paparazzi failure / diff images live under build/paparazzi, not build/reports.
   if verify_ran screenshot; then verify_collect_tree build/paparazzi paparazzi; fi
+  # A failed UI spec leaves a screenshot and a semantics dump here.
+  if verify_ran unit-test; then verify_collect_tree build/uitest-failures uitest-failures; fi
   local axis
   for axis in ui startup; do
     if verify_ran "device-$axis" && [ -d "build/perfbench-device/$axis/current" ]; then
@@ -100,6 +103,7 @@ verify_collect() {
 
 verify_describe() {
   verify_desc paparazzi      "screenshot diff/failure images (per module)"
+  verify_desc uitest-failures "screenshot + semantics dump of each failed UI spec (uitest/build/uitest-failures)"
   verify_desc apk            "debug + release APKs (apps/android/build/outputs/apk; release is unsigned)"
   verify_desc device-ui      "on-device ui-axis result (only when --device-ui ran)"
   verify_desc device-startup "on-device startup-axis result (only when --device-startup ran)"

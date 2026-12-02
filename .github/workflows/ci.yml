@@ -58,6 +58,7 @@ jobs:
           :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest
           :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest
           :features:settings:jvmTest
+          :uitest:jvmTest
           :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test
           :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
           :apps:server:test --continue
@@ -66,7 +67,9 @@ jobs:
         if: always()
         with:
           name: unit-test-results
-          path: '**/build/test-results/**/TEST-*.xml'
+          path: |
+            **/build/test-results/**/TEST-*.xml
+            uitest/build/uitest-failures/
           if-no-files-found: ignore
 
   screenshot:

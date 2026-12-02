@@ -137,6 +137,11 @@ Unit tests live beside each module (`src/test/kotlin`): plain JUnit in the featu
 (`:features:<x>:screenshot`) use Paparazzi to compare hand-built `ListState` fixtures against
 committed LFS goldens. No emulator or device is needed; there is no native target.
 
+`:uitest` drives the real shell over a fake graph with SAGE's UI-test harness: the same specs run
+headless on the desktop (`./gradlew :uitest:jvmTest`, part of `unit-test`) and on a device
+(`./gradlew :uitest:connectedAndroidDeviceTest`, a manual gate outside CI). See
+[`uitest/README.md`](uitest/README.md).
+
 Review-time judgement calls are in `CODING_STANDARDS.md`. Agent worktrees and closure gates use
 `scripts/dev/`:
 
@@ -271,6 +276,9 @@ benchmark/                  Android test APK: device UI-scroll and startup macro
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
+uitest/                     Compose UI specs over the real shell and a fake graph (desktop + device)
+  SampleUiTest.kt           runSampleUiTest { } and the app's verbs over SAGE's SageUiTest
+  harness/                  the fake Metro graph and its in-memory fakes
 scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review
 CODING_STANDARDS.md         review-time rules (closed-set tests, intent mapping, text)
