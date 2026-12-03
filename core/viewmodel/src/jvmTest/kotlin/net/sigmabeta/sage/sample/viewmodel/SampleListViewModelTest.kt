@@ -9,18 +9,17 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
 import net.sigmabeta.sage.analytics.AnalyticsScreenId
 import net.sigmabeta.sage.appcomm.SageAction
-import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.ListModel
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.list.ListState
-import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.testing.setUpMainDispatcher
 import net.sigmabeta.sage.testing.single
 import net.sigmabeta.sage.testing.tearDownMainDispatcher
@@ -63,7 +62,7 @@ class SampleListViewModelTest {
             advanceUntilIdle()
 
             assertEquals(listOf(SageAction.Resume, SageAction.Pause), viewModel.handled)
-            assertEquals(2, viewModel.analytics.loggedActions)
+            assertEquals(2, viewModel.analytics.actions.size)
         }
 
     @Test
@@ -90,7 +89,7 @@ class SampleListViewModelTest {
         advanceUntilIdle()
 
         assertEquals(listOf(SageAction.Noop, SageAction.Noop), viewModel.handled)
-        assertEquals(2, viewModel.analytics.loggedActions)
+        assertEquals(2, viewModel.analytics.actions.size)
     }
 
     @Test
@@ -112,10 +111,10 @@ private class TestViewModel(
     dispatcher: CoroutineDispatcher,
     delayMillis: Long = 0L,
 ) : SampleListViewModel<TestState>() {
-    override val stringProvider = NoopStringProvider
+    override val stringProvider = FakeStringProvider.ids()
 
     // Widened so the test can assert which actions were logged.
-    public override val analytics = CountingAnalytics()
+    public override val analytics = FakeAnalytics()
     override val dispatchers = SageDispatchers.single(dispatcher)
     override val delayManager = object : SampleDelayManager {
         override fun delayMillis() = delayMillis
@@ -141,32 +140,4 @@ private object TestState : ListState() {
     override fun title(stringProvider: StringProvider): TitleBarModel = TitleBarModel()
 
     override fun toListItems(stringProvider: StringProvider): List<ListModel> = emptyList()
-}
-
-private object NoopStringProvider : StringProvider {
-    override fun getString(string: SageStringId): String = string.toString()
-
-    override fun getStringOneArg(string: SageStringId, arg: String): String = string.toString()
-
-    override fun getStringOneInt(string: SageStringId, arg: Int): String = string.toString()
-
-    override fun getStringTwoArgs(string: SageStringId, first: String, second: String): String =
-        string.toString()
-}
-
-private class CountingAnalytics : Analytics {
-    var loggedActions = 0
-        private set
-
-    override fun logScreenView(action: SageAction, screen: AnalyticsScreenId) = Unit
-
-    override fun logAction(action: SageAction, fromScreen: AnalyticsScreenId) {
-        loggedActions += 1
-    }
-
-    override fun logEvent(event: SageEvent) = Unit
-
-    override fun logAutoRefresh() = Unit
-
-    override fun logError(failedOperationName: String, errorString: String, error: Throwable) = Unit
 }

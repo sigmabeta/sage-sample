@@ -19,6 +19,8 @@ val harnessDependencies: KotlinDependencyHandler.() -> Unit = {
     implementation(kotlin("test"))
     // FakeStorage behind the settings managers.
     implementation(libs.sage.testing.testSupport)
+    // The scripted identity repository the fake graph starts signed in.
+    implementation(projects.core.identity.fake)
 
     // The real shell, and through it every feature and its ViewModels.
     implementation(projects.core.ui.shell)

@@ -7,6 +7,8 @@ plugins {
 
 dependencies {
     api(projects.core.identity)
+    // `FakeIdentityRepository` implements the client-side identity seam.
+    api(projects.core.repository.api)
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit4)

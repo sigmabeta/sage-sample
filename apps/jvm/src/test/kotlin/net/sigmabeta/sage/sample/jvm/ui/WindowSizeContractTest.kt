@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import net.sigmabeta.sage.sample.jvm.di.JvmSampleBindings
+import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import net.sigmabeta.sage.ui.desktopwindow.WindowSizeKeys
 import net.sigmabeta.sage.ui.desktopwindow.restoredWindowState
 import org.junit.Assert.assertEquals
@@ -52,18 +53,4 @@ class WindowSizeContractTest {
 
     private fun settingsFile(text: String): File =
         File(Files.createTempDirectory("sage-sample-window").toFile(), "settings.properties").apply { writeText(text) }
-
-    private fun <T> withSettingsFile(file: File, block: () -> T): T {
-        val previous = System.getProperty(PROPERTY)
-        System.setProperty(PROPERTY, file.path)
-        try {
-            return block()
-        } finally {
-            if (previous == null) System.clearProperty(PROPERTY) else System.setProperty(PROPERTY, previous)
-        }
-    }
-
-    private companion object {
-        const val PROPERTY = "sage.sample.settingsFile"
-    }
 }

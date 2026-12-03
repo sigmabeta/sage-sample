@@ -13,8 +13,12 @@ import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
+import net.sigmabeta.sage.sample.identity.fake.FakeIdentityRepository
 import net.sigmabeta.sage.sample.repository.FavoritesRepository
 import net.sigmabeta.sage.sample.repository.IdentityRepository
+import net.sigmabeta.sage.sample.repository.IdentityState
+import net.sigmabeta.sage.sample.repository.SignInOutcome
+import net.sigmabeta.sage.sample.repository.User
 import net.sigmabeta.sage.sample.repository.cache.CachedFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
@@ -66,6 +70,13 @@ interface TestSampleAppGraph : ViewModelGraph {
 /** A new, independent graph. */
 fun createTestSampleAppGraph(): TestSampleAppGraph = createGraphFactory<TestSampleAppGraph.Factory>().create()
 
+/**
+ * An [IdentityRepository] that is already signed in as [user], so the shell opens on its tabs rather
+ * than Login. Signing in again accepts any credentials; signing out works as the real one.
+ */
+private fun signedInIdentity(user: User = User(id = "user-1", username = "demo")): IdentityRepository =
+    FakeIdentityRepository(initial = IdentityState.SignedIn(user), outcome = SignInOutcome.Accepted(user))
+
 /** The fakes and fixed values behind the seams the apps bind themselves. */
 @BindingContainer
 object TestSampleBindings {
@@ -90,7 +101,7 @@ object TestSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideIdentityRepository(): IdentityRepository = FakeIdentityRepository()
+    fun provideIdentityRepository(): IdentityRepository = signedInIdentity()
 
     /** The real User-keyed cache, over an in-memory source instead of the database. */
     @Provides

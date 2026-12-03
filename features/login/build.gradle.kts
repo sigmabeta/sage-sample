@@ -34,6 +34,7 @@ kotlin {
         named("jvmTest") {
             dependencies {
                 implementation(libs.sage.testing.testSupport)
+                implementation(projects.core.identity.fake)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
             }
