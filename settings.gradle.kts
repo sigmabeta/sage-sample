@@ -18,7 +18,7 @@ include(
     ":apps:android",
     ":apps:jvm",
     ":apps:server",
-    // The macrobenchmark test APK. Its driver, result contract and diff CLI come from SAGE
+    // The macrobenchmark test APK. Its driver, result contract and device script come from SAGE
     // (:sage:testing:perfbench*). Nothing shipped depends on it.
     ":benchmark",
     ":core:database",

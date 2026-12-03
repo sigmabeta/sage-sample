@@ -59,8 +59,8 @@ VERIFY_TASKS=(
   "benchmark|gradle|:benchmark:compileBenchmarkKotlin"
   # The generic `test` lifecycle would also run each screenshot module's Paparazzi verify task;
   # those goldens are LFS objects and the dedicated `screenshot` task below owns them, so exclude
-  # the modules here (the CI unit-test job does the same). The perfbench host tests (schema, diff
-  # CLI, device-side logic, and the device script against stub adb/gradlew) live in SAGE and run
+  # the modules here (the CI unit-test job does the same). The perfbench host tests (schema,
+  # device-side logic, and the device script against stub adb/gradlew) live in SAGE and run
   # through the included build; the device script test needs bash and jq. :uitest:jvmTest drives
   # the real shell on the desktop (headless); its device half is a manual run, see uitest/README.md.
   "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
