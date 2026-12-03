@@ -116,14 +116,13 @@ produces an unsigned artifact that must be signed before installing.
 A device macrobenchmark suite (`:benchmark`) measures UI scroll and app startup on the installed
 `benchmark` build of `:apps:android`. UI scenarios use the app's own deep links, so each one starts
 directly on the screen it measures. Results are written as `results-ui.json` / `results-startup.json`
-in the run's additional test output directory. The harness (device driver, schema, result diff and the
+in the run's additional test output directory. The harness (device driver, schema and the
 shared device script) is SAGE's `testing/perfbench*`; the sample supplies only its Scenarios.
 
 ```bash
 ./gradlew :benchmark:connectedBenchmarkAndroidTest       # both axes on every attached device
-scripts/benchmark/device-ui.sh                           # gate UI scroll against a local baseline
-scripts/benchmark/device-ui.sh --record                  # (re)record that device's baseline (median of 3 passes)
-scripts/benchmark/device-startup.sh --threshold 0.97     # gate startup with a custom threshold
+scripts/benchmark/device-ui.sh                           # measure UI scroll on every attached device
+scripts/benchmark/device-startup.sh --scenario <id>      # measure one startup Scenario
 scripts/ci/verify.sh --device-ui                         # the same run inside verify.sh
 ```
 

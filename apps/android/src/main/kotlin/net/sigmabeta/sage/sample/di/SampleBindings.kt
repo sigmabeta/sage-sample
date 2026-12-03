@@ -78,7 +78,7 @@ object SampleBindings {
 
     /**
      * The day Home's hero is picked for. The benchmark build pins it, so every night's Home is the
-     * same workload as the baseline; every other build follows the clock.
+     * same workload; every other build follows the clock.
      */
     @Provides
     fun provideHomeDay(): HomeDay = if (BuildConfig.BENCHMARK) HomeDay.fixed(BENCHMARK_EPOCH_DAY) else HomeDay.System

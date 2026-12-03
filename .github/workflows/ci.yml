@@ -59,7 +59,7 @@ jobs:
           :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest
           :features:settings:jvmTest
           :uitest:jvmTest
-          :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test
+          :sage:testing:perfbench-core:jvmTest
           :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
           :apps:server:test --continue
           --build-cache --no-daemon --max-workers=2

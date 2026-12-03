@@ -8,7 +8,7 @@ import kotlin.time.ExperimentalTime
  *
  * [System] reads the clock, so the big-image hero rolls over at 00:00 UTC. The device benchmark's
  * build binds a [fixed] day instead: a pick that changes overnight would make each night's Home a
- * different workload from the baseline it is compared against.
+ * different workload from the night before.
  *
  * Injected with [System] as the default, so only a graph that wants a different day binds one.
  */

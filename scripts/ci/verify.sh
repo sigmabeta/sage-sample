@@ -19,8 +19,8 @@
 # slower than the JVM tasks. A default run skips it. CI still runs it in its own `web` job.
 #
 # The `device-ui` / `device-startup` tasks are the ones CI does NOT mirror: each runs ONE on-device
-# benchmark axis (scripts/benchmark/device-<axis>.sh) and gates it on a performance regression
-# against that device's locally-recorded baseline. They are opt-in via their own flag and exit 3 to
+# benchmark axis (scripts/benchmark/device-<axis>.sh) and reports what it
+# measured. They are opt-in via their own flag and exit 3 to
 # mean "skipped — no device", which the runner maps to SKIP instead of FAIL.
 #
 # Usage:
@@ -28,8 +28,8 @@
 #   scripts/ci/verify.sh static-analysis unit-test   # run only the named task(s)
 #   scripts/ci/verify.sh --skip-apps         # everything except lint + app builds (fast inner loop)
 #   scripts/ci/verify.sh --web               # also run the browser bundle + server distribution
-#   scripts/ci/verify.sh --device-ui         # also run the on-device UI-scroll gate
-#   scripts/ci/verify.sh --device-startup    # also run the on-device startup gate
+#   scripts/ci/verify.sh --device-ui         # also run the on-device UI-scroll benchmark
+#   scripts/ci/verify.sh --device-startup    # also run the on-device startup benchmark
 #   scripts/ci/verify.sh --rerun             # force every task to re-run (Gradle --rerun-tasks)
 #   scripts/ci/verify.sh --list              # list task names
 #   VERIFY_OUT=/tmp/v scripts/ci/verify.sh   # override the output folder
@@ -63,7 +63,7 @@ VERIFY_TASKS=(
   # CLI, device-side logic, and the device script against stub adb/gradlew) live in SAGE and run
   # through the included build; the device script test needs bash and jq. :uitest:jvmTest drives
   # the real shell on the desktop (headless); its device half is a manual run, see uitest/README.md.
-  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
+  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
   "screenshot|gradle|verifyPaparazziDebug --continue"
   "android-lint|gradle|:apps:android:lintRelease"
   "apk|gradle|:apps:android:assembleDebug :apps:android:assembleRelease"
