@@ -18,6 +18,8 @@ kotlin {
             dependencies {
                 implementation(libs.sage.common.di)
                 api(libs.sage.common.storage.common)
+                // ThemeMode, the app theme choice the manager persists.
+                api(libs.sage.common.settings.general)
                 // SAGE's debug-delay seam; the sample's manager is a duration-aware extension of it.
                 api(libs.sage.common.list)
                 api(libs.sage.common.di)
@@ -28,6 +30,7 @@ kotlin {
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
             }
         }

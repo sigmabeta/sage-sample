@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.settings
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
 import net.sigmabeta.sage.appcomm.LCE
@@ -17,7 +18,7 @@ import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.sample.settings.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.components.CtaListModel
 import net.sigmabeta.sage.ui.Icon
 import org.junit.Assert.assertEquals
@@ -27,7 +28,7 @@ import org.junit.Test
 class SettingsStateTest {
     @Test
     fun `sections and rows appear in a stable order`() {
-        val items = SettingsState().toListItems(FakeStringProvider)
+        val items = SettingsState().toListItems(FakeStringProvider.ids())
 
         assertEquals(
             listOf(
@@ -57,7 +58,7 @@ class SettingsStateTest {
 
     @Test
     fun `a signed-in User gets an Account section above everything else`() {
-        val items = SettingsState(signedInUser = ADA).toListItems(FakeStringProvider)
+        val items = SettingsState(signedInUser = ADA).toListItems(FakeStringProvider.ids())
 
         assertEquals(
             listOf(
@@ -76,12 +77,12 @@ class SettingsStateTest {
             ),
             items.take(4),
         )
-        assertEquals(SettingsState().toListItems(FakeStringProvider), items.drop(3))
+        assertEquals(SettingsState().toListItems(FakeStringProvider.ids()), items.drop(3))
     }
 
     @Test
     fun `theme dropdown lists every mode in enum order and selects the current one`() {
-        val dropdown = themeDropdown(SettingsState(themeMode = ThemeMode.DARK).toListItems(FakeStringProvider))
+        val dropdown = themeDropdown(SettingsState(themeMode = ThemeMode.DARK).toListItems(FakeStringProvider.ids()))
 
         assertEquals(
             listOf(
@@ -97,7 +98,7 @@ class SettingsStateTest {
     @Test
     fun `font dropdown lists every choice in enum order and selects the current one`() {
         val dropdown = fontDropdown(
-            SettingsState(fontChoice = FontChoice.INTER).toListItems(FakeStringProvider),
+            SettingsState(fontChoice = FontChoice.INTER).toListItems(FakeStringProvider.ids()),
         )
 
         assertEquals(
@@ -113,7 +114,7 @@ class SettingsStateTest {
     @Test
     fun `delay dropdown lists every duration in enum order and selects the current one`() {
         val dropdown = delayDropdown(
-            SettingsState(simulateDelay = SimulateDelay.TWO_SECONDS).toListItems(FakeStringProvider),
+            SettingsState(simulateDelay = SimulateDelay.TWO_SECONDS).toListItems(FakeStringProvider.ids()),
         )
 
         assertEquals(
@@ -131,7 +132,7 @@ class SettingsStateTest {
     @Test
     fun `animation scale dropdown lists every multiplier in enum order and selects the current one`() {
         val dropdown = animationScaleDropdown(
-            SettingsState(animationScale = AnimationScale.TWO_X).toListItems(FakeStringProvider),
+            SettingsState(animationScale = AnimationScale.TWO_X).toListItems(FakeStringProvider.ids()),
         )
 
         assertEquals(
@@ -149,7 +150,7 @@ class SettingsStateTest {
     @Test
     fun `demo outcome dropdown lists every outcome in enum order and selects the current one`() {
         val dropdown = demoOutcomeDropdown(
-            SettingsState(demoOutcome = DemoOutcome.ERROR).toListItems(FakeStringProvider),
+            SettingsState(demoOutcome = DemoOutcome.ERROR).toListItems(FakeStringProvider.ids()),
         )
 
         assertEquals(
@@ -165,11 +166,11 @@ class SettingsStateTest {
 
     @Test
     fun `option rows carry the typed selection action`() {
-        val theme = themeDropdown(SettingsState().toListItems(FakeStringProvider))
-        val font = fontDropdown(SettingsState().toListItems(FakeStringProvider))
-        val delay = delayDropdown(SettingsState().toListItems(FakeStringProvider))
-        val animationScale = animationScaleDropdown(SettingsState().toListItems(FakeStringProvider))
-        val outcome = demoOutcomeDropdown(SettingsState().toListItems(FakeStringProvider))
+        val theme = themeDropdown(SettingsState().toListItems(FakeStringProvider.ids()))
+        val font = fontDropdown(SettingsState().toListItems(FakeStringProvider.ids()))
+        val delay = delayDropdown(SettingsState().toListItems(FakeStringProvider.ids()))
+        val animationScale = animationScaleDropdown(SettingsState().toListItems(FakeStringProvider.ids()))
+        val outcome = demoOutcomeDropdown(SettingsState().toListItems(FakeStringProvider.ids()))
 
         assertEquals(
             ThemeMode.entries.map { SettingsAction.ThemeModeSelected(it) },
@@ -196,7 +197,7 @@ class SettingsStateTest {
     @Test
     fun `only the tracked dropdown is expanded`() {
         val settingId = SampleStringId.SETTINGS_LABEL_THEME.name
-        val items = SettingsState(expandedDropdownId = settingId).toListItems(FakeStringProvider)
+        val items = SettingsState(expandedDropdownId = settingId).toListItems(FakeStringProvider.ids())
 
         assertTrue(themeDropdown(items).expanded)
         assertTrue(!fontDropdown(items).expanded)
@@ -207,7 +208,7 @@ class SettingsStateTest {
 
     @Test
     fun `home shows same content toggle is captioned and carries the toggle action`() {
-        val on = homeShowsSameContentToggle(SettingsState().toListItems(FakeStringProvider))
+        val on = homeShowsSameContentToggle(SettingsState().toListItems(FakeStringProvider.ids()))
         assertEquals(true, on.checked)
         assertEquals(
             SampleStringId.SETTINGS_LABEL_HOME_SHOWS_SAME_CONTENT.toString(),
@@ -220,14 +221,14 @@ class SettingsStateTest {
         assertEquals(SettingsAction.HomeShowsSameContentToggled, on.clickAction)
 
         val off = homeShowsSameContentToggle(
-            SettingsState(homeShowsSameContent = false).toListItems(FakeStringProvider),
+            SettingsState(homeShowsSameContent = false).toListItems(FakeStringProvider.ids()),
         )
         assertEquals(false, off.checked)
     }
 
     @Test
     fun `reset demo data row has a stable id, captioned text and the reset action`() {
-        val row = resetDemoDataRow(SettingsState().toListItems(FakeStringProvider))
+        val row = resetDemoDataRow(SettingsState().toListItems(FakeStringProvider.ids()))
 
         assertEquals(
             SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA.name.hashCode().toLong(),
@@ -248,7 +249,7 @@ class SettingsStateTest {
     fun `a pending reset replaces the action row with inline progress`() {
         val operationName = SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA.toString()
         val items = SettingsState(resetStatus = LCE.Loading(operationName))
-            .toListItems(FakeStringProvider)
+            .toListItems(FakeStringProvider.ids())
 
         val loading = items.filterIsInstance<LoadingItemListModel>().single()
         assertEquals(LoadingType.TEXT_CAPTION, loading.loadingType)
@@ -268,7 +269,7 @@ class SettingsStateTest {
             LCE.Content(Unit),
             LCE.Error(SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA.toString(), IllegalStateException()),
         ).forEach { status ->
-            val items = SettingsState(resetStatus = status).toListItems(FakeStringProvider)
+            val items = SettingsState(resetStatus = status).toListItems(FakeStringProvider.ids())
 
             assertEquals(
                 SettingsAction.ResetDemoDataClicked,
@@ -283,7 +284,7 @@ class SettingsStateTest {
         val items = SettingsState(
             appVersion = "1.2.3",
             buildDate = "January 1, 2026",
-        ).toListItems(FakeStringProvider)
+        ).toListItems(FakeStringProvider.ids())
 
         assertEquals("1.2.3", appVersionRow(items).value)
         assertEquals("January 1, 2026", buildDateRow(items).value)

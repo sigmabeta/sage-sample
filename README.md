@@ -80,6 +80,8 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 | `web` | `./gradlew -Psage.js=true :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist` |
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
+Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
+`static-analysis` is SAGE's reusable workflow, both pinned at the tag `v1`.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
@@ -130,10 +132,15 @@ physical device for real numbers; see [`benchmark/README.md`](benchmark/README.m
 table, startup first-content wiring, and device-driver notes.
 
 Unit tests live beside each module (`src/test/kotlin`): plain JUnit in the feature modules,
-`:core:viewmodel`, and the desktop app; `:core:bitmaps`, `:core:strings:real` and
+`:core:viewmodel`, and the desktop app; `:common:images-coil` (SAGE), `:core:strings:real` and
 `:core:ui:shell` use the KMP `jvmTest` source set. The per-feature screenshot modules
 (`:features:<x>:screenshot`) use Paparazzi to compare hand-built `ListState` fixtures against
 committed LFS goldens. No emulator or device is needed; there is no native target.
+
+`:uitest` drives the real shell over a fake graph with SAGE's UI-test harness: the same specs run
+headless on the desktop (`./gradlew :uitest:jvmTest`, part of `unit-test`) and on a device
+(`./gradlew :uitest:connectedAndroidDeviceTest`, a manual gate outside CI). See
+[`uitest/README.md`](uitest/README.md).
 
 Review-time judgement calls are in `CODING_STANDARDS.md`. Agent worktrees and closure gates use
 `scripts/dev/`:
@@ -163,14 +170,11 @@ If SAGE renames a module, update the `libs.sage.*` alias used by the module that
 ## Layout
 
 ```
-build-logic/                 the sample's convention plugins (included build)
-  convention/                SageSampleScreenshotPlugin: the `sagesample.screenshot` id
 apps/android/               Android application
   SampleApplication.kt      owns the Metro AppScope graph
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
   di/SampleBindings.kt      app-side implementations of SAGE seams
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
-  storage/PreferencesStorage.kt  DataStore-backed SAGE Storage (settings persistence)
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
   ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
@@ -178,18 +182,13 @@ apps/jvm/                   Compose Desktop application (shares the feature modu
   JvmBuildInfo.kt           generated version/build time for the About rows
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
-  storage/JvmStorage.kt     properties-file-backed SAGE Storage (settings persistence)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
   ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
-  ui/PersistedWindowState.kt  window size restored from Storage between runs
-  ui/WindowFocusLifecycle.kt  window focus as the screen foreground lifecycle
-  ui/navigation/            desktop Back-key detection (pure, unit-tested)
+  ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
   di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
-  storage/LocalStorageStorage.kt  window.localStorage-backed SAGE Storage
-  navigation/BrowserHistoryNavigation.kt  pushState/popstate <-> SampleRoute
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)
 apps/server/                Ktor server; serves the JS bundle and the JSON API
@@ -201,10 +200,6 @@ core/repository/api/        KMP repository interfaces, wire DTOs + API route con
 core/repository/cache/      KMP User-keyed favorites cache shared by the demo and remote sources
 core/repository/demo/       JVM deterministic sources bound by Android/desktop (and used by the server)
 core/repository/remote/     Ktor-client repository implementations used by the browser app
-core/bitmaps/               KMP Compose module shared by every app
-  BitmapGenerator.kt        deterministic gradient ImageBitmap seeded by a source object
-  GeneratedBitmap.kt        @Preview-facing composable that renders a generated bitmap
-  GeneratedImageFetcher.kt  Coil fetcher for generated:// URLs, seeded by the request URL
 core/database/              Room KMP Users + Sessions over bundled SQLite (Android + JVM, no JS)
   schemas/                  committed Room schema JSON, one file per version
 core/identity/              UserDirectory, SessionStore, Demo accounts, sign-in limiter over
@@ -217,10 +212,8 @@ core/strings/api/           SampleStringId: the one id vocabulary for all user-v
 core/strings/real/          SampleStringProvider: the single id -> English table
 core/ui/components/models/  Compose-free form models (text field, button, message) features build
 core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
-  SampleRenderers.kt        contentFor (form rows) + previewImage (:core:bitmaps art)
+  SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
   FormListItems.kt          text field, button and inline message rows for forms
-  SearchField.kt            the search box chrome (back/clear actions, constant 48 dp height)
-  SearchContent.kt          app-owned search: adaptive grid with the field and status scrim
   LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
   (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
    :common:ui:composables)
@@ -231,15 +224,11 @@ core/ui/shell/              KMP Compose app shell shared by every app
   SampleScreens.kt          one Voyager Screen per destination
   SampleTabs.kt             per-tab retained Navigator, active-tab holder, shared Back local
   SampleNavEffects.kt       one-shot SageEvent -> app navigation seam (CompositionLocal)
-  SampleNavScaffold.kt      top bar + bottom bar/rail driven by WidthClass
-  SampleTopBar.kt           title/back from the active screen's SAGE title state
+  SampleNavScaffold.kt      SAGE top bar (title/back from the active screen) + bottom bar/rail by WidthClass
   SampleChrome.kt           Compose chrome controller + locals (policy is in :core:nav)
-  ScreenLifecycle.kt        one foreground Resume/Pause pair per visible screen
   SamplePlatformBack.kt     platform Back seam (Android BackHandler, desktop keys/mouse)
-  SampleScreenContainer.kt  per-screen ViewModelStore seam (desktop + web implementation in the shell)
   SampleBrowserNavigation.kt  browser history seam (null on Android/desktop)
   SampleDeepLink.kt         native one-shot deep-link seam + the shared host-side source
-  PerScreenViewModelStore.kt  Voyager per-screen store used by desktop and web
   SampleNavHost.kt          also reports routes and applies browser-driven navigation
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
@@ -284,6 +273,9 @@ benchmark/                  Android test APK: device UI-scroll and startup macro
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
+uitest/                     Compose UI specs over the real shell and a fake graph (desktop + device)
+  SampleUiTest.kt           runSampleUiTest { } and the app's verbs over SAGE's SageUiTest
+  harness/                  the fake Metro graph and its in-memory fakes
 scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review
 CODING_STANDARDS.md         review-time rules (closed-set tests, intent mapping, text)
@@ -301,17 +293,17 @@ module detail; this README is the cross-cutting architecture.
 
 ### Composite build
 
-`settings.gradle.kts` includes SAGE, its build logic, and the sample's own build logic, and reuses
-SAGE's version catalog:
+`settings.gradle.kts` applies SAGE's `sage.settings` plugin (included through `pluginManagement`),
+which copies `local.properties` into `sage/`, sets the repositories, creates the `libs` catalog from
+SAGE's `gradle/libs.versions.toml` and enables type-safe project accessors. The sample then includes
+SAGE and its build logic:
 
 ```kotlin
-includeBuild("sage/sage-build-logic")
-includeBuild("build-logic")
-includeBuild("sage")
+pluginManagement { includeBuild("sage/sage-build-logic/sage-settings") }
+plugins { id("sage.settings") }
 
-versionCatalogs {
-    create("libs") { from(files("$settingsDir/sage/gradle/libs.versions.toml")) }
-}
+includeBuild("sage/sage-build-logic")
+includeBuild("sage")
 ```
 
 There are no `dependencySubstitution` rules: Gradle matches SAGE's published coordinates
@@ -345,7 +337,7 @@ other app.
 
 ### Screenshot tests
 
-Each `:features:<x>:screenshot` module applies `sagesample.screenshot` from `build-logic/`, which
+Each `:features:<x>:screenshot` module applies SAGE's `sage.screenshot` plugin, which
 layers Paparazzi on the SAGE Android/Compose conventions. Its previews render hand-built
 `ListState` fixtures through `:core:ui:previews` — never a ViewModel or repository — so goldens do
 not depend on time, DI, or the demo delay. Fixtures get their domain rows from
@@ -373,8 +365,8 @@ app. The entry points:
   code reads bindings from the graph rather than receiving member injection.
 
 Every feature module applies SAGE's KMP conventions plus the Metro compiler plugin, so its view
-model's constructor (and its ViewModel-map entry) is processed at compile time for every target. `:core:viewmodel` contributes the one `SampleMetroViewModelFactory`
-binding that reads that map; each app installs it with `LocalMetroViewModelFactory`, and screens
+model's constructor (and its ViewModel-map entry) is processed at compile time for every target. each app graph lists SAGE's `ViewModelFactoryBindings`
+container, whose factory reads that map; each app installs it with `LocalMetroViewModelFactory`, and screens
 call `metroViewModel<TheirViewModel>()`.
 
 ### Screens
@@ -383,18 +375,19 @@ SAGE splits a screen in two:
 
 1. The feature owns the state machine. `HomeState : ListState` declares a title and a list of
    `ListModel`s; `HomeViewModel : SampleListViewModel<HomeState>` owns actions and analytics.
-   `SampleListViewModel` (`:core:viewmodel`) is an `androidx.lifecycle.ViewModel` base with
-   `uiStateActual` mapped from `ListState` — SAGE's plain `ListViewModelBrain` (and the graph
-   accessor per screen) is a Dagger-era shell that Metro does not need.
+   `SampleListViewModel` (`:core:viewmodel`) is a thin subclass of SAGE's `ListViewModel`
+   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that wires in
+   the sample's dispatchers and simulated delay; Metro resolves it per screen, so no graph accessor
+   or shell is needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `LocalSampleTitleBarSink`, and passes the state to SAGE's `ListScreen` — or to `GridScreen`
-   when `screenLayoutFor` sees more than one column. It supplies SAGE's shared `ListModel.Content`
+   when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
    renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
    through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
    through to a spacer, so features can add their own models without breaking either app.
 3. The shared screen owns the foreground pair: `Resume` when it enters composition,
-   `Pause` when it leaves. `SampleListViewModel.sendAction` coalesces those transitions,
+   `Pause` when it leaves. SAGE's `ListViewModel.sendAction` coalesces those transitions,
    so SAGE's extra title-change `Resume` does not run feature side effects twice.
 
 Text goes through `StringProvider` and the shared `SampleStringId` enum (`:core:strings:api`), so
@@ -433,7 +426,7 @@ to `NameCaptionListModel`; the image variant maps the same data to `ImageNameCap
 with a deterministic `generated://` URL in its `SourceInfo`; Grid of Images asks the generator
 for 50 items and maps them to `GridImageListModel` cells at a 160 dp column width. The shared
 `ImageNameCaptionListItem` and `GridImage` renderers load those URLs through Coil, so the artwork
-comes from `:core:bitmaps`' fetcher rather than bundled bitmap assets.
+comes from SAGE's `:common:images-coil` fetcher rather than bundled bitmap assets.
 
 Content Detail is a generic detail layout driven entirely by generated content. `ContentDetailState`
 renders a hero image, a column of CTA rows whose text and icons both come from the seed, a block
@@ -454,13 +447,13 @@ signed-in User's favorite toggle, backed by `FavoritesRepository`: Room rows on 
 over the User-keyed `CachedFavoritesRepository` in `:core:repository:cache`.
 
 Search keeps the same feature-state / app-rendering split, with a search shell: the
-shared `SearchContent` overlays a `SearchField` on an adaptive results grid, with a status-bar scrim
-and a back action in the bar. Because the field replaces the top bar, `SearchScreen` sets
+SAGE's `SearchScreen` (`:common:ui:search-screen`) overlays its `SearchField` on an adaptive results grid, with a status-bar scrim
+and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen` sets
 `SampleScreenChrome(showTopBar = false)` on the app-owned `SampleChromeController`; the scaffold
 animates the top bar away, and `SampleNavHost` resets the chrome to `Default` on every destination
 change, so Search does not restore it on disposal. The field sends SAGE's `SearchQueryEntered` and
-`SearchClearClicked`; `SearchViewModel` waits 300 ms after typing and ignores queries shorter than
-three characters.
+`SearchClearClicked`; `SearchViewModel` feeds them to SAGE's `SearchPipeline` (`:common:search`), which waits 300 ms
+after typing and ignores queries shorter than three characters.
 A settled query then runs two independent repository calls. The demo `SearchRepository` seeds
 each call from the trimmed, lowercased query plus a list/grid salt, so the same query always produces
 the same rows and `generated://` artwork, while each call independently picks a random count from
@@ -473,7 +466,7 @@ loading and error rows. If both calls come back empty, the screen shows its no-r
 `:apps:js` is a Kotlin/JS browser executable gated behind `-Psage.js`. It builds a
 `WebSampleAppGraph`, mounts the same `SampleApp` in a `ComposeViewport`, persists settings in
 `window.localStorage`, and binds `:core:repository:remote` instead of the demo sources. Artwork is
-drawn directly by `:core:bitmaps` (`LocalForceFakeImages`), so the browser needs no Coil fetcher.
+drawn directly by `:common:images-coil` (SAGE) (`LocalForceFakeImages`), so the browser needs no Coil fetcher.
 
 `:apps:server` is a Ktor/Netty server that holds Users and Sessions in a Room database file
 (`SAGE_SAMPLE_DB_PATH`) through `:core:identity`. It serves the webpack bundle from
@@ -487,7 +480,7 @@ shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address a
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. `BrowserHistoryNavigation` mirrors forward navigation with
+land on Home and are canonicalised. SAGE's `BrowserHistoryBridge` (configured in `WebSampleBindings`) mirrors forward navigation with
 `pushState`, applies `popstate` through `SampleShellNavigation.navigateTo`, and lets Back use
 `history.back()` whenever an app entry exists behind the current URL. Android and desktop pass no
 browser bridge, so their navigation behaviour is unchanged.
@@ -529,7 +522,7 @@ the tabbed shell; each app supplies only its platform seams:
   restores the screen the user was on. A deliberate sign-out (`SampleSignInGateHolder.signOut`)
   restores Home instead. The held route survives rotation as its `SampleRouteUrl` string, and the
   holder is built from the current state, so a Signed-in rotation never flashes the blank surface.
-- **On the web the URL is the request.** While gated, `BrowserHistoryNavigation` is detached
+- **On the web the URL is the request.** While gated, the history bridge is detached
   (`onShellDisposed`) and the URL is never rewritten, so `/browse/list-items` opened Signed out is
   still in the address bar at Login and is applied by `onShellReady` after Sign in. The shell
   skips the gate's restore route when a browser bridge is present.
@@ -612,8 +605,8 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   passes the family in. Both choices live in `SampleSettingsManager`, outside any screen's view
   model.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
-  Desktop passes `DesktopSampleScreenContainer`, which hangs a store off a Voyager `ScreenModel`,
-  so a screen keeps its view model while it stays in the back stack and clears it when popped.
+  The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
+  hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
 - **Back and lifecycle:** `DesktopPlatformBack` feeds window Escape/Backspace and the mouse back

@@ -5,7 +5,7 @@ Paparazzi goldens for the Component Library, one fixture per layout, each the de
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {

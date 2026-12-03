@@ -12,6 +12,10 @@ dependencies {
     // LocalSampleStringProvider) from one dependency.
     api(projects.core.ui.components.api)
 
+    // The device matrix, test base class, list-screen previews and @DevicePreviews. Re-exported so
+    // each screenshot module gets them through `sageScreenshot { previews(...) }`.
+    api(libs.sage.testing.screenshotHarness)
+
     implementation(projects.core.models.api)
     implementation(projects.core.strings.real)
     implementation(projects.core.ui.theme.api)

@@ -39,7 +39,7 @@ dependencies {
     implementation(projects.core.database)
 
     // JVM platform seams used directly by this module.
-    implementation(projects.core.bitmaps)
+    implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
@@ -47,18 +47,21 @@ dependencies {
     // Metro's ViewModel map (`ViewModelGraph`) and the factory installed above the window.
     implementation(libs.metrox.viewmodel)
     implementation(libs.metrox.viewmodel.compose)
-    // ViewModel + the per-screen `LocalViewModelStoreOwner` on desktop (Voyager only supplies
-    // one on Android, so the app wraps each screen itself — see PerScreenViewModelStore.kt).
+    // ViewModel + `LocalViewModelStoreOwner` for the window (the shell's SAGE
+    // `WithPerScreenViewModelStore` gives each screen its own store on desktop).
     implementation(libs.androidx.lifecycle.viewmodel)
     implementation(libs.androidx.lifecycle.viewModelCompose)
-    // Window-focus lifecycle owner for the screen foreground pair.
-    implementation(libs.androidx.lifecycle.runtimeCompose)
 
     implementation(libs.sage.common.appinfo)
     implementation(libs.sage.common.analytics)
+    implementation(libs.sage.common.app.dirs)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
+    implementation(libs.sage.common.coroutines.bindings)
+    implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.storage.common)
+    implementation(libs.sage.common.ui.desktopWindow)
+    implementation(libs.sage.common.ui.keyboardFocus)
 
     // Platform-agnostic Compose from the catalog; the per-OS Skia native comes from
     // `compose.desktop.currentOs` above.
@@ -71,7 +74,7 @@ dependencies {
     // so without this artifact `viewModelScope` fails with "Main dispatcher is missing".
     implementation(libs.kotlinx.coroutines.swing)
 
-    // `SingletonImageLoader` registers :core:bitmaps' `generated://` fetcher at startup.
+    // `SingletonImageLoader` registers SAGE's :common:images-coil `generated://` fetcher at startup.
     implementation(libs.coil.kt.meta)
 
     // Voyager supplies the `Screen`/`ScreenModel` types the per-screen store hangs off.

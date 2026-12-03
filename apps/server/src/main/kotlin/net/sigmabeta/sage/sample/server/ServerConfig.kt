@@ -1,5 +1,8 @@
 package net.sigmabeta.sage.sample.server
 
+import net.sigmabeta.sage.server.EnvReader
+import net.sigmabeta.sage.server.isLoopbackHost
+
 /**
  * Runtime configuration, sourced from environment variables.
  *
@@ -26,27 +29,14 @@ data class ServerConfig(
         const val DEFAULT_BIND_HOST = "0.0.0.0"
         const val DEFAULT_DB_PATH = "sage-sample.db"
 
-        fun fromEnv(env: (String) -> String? = System::getenv): ServerConfig = ServerConfig(
-            port = env("SAGE_SAMPLE_PORT")?.toIntOrNull() ?: DEFAULT_PORT,
-            bindHost = env("SAGE_SAMPLE_BIND_HOST")?.takeIf { it.isNotBlank() } ?: DEFAULT_BIND_HOST,
-            dbPath = env("SAGE_SAMPLE_DB_PATH")?.takeIf { it.isNotBlank() } ?: DEFAULT_DB_PATH,
-            secureCookie = env("SAGE_SAMPLE_SECURE_COOKIE")?.let(::isTruthy) ?: false,
-        )
+        fun fromEnv(lookup: (String) -> String? = System::getenv): ServerConfig {
+            val env = EnvReader(lookup)
+            return ServerConfig(
+                port = env.port("SAGE_SAMPLE_PORT", DEFAULT_PORT),
+                bindHost = env.text("SAGE_SAMPLE_BIND_HOST", DEFAULT_BIND_HOST),
+                dbPath = env.text("SAGE_SAMPLE_DB_PATH", DEFAULT_DB_PATH),
+                secureCookie = env.flag("SAGE_SAMPLE_SECURE_COOKIE"),
+            )
+        }
     }
-}
-
-private val TRUTHY = setOf("true", "1", "yes", "on")
-
-private fun isTruthy(raw: String): Boolean = raw.trim().lowercase() in TRUTHY
-
-/**
- * Whether [host] names the loopback interface, judged from the text alone (no DNS lookup): `localhost`,
- * any `127.x.x.x` address, or IPv6 `::1` in its short, bracketed or full form.
- */
-internal fun isLoopbackHost(host: String): Boolean {
-    val bare = host.trim().removePrefix("[").removeSuffix("]").lowercase()
-    return bare == "localhost" ||
-        bare.startsWith("127.") ||
-        bare == "::1" ||
-        bare == "0:0:0:0:0:0:0:1"
 }

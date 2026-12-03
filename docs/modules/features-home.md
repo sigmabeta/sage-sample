@@ -80,7 +80,7 @@ the same interface is answered by `apps:server`.
 | `:core:repository:api` (`api`) | Repository seams, constants and wire contract |
 | `:core:models:api` | `HomeItem` + the Content-detail route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
-| `:core:bitmaps` | `generated://` URLs |
+| `:common:images-coil` (SAGE) | `generated://` URLs |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | `kotlinx-collections-immutable` | Section item lists |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |

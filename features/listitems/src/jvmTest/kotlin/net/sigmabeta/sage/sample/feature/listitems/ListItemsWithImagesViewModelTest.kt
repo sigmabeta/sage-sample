@@ -1,17 +1,19 @@
 package net.sigmabeta.sage.sample.feature.listitems
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.repository.SampleItemRepository
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -36,14 +38,14 @@ class ListItemsWithImagesViewModelTest {
     @Before
     fun setUp() {
         dispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
         repository = FakeSampleItemRepository()
         pagedRepository = ControlledSampleItemRepository()
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -179,6 +181,21 @@ class ListItemsWithImagesViewModelTest {
 
         assertEquals((1L..15L).toList(), imageIds(viewModel))
         assertEquals(15, imageIds(viewModel).distinct().size)
+    }
+
+    @Test
+    fun `the page after an overlapping one starts past every row fetched`() = runTest {
+        val viewModel = loadedViewModel(pagedItems(1..10))
+
+        viewModel.sendAction(SageAction.LoadMoreRequested)
+        advanceUntilIdle()
+        pagedRepository.emitLatest(LCE.Content(pagedItems(6..15)))
+        advanceUntilIdle()
+        viewModel.sendAction(SageAction.LoadMoreRequested)
+        advanceUntilIdle()
+
+        // Two full pages were fetched, so the next one starts at 20, however many rows are kept.
+        assertEquals(PageRequest(20, 10), pagedRepository.requests.last())
     }
 
     @Test
@@ -345,14 +362,9 @@ class ListItemsWithImagesViewModelTest {
     private fun createViewModel(
         repository: SampleItemRepository = this.repository,
     ) = ListItemsWithImagesViewModel(
-        stringProvider = FakeStringProvider(),
+        stringProvider = FakeStringProvider.prefixed("str-"),
         analytics = FakeAnalytics(),
-        dispatchers = SageDispatchers(
-            computation = dispatcher,
-            disk = dispatcher,
-            network = dispatcher,
-            main = dispatcher,
-        ),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = 0L
         },

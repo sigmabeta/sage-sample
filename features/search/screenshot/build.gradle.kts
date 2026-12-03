@@ -1,7 +1,13 @@
 plugins {
-    id("sagesample.screenshot")
+    alias(libs.plugins.sage.screenshot)
 }
 
-dependencies {
-    implementation(projects.features.search)
+sageScreenshot {
+    previews(projects.core.ui.previews)
+    // Fixtures resolve any literal text through the shared provider rather than an app-side map.
+    implementation(
+        projects.core.strings.real,
+        projects.features.search,
+        libs.sage.common.ui.searchScreen,
+    )
 }

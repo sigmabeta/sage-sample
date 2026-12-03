@@ -1,5 +1,6 @@
 package net.sigmabeta.sage.sample.feature.browse
 
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.components.SingleTextListModel
 import org.junit.Assert.assertEquals
@@ -7,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BrowseStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     @Test
     fun `browse lists only its four destination rows`() {

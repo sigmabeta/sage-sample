@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.HomeItem
 
 import kotlin.random.Random
@@ -25,8 +26,8 @@ class HomeModuleFactoryTest {
     // Deliberately unsorted: the factory, not the set's iteration order, decides the plan order.
     private val factory = HomeModuleFactory(
         setOf(
-            GridImagesModuleDefinition(repository, FakeStringProvider()),
-            BigImageModuleDefinition(repository, FakeStringProvider()),
+            GridImagesModuleDefinition(repository, FakeStringProvider.prefixed("str-")),
+            BigImageModuleDefinition(repository, FakeStringProvider.prefixed("str-")),
         ),
     )
 
@@ -48,9 +49,9 @@ class HomeModuleFactoryTest {
     fun `stable mode includes every registered definition`() {
         val factory = HomeModuleFactory(
             setOf(
-                GridImagesModuleDefinition(repository, FakeStringProvider()),
+                GridImagesModuleDefinition(repository, FakeStringProvider.prefixed("str-")),
                 fakeDefinition("extra", priority = 5, flow = emptyFlow<LCE<HomeModuleSection>>()),
-                BigImageModuleDefinition(repository, FakeStringProvider()),
+                BigImageModuleDefinition(repository, FakeStringProvider.prefixed("str-")),
             ),
         )
 

@@ -1,8 +1,7 @@
 # `:features:search`
 
 Debounced search with two independent result sets (list rows and grid images) and a persisted
-recent-search history. The app overlays its own search field; this module owns the query state
-machine and the results.
+recent-search history. The screen is SAGE's `SearchScreen`; this module owns the query state and the results.
 
 ```kotlin
 plugins {
@@ -16,15 +15,18 @@ plugins {
 
 `SearchViewModel : SampleListViewModel<SearchState>`:
 
-1. Typing sends SAGE's `SageAction.SearchQueryEntered`; only `SearchState.query` changes, so the
-   previous results stay on screen while the next query is edited.
-2. `observeQuery()` trims, `distinctUntilChanged`, then waits `SEARCH_DEBOUNCE_MILLIS = 300`.
-3. A settled query of at least `MIN_QUERY_LENGTH = 3` characters becomes `submittedQuery` and runs
-   **two** repository calls in parallel:
+The timing is SAGE's `SearchPipeline` (`:common:search`), configured with the sample's constants.
+
+1. Typing sends SAGE's `SageAction.SearchQueryEntered` to the pipeline's `setQuery`. `SearchState.query`
+   follows the pipeline's text; the previous results stay on screen while the next query is edited.
+2. The pipeline trims and waits `SEARCH_DEBOUNCE_MILLIS = 300`.
+3. A settled query of at least `MIN_SEARCH_QUERY_LENGTH` characters becomes `submittedQuery` and runs
+   **two** repository calls, combined into one `SearchResults(list, grid)`:
    - `searchList` → `ImageNameCaptionListModel` rows (`search.list`)
    - `searchGrid` → `GridImageListModel` cells (`search.grid`)
-4. The previous pair is cancelled first, and each emission is published only while its query is
-   still the submitted one, so a superseded search can neither waste work nor overwrite newer rows.
+4. The pipeline cancels the previous search first and drops results of a query that is no longer
+   current, so a superseded search can neither waste work nor overwrite newer rows. The search runs
+   on the disk dispatcher after the Settings simulate-delay.
 5. A blank query returns to the resting prompt immediately, without the debounce.
 
 ## Result generation
@@ -39,7 +41,7 @@ route through `content-detail/search:<kind>:<seed>:<id>`.
 
 `SearchState`:
 
-- `query` — live field text (owned here so it can be debounced)
+- `query` — the field text, mirrored from the pipeline
 - `submittedQuery` — what is rendered
 - `listResults` / `gridResults` — independent `LCE` slots, each with its own header, loading and
   error rows, so one can fail while the other shows content
@@ -55,14 +57,14 @@ renders one `SEARCH_NO_RESULTS` state.
 
 - mirrors `history` into state;
 - records a query only after it has been settled for `SEARCH_HISTORY_RECORD_DELAY_MILLIS = 3_000`
-  **and** both result sections are terminal **and** at least one has content;
-- cancels the pending record when a newer query settles or the field is cleared;
-- `HistoryClicked` refills the field (the normal debounce submits it) via `fieldUpdates`;
+  **and** both result sections are terminal **and** at least one has content (the pipeline's gate);
+- cancels the pending record when a newer query settles or the field is cleared; typing an edit and
+  undoing it inside the debounce keeps the record;
+- `HistoryClicked` refills the field through the pipeline (the normal debounce submits it);
   `HistoryRemoved` deletes one entry.
 
-`fieldUpdates: SharedFlow<String>` exists because the app's field keeps its text in local
-composition state (synchronous typing echo); it subscribes only to apply refills/clears the user did
-not type.
+`SearchViewModel.query` is the pipeline's text; the search screen passes it to SAGE's `SearchField`,
+which keeps typed text and the cursor while that value catches up. There is no separate refill channel.
 
 ## String IDs
 
@@ -78,12 +80,13 @@ template, and the two section headers. `SEARCH_NO_RESULTS` takes one argument (t
 | `:core:settings` (`api`) | `SearchHistoryManager` |
 | `:core:models:api` | `SearchResult` + the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
-| `:core:bitmaps` | `generated://` URLs |
+| `:common:images-coil` (SAGE) | `generated://` URLs |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
+| SAGE `search` | `SearchPipeline` |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |
 
 ## Tests
 
 `SearchResultGeneratorTest` (seeding, count bounds, kind independence),
 `DemoSearchRepositoryTest` (determinism, outcomes), `SearchResultGeneratorTest` (shared seed and bounds), `SearchStateTest` (resting/history/sections/
-no-results), `SearchViewModelTest` (debounce, min length, cancellation, two calls, history gates).
+no-results), `SearchViewModelTest` (debounce, min length, cancellation, two calls, history gates, undone edits).

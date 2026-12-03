@@ -7,8 +7,7 @@ end-to-end architecture (navigation, screens, DI, layouts) see
 [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md).
 
 The build is a **Gradle composite build**: `settings.gradle.kts` includes `sage/`,
-`sage/sage-build-logic`, and the sample's own `build-logic/` (the screenshot convention), and reuses
-SAGE's own version catalog (`libs`). There are no `dependencySubstitution` rules — SAGE's published
+`sage/sage-build-logic`, and `sage.settings` supplies SAGE's own version catalog (`libs`). There are no `dependencySubstitution` rules — SAGE's published
 coordinates resolve to the included projects automatically.
 
 ## Module map
@@ -20,7 +19,8 @@ coordinates resolve to the included projects automatically.
 | [`:apps:js`](apps-js.md) | Kotlin/JS application | Browser entry point, web graph, localStorage/HTTP seams, same navigation shell |
 | [`:apps:server`](apps-server.md) | JVM application | Ktor JSON API over `DemoContent` behind a Session gate; serves the browser bundle with an SPA fallback |
 | [`:benchmark`](benchmark.md) | Android test module | Device macrobenchmarks for UI scroll and startup, each started through the app's deep links |
-| [`:core:bitmaps`](core-bitmaps.md) | KMP Compose library | Deterministic placeholder art: generator, `@Preview` composable, `generated://` Coil fetcher |
+| [`:uitest`](uitest.md) | KMP UI-test module | Compose specs that drive the real shell over a fake graph, on the desktop and on a device |
+| SAGE's `:common:images-coil` | KMP Compose library | Deterministic placeholder art: generator, `@Preview` composable, `generated://` Coil fetcher |
 | [`:core:models:api`](core-models-api.md) | KMP library | Shared domain models + the Content detail route codec |
 | [`:core:nav`](core-nav.md) | KMP library | Shared destinations, route/Back policy, layout and top-bar derivation, URL codec, screen keys |
 | [`:core:repository:api`](core-repository-api.md) | KMP library | Repository seams, JSON wire DTOs + mappings, API route/parameter constants |
@@ -78,7 +78,6 @@ apps/server ──┘ (DemoContent)
                           ├─ core/nav         (shared shell policy + URL codec)
                           ├─ core/strings:real (text)
                           ├─ core/ui/theme:api (SampleTheme)
-                          └─ core/bitmaps      (generated:// URLs)
 
 core/repository:demo  ── core/repository:api + core/settings + SAGE ui.strings (StringGenerator)
 core/repository:remote ── core/repository:api + core/settings + Ktor client
@@ -121,13 +120,13 @@ Rules that hold across the graph:
 |---|---|---|
 | `sage.jvm` | `:core:repository:demo`, `:apps:jvm`, `:apps:server` | Kotlin/JVM 17, detekt, ktlint |
 | `sage.di` | `:apps:jvm` | Metro compiler plugin (KMP modules apply `metro` directly) |
-| `sage.kmp` + `sage.kmp.js` | features, `:core:models:api`, `:core:nav`, `:core:settings`, `:core:viewmodel`, `:core:repository:api`, `:core:repository:remote`, `:core:bitmaps`, `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Kotlin Multiplatform (Android + JVM, plus JS under `-Psage.js`) |
-| `sage.compose.kmp` | `:core:bitmaps`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Compose Multiplatform for the KMP targets |
-| `sagesample.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
+| `sage.kmp` + `sage.kmp.js` | features, `:core:models:api`, `:core:nav`, `:core:settings`, `:core:viewmodel`, `:core:repository:api`, `:core:repository:remote`, `:common:images-coil` (SAGE), `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Kotlin Multiplatform (Android + JVM, plus JS under `-Psage.js`) |
+| `sage.compose.kmp` | `:common:images-coil` (SAGE), `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Compose Multiplatform for the KMP targets |
+| `sage.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
 
-`:apps:android` applies `android.application`, Compose, Metro, detekt and ktlint directly, because
-SAGE's convention plugins target library modules. Its ktlint engine is pinned to the catalog's
-`ktlintTool` version so it formats like every other module. `:apps:js` also applies the raw KMP
+`:apps:android` applies SAGE's `sage.compose.android.app` (application, Compose, SDK levels, detekt,
+ktlint) plus Metro, `:benchmark` applies `sage.android.benchmark`, and `:uitest` applies `sage.kmp` +
+`sage.compose.uitest` + Metro. `:apps:js` also applies the raw KMP
 plugin (single browser target) plus Compose, Metro, serialization and both linters; `:apps:server`
 applies `sage.jvm`, serialization and `application`.
 

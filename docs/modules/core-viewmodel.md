@@ -1,7 +1,8 @@
 # `:core:viewmodel`
 
-The base class every feature screen's view model extends. It is the sample's replacement for
-SAGE's Dagger-era `ListViewModelBrain` / `BrainProvider` shell.
+The base class every feature screen's view model extends: a thin subclass of SAGE's
+`ListViewModel` (`:common:list`) that supplies the sample's dispatchers and settings-backed
+simulated delay.
 
 ```kotlin
 plugins {
@@ -14,16 +15,17 @@ plugins {
 ## Why multiplatform
 
 The base class depends only on `androidx.lifecycle`'s multiplatform `ViewModel` and SAGE's common
-modules, so features stay free of Android types and every app can share them. The module also owns
-`SampleMetroViewModelFactory`, the one `MetroViewModelFactory` binding both app graphs resolve, so
-neither app keeps its own copy.
+modules, so features stay free of Android types and every app can share them. The
+`MetroViewModelFactory` behind `metroViewModel<T>()` is SAGE's `ViewModelFactoryBindings`, listed in
+each app graph's `bindingContainers`; an app that wants its own factory simply leaves it out.
 
 ## Public API
 
-`SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and implements
-SAGE's `ActionSink`. `SampleMetroViewModelFactory` (`SampleMetroViewModelFactory.kt`) is the
-`@ContributesBinding(AppScope::class)` factory behind `metroViewModel<T>()`; Metro fills its
-`viewModelProviders` map from the graph's ViewModel multibindings.
+`SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and extends
+SAGE's `ListViewModel<StateType>`, which implements `ActionSink` and owns the state, derivation,
+events, background seam and foreground coalescing. The sample adds only `dispatchers` and
+`delayManager`, and overrides `scheduler` (over `viewModelScope`), `loadDelayMillis` (the selected
+simulated delay) and `derivationDispatcher` (the computation dispatcher).
 
 Implementors supply:
 
@@ -38,11 +40,12 @@ The base provides:
 
 | Member | Purpose |
 |---|---|
-| `uiStateActual: StateFlow<ListStateActual>` | `internalUiState` mapped through `ListState.toActual(stringProvider)`; what the app renders |
-| `internalUiState` | Mutable `StateFlow<StateType>` for subclasses |
-| `updateState { … }` | Applies a state transform on the main dispatcher |
+| `uiStateActual: StateFlow<ListStateActual>` | `state` mapped through `ListState.toActual(stringProvider)` on the computation dispatcher; what the app renders |
+| `state: StateFlow<StateType>` | The typed state, read-only |
+| `updateState { … }` | Applies a pure state transform on the main dispatcher |
+| `updateStateNow { … }` | Same, without posting, for a guard the next action must see |
 | `scheduler: SageScheduler` | SAGE's coroutine seam, backed by `viewModelScope` (not an app-wide scope) |
-| `Flow.runInBackground(dispatcher)` | The single asynchronous seam: optional simulated delay, then `flowOn(disk)`, collected in `viewModelScope` |
+| `Flow.runInBackground(dispatcher)` | The single asynchronous seam: optional simulated delay (`loadDelayMillis`), then `flowOn(disk)`, collected in `viewModelScope` |
 | `uiEvents: SharedFlow<SageEvent>` / `emitEvent` | One-shot effects (`replay = 0`), e.g. navigation and snackbars |
 | `sendAction(action)` | Coalesces the foreground pair, logs analytics, then dispatches `handleAction` |
 
@@ -61,7 +64,7 @@ an old navigation event; a collector only sees events emitted while it is subscr
 ### Lifecycle
 
 The instance lives in the Voyager screen's `ViewModelStore` (Voyager supplies one per screen on
-Android; `:apps:jvm` and `:apps:js` use `PerScreenSampleScreenContainer` from `:core:ui:shell`). It is retained while
+Android; on desktop and web the shell's SAGE `WithPerScreenViewModelStore` hangs one off a Voyager `ScreenModel`). It is retained while
 the screen stays in the back stack and cleared when popped, which cancels `viewModelScope` — and
 therefore every `runInBackground` collector and the `scheduler`.
 

@@ -20,12 +20,9 @@ kotlin {
                 api(projects.core.ui.components.models)
                 api(projects.core.strings.api)
 
-                // `SearchField` resolves its icon vectors through the real icon implementation.
-                implementation(libs.sage.common.ui.iconsReal)
-
                 // `SampleRenderers.previewImage` renders the shared preview art instead of a Coil
                 // placeholder, keeping the Paparazzi goldens byte-identical.
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
     }

@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.home.modules
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.images.ArtworkCorner
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
 import net.sigmabeta.sage.sample.models.HomeItem
@@ -14,7 +15,6 @@ import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.sample.repository.demo.DemoHomeRepository
 import net.sigmabeta.sage.sample.feature.home.FakeHomeRepository
 import net.sigmabeta.sage.sample.feature.home.FakeHomeSettingsManager
-import net.sigmabeta.sage.sample.feature.home.FakeStringProvider
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.feature.home.HomeDay
 import net.sigmabeta.sage.sample.feature.home.HomeModuleFactory
@@ -31,7 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HomeModulesTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     @Test
     fun `daily index maps every day into range and rejects an empty catalog`() {

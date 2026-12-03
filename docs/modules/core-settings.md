@@ -17,7 +17,7 @@ plugins {
 
 | Type | Values / contract |
 |---|---|
-| `ThemeMode` | `LIGHT`, `DARK`, `SYSTEM` (default). `isDark(systemDark)` resolves the system case. `fromStorageValue` falls back to the default. |
+| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Persisted under `setting.appearance.theme` by `enumFlow`/`saveEnum`. |
 | `FontChoice` | `STANDARD` (platform family, default), `INTER` (bundled). Compose-free: each app maps it to a `FontFamily`. |
 | `SimulateDelay` | `NONE` (default), `ONE_SECOND`, `TWO_SECONDS`, `FIVE_SECONDS`, each with `millis`. |
 | `AnimationScale` | `ONE_X` (default), `TWO_X`, `THREE_X`, `FIVE_X`, each with its `Float` multiplier. The shell supplies it as the renderers' `LocalAnimationScale`. |
@@ -68,11 +68,11 @@ running it off the main thread is the caller's job (Settings does this).
 The concrete managers are `@SingleIn(AppScope::class)` + `@ContributesBinding(AppScope::class)`, so
 Metro binds each interface to its implementation without a module listing them. Each app supplies
 the `Storage` and `CoroutineScope`: Android uses Preferences DataStore
-(`PreferencesStorage`), desktop a properties file (`JvmStorage`).
+(SAGE's `DataStoreStorage`), desktop a properties file (SAGE's `PropertiesFileStorage`).
 
 ## Tests
 
-- `SettingsModelsTest` — enum defaults, `fromStorageValue`, `isDark`, `DemoOutcome.select`.
+- `SettingsModelsTest` — entry payloads and `DemoOutcome.select`.
 - `StorageSampleSettingsManagerTest` — persistence, defaults, fallback parsing.
 - `StorageSearchHistoryManagerTest` — ordering, dedupe, cap, escaping, persistence round-trip.
 - `DemoDataResetterTest` — reset sequencing and defaults.

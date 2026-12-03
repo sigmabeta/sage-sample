@@ -31,12 +31,13 @@ kotlin {
 
                 // `GeneratedImageFetcher.urlFor` is the single source of truth for `generated://`
                 // request URLs. The feature only builds the URL; the apps' loaders do the rendering.
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
                 // The demo repository/generator tests live beside the feature they exercise.

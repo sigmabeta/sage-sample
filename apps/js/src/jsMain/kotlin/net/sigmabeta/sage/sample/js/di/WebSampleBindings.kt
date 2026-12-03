@@ -9,26 +9,25 @@ import io.ktor.client.engine.js.Js
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.BasicHatchet
+import net.sigmabeta.sage.logging.ConsoleHatchet
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
-import net.sigmabeta.sage.sample.js.navigation.BrowserHistoryNavigation
-import net.sigmabeta.sage.sample.js.storage.LocalStorageStorage
+import net.sigmabeta.sage.sample.nav.SampleRoute
+import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
+import net.sigmabeta.sage.storage.common.LocalStorageStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.webshell.BrowserHistoryBridge
+import net.sigmabeta.sage.webshell.WindowHistory
 
 /**
  * Browser implementations of SAGE's platform seams.
@@ -47,7 +46,7 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = BasicHatchet()
+    fun provideHatchet(): Hatchet = ConsoleHatchet("SageSample")
 
     @Provides
     @SingleIn(AppScope::class)
@@ -69,24 +68,6 @@ object WebSampleBindings {
     @SingleIn(AppScope::class)
     fun provideStorage(): Storage = LocalStorageStorage()
 
-    /**
-     * The browser has no blocking IO pool: computation, "disk" and network all run on the JS event
-     * loop's Default dispatcher, and `main` is the browser main dispatcher.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideDispatchers(): SageDispatchers = SageDispatchers(
-        computation = Dispatchers.Default,
-        disk = Dispatchers.Default,
-        network = Dispatchers.Default,
-        main = Dispatchers.Main,
-    )
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideCoroutineScope(dispatchers: SageDispatchers): CoroutineScope =
-        CoroutineScope(SupervisorJob() + dispatchers.computation)
-
     @Provides
     @SingleIn(AppScope::class)
     fun provideHttpClient(): HttpClient = HttpClient(Js) {
@@ -107,5 +88,11 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryNavigation()
+    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryBridge(
+        history = WindowHistory(),
+        stateTag = "sagesample",
+        encode = SampleRouteUrl::encode,
+        decode = SampleRouteUrl::decode,
+        fallback = SampleRoute.HOME,
+    )
 }

@@ -20,13 +20,11 @@ decisions live here now; the Compose/Voyager host stays app-side.
 | `SampleDestination.kt` | Every destination: `destName`, `SampleStringId` label, icon, top-level flag, `fromRoute`, `topLevel`. |
 | `SampleNavAction.kt` | `SampleNavAction` (`ShowTopLevel` / `Push` / `Pop`) and `navActionFor(SageEvent)`. |
 | `SampleBackAction.kt` | `SampleBackAction` (`Pop` / `ShowTab` / `Outer`) and `backActionFor(tab, canPop)`. |
-| `SampleScreenLayout.kt` | `SampleScreenLayout` and `screenLayoutFor(columnType, widthClass)`. |
-| `SampleChrome.kt` | `SampleScreenChrome`, `SampleTopBarLeading`, `SampleTopBarState`, `topBarState`, `routeKeyFor`, generic `activeScreenFor`, `widthClassFromDp`. |
+| `SampleChrome.kt` | `SampleScreenChrome`, `SampleTopBarLeading`, `SampleTopBarState`, `topBarState`, `routeKeyFor`, generic `activeScreenFor`. |
 | `SampleScreenKeys.kt` | `contentDetailScreenKey(contentId)`. |
 | `SampleRoute.kt` | `SampleRoute` (tab + screen + optional content id) and `SampleRouteUrl` encode/decode. |
 | `SampleDeepLink.kt` | `SampleDeepLink.routeFor(value)`: `sagesample://` links (authority = first route segment) and bare paths, decoded by `SampleRouteUrl`. |
 | `SampleSignInGate.kt` | The Sign-in gate: `SampleGateSurface` (`Blank` / `Login` / `Shell(user)`) and the immutable `SampleSignInGate` (`onIdentity`, `onRouteRequested`, `onShellRoute`, `onSignOutRequested`, `onRouteRestored`, `routeToRestore`), plus `gateBackActionFor`. |
-| `SampleLifecycle.kt` | `foregroundActionFor(Lifecycle.Event)`. |
 
 ## What stays out of `:core:nav`
 
@@ -35,7 +33,7 @@ every app:
 
 - `SampleChromeController`, the composition locals and `SampleTitleBarSink` (Compose state).
 - `SampleTab`/`sampleTabs` (Voyager `Tab`, per-screen ViewModel stores).
-- `SampleNavHost`, `SampleNavScaffold`, `SampleTopBar`, `SampleScreens`, `SampleNavEffects`.
+- `SampleNavHost`, `SampleNavScaffold` (with SAGE's `SageTopBar`), `SampleScreens`, `SampleNavEffects`.
 - Platform Back (Android `BackHandler`, desktop key handling) enters through
   `SamplePlatformBack`; the app supplies the implementation.
 
@@ -44,9 +42,9 @@ app resolves it through the shared `StringProvider`.
 
 ## Tests
 
-The nine duplicated policy test classes moved here once: `SampleDestinationTest`,
-`SampleNavActionTest`, `SampleBackActionTest`, `SampleScreenLayoutTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`, `ScreenLifecycleTest` — plus
+The six duplicated policy test classes moved here once: `SampleDestinationTest`,
+`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
+`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest` — plus
 `SampleRouteUrlTest`, which pins `/home`, `/browse/list-items`, `/home/content-detail/{id}`,
 tab-less short links, canonical round trips, and malformed paths, and `SampleDeepLinkTest`, which
 pins the native `sagesample://` form, bare launch-argument paths, rejected schemes/routes and a
@@ -61,5 +59,5 @@ apps keep only their platform tests.
 - **Source sets:** `src/commonMain/kotlin`, tests in `src/jvmTest/kotlin`
 - **Dependencies:** `:core:models:api`, `:core:strings:api`, `:core:repository:api` (`IdentityState`,
   `User`), SAGE `nav`, `appcomm`, `list`,
-  `ui.components`, `ui.iconsApi`, and `androidx.lifecycle:lifecycle-common` (all `api`).
+  `ui.components` and `ui.iconsApi` (all `api`).
 - **Consumers:** `:apps:android`, `:apps:jvm`, `:apps:js` (the server does not navigate).

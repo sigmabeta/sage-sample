@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:SettingsViewModelTest.kt$SettingsViewModelTest$assertEquals(SampleStringId.SETTINGS_SECTION_APPEARANCE.toString(), (items.first() as SectionHeaderListModel).title)</ID>
+    <ID>MaxLineLength:SettingsViewModelTest.kt$SettingsViewModelTest$assertEquals(SimulateDelay.FIVE_SECONDS.ordinal, delayDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)</ID>
+  </CurrentIssues>
+</SmellBaseline>

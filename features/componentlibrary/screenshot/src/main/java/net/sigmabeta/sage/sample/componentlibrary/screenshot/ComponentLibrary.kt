@@ -3,7 +3,7 @@ package net.sigmabeta.sage.sample.componentlibrary.screenshot
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.list.WidthClass
-import net.sigmabeta.sage.sample.feature.componentlibrary.ComponentLibraryState
+import net.sigmabeta.sage.sample.feature.componentlibrary.sampleComponentLibraryState
 import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
@@ -35,7 +35,7 @@ internal fun ComponentLibraryColumns(
 /** The default config (default style, the fixed seed-0 content) in one [layout]. */
 @Composable
 private fun Fixture(layout: ComponentLibraryLayout, darkTheme: Boolean, syntheticWidthClass: WidthClass) {
-    val state = ComponentLibraryState(ComponentLibraryConfig(layout = layout))
+    val state = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
     ComponentLibraryHost(state.config.style) {
         ListScreenPreview(
             screenState = state,

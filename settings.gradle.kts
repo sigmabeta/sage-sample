@@ -1,41 +1,16 @@
-// Propagate sdk.dir to SAGE submodule so Android Studio / Gradle can find the SDK
-// when building the included composite build.
-val sageLocalProps = file("sage/local.properties")
-if (!sageLocalProps.exists()) {
-    val rootLocalProps = file("local.properties")
-    if (rootLocalProps.exists()) {
-        sageLocalProps.writeText(rootLocalProps.readText())
-    }
+pluginManagement {
+    // SAGE's settings plugin must be resolvable before any catalog exists, so it is included here.
+    includeBuild("sage/sage-build-logic/sage-settings")
+}
+
+// Copies local.properties into sage/, sets the plugin/library repositories, the `libs` catalog
+// (sage/gradle/libs.versions.toml) and TYPESAFE_PROJECT_ACCESSORS.
+plugins {
+    id("sage.settings")
 }
 
 includeBuild("sage/sage-build-logic")
-// The sample's own convention plugins (the screenshot module convention). It layers on the SAGE
-// build logic above, so this must come after it.
-includeBuild("build-logic")
 includeBuild("sage")
-
-pluginManagement {
-    repositories {
-        google()
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        google()
-        mavenCentral()
-    }
-    versionCatalogs {
-        create("libs") {
-            from(files("$settingsDir/sage/gradle/libs.versions.toml"))
-        }
-    }
-}
-
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 rootProject.name = "sage-sample"
 
@@ -46,7 +21,6 @@ include(
     // The macrobenchmark test APK. Its driver, result contract and diff CLI come from SAGE
     // (:sage:testing:perfbench*). Nothing shipped depends on it.
     ":benchmark",
-    ":core:bitmaps",
     ":core:database",
     ":core:identity",
     ":core:identity:fake",
@@ -81,6 +55,9 @@ include(
     ":features:search:screenshot",
     ":features:settings",
     ":features:settings:screenshot",
+    // Compose UI specs that drive the real shell over a fake graph, on the desktop JVM and on a
+    // device. Test-only; nothing depends on it.
+    ":uitest",
 )
 
 // The browser app (and the Kotlin/JS variants its shared deps expose via sage.kmp.js) is gated

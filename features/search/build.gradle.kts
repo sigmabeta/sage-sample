@@ -25,17 +25,19 @@ kotlin {
 
                 api(libs.sage.common.list)
                 api(libs.sage.common.appcomm)
+                implementation(libs.sage.common.search)
                 api(libs.sage.common.analytics)
                 api(libs.sage.common.logging)
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
 
-                implementation(projects.core.bitmaps)
+                implementation(libs.sage.common.images.coil)
             }
         }
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
                 // The demo repository/generator tests live beside the feature they exercise.

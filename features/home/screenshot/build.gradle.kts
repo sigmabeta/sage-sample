@@ -1,8 +1,13 @@
 plugins {
-    id("sagesample.screenshot")
+    alias(libs.plugins.sage.screenshot)
 }
 
-dependencies {
-    // HomeState, HomeSectionState, HomeModuleSection and SampleStringId.
-    implementation(projects.features.home)
+sageScreenshot {
+    previews(projects.core.ui.previews)
+    // Fixtures resolve any literal text through the shared provider rather than an app-side map.
+    implementation(
+        projects.core.strings.real,
+        // HomeState, HomeSectionState, HomeModuleSection and SampleStringId.
+        projects.features.home,
+    )
 }

@@ -1,11 +1,15 @@
 package net.sigmabeta.sage.sample.feature.search
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.repository.SEARCH_LIST_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.SearchResultKind
 import net.sigmabeta.sage.sample.repository.demo.DemoContent
 import net.sigmabeta.sage.sample.models.SearchResult
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
@@ -15,10 +19,8 @@ import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -52,14 +54,14 @@ class SearchViewModelTest {
     @Before
     fun setUp() {
         dispatcher = StandardTestDispatcher()
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
         repository = FakeSearchRepository()
         historyManager = FakeSearchHistoryManager()
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -422,55 +424,6 @@ class SearchViewModelTest {
         }
 
     @Test
-    fun `clicking a history row publishes the refill to the search field`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SearchAction.HistoryClicked("ff7"))
-        advanceUntilIdle()
-
-        assertEquals(listOf("ff7"), updates)
-        collector.cancel()
-    }
-
-    @Test
-    fun `clearing the field publishes an empty field update`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
-        advanceUntilIdle()
-        viewModel.sendAction(SageAction.SearchClearClicked)
-        advanceUntilIdle()
-
-        assertEquals(listOf(""), updates)
-        collector.cancel()
-    }
-
-    @Test
-    fun `typing does not publish field updates`() = runTest(dispatcher) {
-        val viewModel = createViewModel()
-        val updates = mutableListOf<String>()
-        val collector = launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.fieldUpdates.collect { updates += it }
-        }
-
-        viewModel.sendAction(SageAction.SearchQueryEntered("a"))
-        viewModel.sendAction(SageAction.SearchQueryEntered("ab"))
-        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
-        advanceUntilIdle()
-
-        assertTrue(updates.isEmpty())
-        collector.cancel()
-    }
-
-    @Test
     fun `removing a history row updates the manager and the rendered list`() =
         runTest(dispatcher) {
             historyManager = FakeSearchHistoryManager(listOf("chrono", "ff7"))
@@ -527,6 +480,26 @@ class SearchViewModelTest {
             runCurrent()
             assertEquals("the record must happen exactly once", listOf("abc"), historyManager.recorded)
         }
+
+    @Test
+    fun `undoing an edit inside the debounce keeps the pending record`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS + 1)
+        runCurrent()
+        advanceTimeBy(1_500)
+
+        // Type one more character and take it back before the debounce fires.
+        viewModel.sendAction(SageAction.SearchQueryEntered("abcd"))
+        advanceTimeBy(SEARCH_DEBOUNCE_MILLIS / 2)
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceUntilIdle()
+
+        assertEquals(listOf("abc"), historyManager.recorded)
+        assertEquals("the undone edit must not search again", listOf("abc"), repository.listQueries)
+    }
 
     @Test
     fun `a settled query with no results is not recorded`() = runTest(dispatcher) {
@@ -625,14 +598,9 @@ class SearchViewModelTest {
         filterIsInstance<GridImageListModel>().map { it.name }
 
     private fun createViewModel(delayMillis: Long = 0L) = SearchViewModel(
-        stringProvider = FakeStringProvider(),
+        stringProvider = FakeStringProvider.prefixed("str-"),
         analytics = FakeAnalytics(),
-        dispatchers = SageDispatchers(
-            computation = dispatcher,
-            disk = dispatcher,
-            network = dispatcher,
-            main = dispatcher,
-        ),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = delayMillis
         },

@@ -5,7 +5,7 @@ is the screen itself — there is nothing to build or seed.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -24,12 +24,12 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Browse.kt` | The `@DevicePreviews` composable wrapping `BrowseState` in `ListScreenPreview`. |
-| `src/test/java/.../BrowseScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../BrowseScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (1 state × 12 device/theme configs). |
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:browse`; the convention adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`.
 - **Text/theme:** both come from the shared modules — `SampleStringProvider` and `SampleTheme`.

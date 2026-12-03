@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:SearchField.kt$@Composable fun SearchField( text: String, hint: String, clearContentDescription: String, backContentDescription: String, onValueChange: (String) -&gt; Unit, onClear: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt$ButtonListItem(ButtonListModel("Continue", SageAction.Noop, enabled = enabled, dataId = 4L), sink, Modifier, padding)</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt$FormMessageListItem(FormMessageListModel("A hint under the form.", FormMessageTone.INFO, dataId = 5L), Modifier, padding)</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt$FormMessageListItem(FormMessageListModel("Something went wrong.", FormMessageTone.ERROR, dataId = 3L), Modifier, padding)</ID>
+  </CurrentIssues>
+</SmellBaseline>

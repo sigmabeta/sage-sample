@@ -5,7 +5,7 @@ goldens never wait on the identity seam or the simulated delay.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -29,12 +29,12 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Login.kt` | The six `@DevicePreviews` composables and their `LoginState` fixtures. |
-| `src/test/java/.../LoginScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../LoginScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (6 states × 12 device/theme configs). |
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:login`; the convention adds `:core:ui:previews`,
   `:core:strings:real`, SAGE `appcomm`/`list`.

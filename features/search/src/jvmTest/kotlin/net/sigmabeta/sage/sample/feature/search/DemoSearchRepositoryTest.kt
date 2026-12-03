@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.search
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.SearchResult
 import net.sigmabeta.sage.sample.repository.SEARCH_GRID_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.SEARCH_LIST_OPERATION_NAME
@@ -88,7 +89,7 @@ class DemoSearchRepositoryTest {
             gridResults = repository.searchGrid(constraint).single(),
         )
 
-        val empty = state.toListItems(FakeStringProvider())
+        val empty = state.toListItems(FakeStringProvider.prefixed("str-"))
             .filterIsInstance<EmptyStateListModel>()
             .single()
         assertEquals("str-SEARCH_NO_RESULTS:chrono", empty.explanation)
@@ -104,7 +105,7 @@ class DemoSearchRepositoryTest {
             submittedQuery = constraint,
             listResults = repository.searchList(constraint).single(),
             gridResults = repository.searchGrid(constraint).single(),
-        ).toListItems(FakeStringProvider())
+        ).toListItems(FakeStringProvider.prefixed("str-"))
 
         assertEquals(
             listOf("str-SEARCH_SECTION_LIST", "str-SEARCH_SECTION_GRID"),

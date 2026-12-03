@@ -6,7 +6,7 @@ adaptive grid over identical content.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -37,7 +37,7 @@ Each screen has four fixtures (loaded / loading / empty / error):
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:listitems`; the convention adds `:core:ui:previews`,
   `:core:strings:real`, SAGE `appcomm`/`list`.

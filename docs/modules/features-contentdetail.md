@@ -87,7 +87,7 @@ at a larger size. Detail-owned rows use parent-qualified seeds
 | `:core:repository:api` (`api`) | Repository seams, constants and wire contract |
 | `:core:models:api` (`api`) | `ContentDetail`, `ContentId` and the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
-| `:core:bitmaps` | `GeneratedImageFetcher.urlFor` |
+| `:common:images-coil` (SAGE) | `GeneratedImageFetcher.urlFor` |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |
 

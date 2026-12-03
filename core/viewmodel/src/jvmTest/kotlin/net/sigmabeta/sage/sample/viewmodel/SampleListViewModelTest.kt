@@ -1,7 +1,6 @@
 package net.sigmabeta.sage.sample.viewmodel
 
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -9,9 +8,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
 import net.sigmabeta.sage.analytics.AnalyticsScreenId
@@ -24,6 +21,9 @@ import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -43,12 +43,12 @@ class SampleListViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -116,12 +116,7 @@ private class TestViewModel(
 
     // Widened so the test can assert which actions were logged.
     public override val analytics = CountingAnalytics()
-    override val dispatchers = SageDispatchers(
-        computation = dispatcher,
-        disk = dispatcher,
-        network = dispatcher,
-        main = dispatcher,
-    )
+    override val dispatchers = SageDispatchers.single(dispatcher)
     override val delayManager = object : SampleDelayManager {
         override fun delayMillis() = delayMillis
     }

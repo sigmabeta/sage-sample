@@ -6,17 +6,22 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.storage.common.booleanFlow
+import net.sigmabeta.sage.storage.common.enumFlow
+import net.sigmabeta.sage.storage.common.saveBoolean
+import net.sigmabeta.sage.storage.common.saveEnum
 
 /**
  * [SampleSettingsManager] over SAGE's key-value [Storage] seam.
  *
- * Each preference is one string key. Enum-backed preferences map through their `fromStorageValue`
- * parser and the boolean flag through [homeShowsSameContentFromStorage]; missing or unrecognised
- * values fall back to the preference's default instead of failing the screen.
+ * Each preference is one string key. Enum-backed preferences go through SAGE's `enumFlow` and
+ * `saveEnum` (stored as the entry's name) and the boolean flag through `booleanFlow` and
+ * `saveBoolean`; missing or unrecognised values fall back to the preference's default instead of
+ * failing the screen. The keys are the sample's own and must not change, or users' choices reset.
  */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -26,53 +31,47 @@ class StorageSampleSettingsManager(
     scope: CoroutineScope,
 ) : SampleSettingsManager {
     override val themeMode: StateFlow<ThemeMode> = storage
-        .savedStringFlow(KEY_THEME_MODE)
-        .map { ThemeMode.fromStorageValue(it) }
+        .enumFlow(KEY_THEME_MODE, ThemeMode.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, ThemeMode.DEFAULT)
 
     override val fontChoice: StateFlow<FontChoice> = storage
-        .savedStringFlow(KEY_FONT_CHOICE)
-        .map { FontChoice.fromStorageValue(it) }
+        .enumFlow(KEY_FONT_CHOICE, FontChoice.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, FontChoice.DEFAULT)
 
     override val simulateDelay: StateFlow<SimulateDelay> = storage
-        .savedStringFlow(KEY_SIMULATE_DELAY)
-        .map { SimulateDelay.fromStorageValue(it) }
+        .enumFlow(KEY_SIMULATE_DELAY, SimulateDelay.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, SimulateDelay.DEFAULT)
 
     override val homeShowsSameContent: StateFlow<Boolean> = storage
-        .savedStringFlow(KEY_HOME_SHOWS_SAME_CONTENT)
-        .map(::homeShowsSameContentFromStorage)
+        .booleanFlow(KEY_HOME_SHOWS_SAME_CONTENT, DEFAULT_HOME_SHOWS_SAME_CONTENT)
         .stateIn(scope, SharingStarted.Eagerly, DEFAULT_HOME_SHOWS_SAME_CONTENT)
 
     override val animationScale: StateFlow<AnimationScale> = storage
-        .savedStringFlow(KEY_ANIMATION_SCALE)
-        .map { AnimationScale.fromStorageValue(it) }
+        .enumFlow(KEY_ANIMATION_SCALE, AnimationScale.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, AnimationScale.DEFAULT)
 
     override val demoOutcome: StateFlow<DemoOutcome> = storage
-        .savedStringFlow(KEY_DEMO_OUTCOME)
-        .map { DemoOutcome.fromStorageValue(it) }
+        .enumFlow(KEY_DEMO_OUTCOME, DemoOutcome.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, DemoOutcome.DEFAULT)
 
-    override fun setThemeMode(mode: ThemeMode) = storage.saveString(KEY_THEME_MODE, mode.name)
+    override fun setThemeMode(mode: ThemeMode) = storage.saveEnum(KEY_THEME_MODE, mode)
 
     override fun setFontChoice(choice: FontChoice) =
-        storage.saveString(KEY_FONT_CHOICE, choice.name)
+        storage.saveEnum(KEY_FONT_CHOICE, choice)
 
     override fun setSimulateDelay(delay: SimulateDelay) =
-        storage.saveString(KEY_SIMULATE_DELAY, delay.name)
+        storage.saveEnum(KEY_SIMULATE_DELAY, delay)
 
     override fun setAnimationScale(scale: AnimationScale) =
-        storage.saveString(KEY_ANIMATION_SCALE, scale.name)
+        storage.saveEnum(KEY_ANIMATION_SCALE, scale)
 
     override fun setHomeShowsSameContent(showSameContent: Boolean) =
-        storage.saveString(KEY_HOME_SHOWS_SAME_CONTENT, showSameContent.toString())
+        storage.saveBoolean(KEY_HOME_SHOWS_SAME_CONTENT, showSameContent)
 
     override fun setDemoOutcome(outcome: DemoOutcome) =
-        storage.saveString(KEY_DEMO_OUTCOME, outcome.name)
+        storage.saveEnum(KEY_DEMO_OUTCOME, outcome)
 
-    private companion object {
+    internal companion object {
         const val KEY_THEME_MODE = "setting.appearance.theme"
         const val KEY_FONT_CHOICE = "setting.appearance.font"
         const val KEY_SIMULATE_DELAY = "setting.debug.simulate_delay"
@@ -81,10 +80,3 @@ class StorageSampleSettingsManager(
         const val KEY_DEMO_OUTCOME = "setting.debug.demo_outcome"
     }
 }
-
-/**
- * Parses the persisted "true"/"false" flag, falling back to the default for missing or
- * unrecognised values.
- */
-internal fun homeShowsSameContentFromStorage(value: String?): Boolean =
-    value?.toBooleanStrictOrNull() ?: DEFAULT_HOME_SHOWS_SAME_CONTENT

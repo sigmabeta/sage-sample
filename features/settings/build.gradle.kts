@@ -31,8 +31,9 @@ kotlin {
                 api(libs.sage.common.logging)
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
+                // formatBuildDate, the shared ISO build-date formatter.
+                implementation(libs.sage.common.time)
 
-                implementation(libs.kotlinx.collections.immutable)
                 // Localized build-date formatting used to come from java.time; the shared date
                 // range now uses kotlinx-datetime so the browser compiles it too.
                 implementation(libs.kotlinx.datetime)
@@ -41,6 +42,7 @@ kotlin {
 
         named("jvmTest") {
             dependencies {
+                implementation(libs.sage.testing.testSupport)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
             }

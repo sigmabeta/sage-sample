@@ -6,7 +6,7 @@ touching DI, repositories, the daily seed, or the demo delay.
 
 ```kotlin
 plugins {
-    id("sagesample.screenshot")
+    id("sage.screenshot")
 }
 
 dependencies {
@@ -28,7 +28,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Home.kt` | The four `@DevicePreviews` composables and their hand-built `HomeState` fixtures. Section items come from `FakeModelGenerator().randomHomeItems(...)`; the shared generator turns their `screenshot://home/…` seeds into stable art. |
-| `src/test/java/.../HomeScreenshots.kt` | Parameterized Paparazzi test: one `@Test` per fixture, repeated over `INTERESTING_DEVICES`. |
+| `src/test/java/.../HomeScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: one `@Test` per fixture, repeated over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (4 states × 12 device/theme configs). |
 
 ## Using it
@@ -41,7 +41,7 @@ scripts/dev/paparazzi-diff.sh :features:home:screenshot:recordPaparazziDebug  # 
 
 ## Module facts
 
-- **Plugin:** `sagesample.screenshot` (sage.android + sage.compose.android + Paparazzi).
+- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
 - **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
 - **Dependencies:** `:features:home`; the convention adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`.
 - **Text/theme:** both come from the shared modules — `SampleStringProvider` and `SampleTheme` — so the app and the golden cannot drift.

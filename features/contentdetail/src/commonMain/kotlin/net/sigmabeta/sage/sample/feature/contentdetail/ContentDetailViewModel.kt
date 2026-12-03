@@ -83,7 +83,7 @@ class ContentDetailViewModel(
             }
 
             is ContentDetailAction.HeroClicked -> {
-                val title = (internalUiState.value.content as? LCE.Content)?.data?.title
+                val title = (state.value.content as? LCE.Content)?.data?.title
                 if (title != null) showClickedName(title)
             }
 
@@ -130,7 +130,7 @@ class ContentDetailViewModel(
 
     /** Flips the favorite; the repository's flow updates the state, a failure shows a snackbar. */
     private fun toggleFavorite() {
-        val current = internalUiState.value
+        val current = state.value
         val contentId = current.contentId ?: return
         if (current.content !is LCE.Content) return
         val wanted = !current.isFavorite

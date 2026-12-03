@@ -7,16 +7,12 @@ import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.plugins.statuspages.StatusPages
-import io.ktor.server.request.path
 import io.ktor.server.response.respond
-import io.ktor.server.response.respondBytes
-import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
-import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.http.ContentType
-import io.ktor.http.defaultForFilePath
 import io.ktor.http.HttpStatusCode
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.sample.models.contentIdOrNull
 import net.sigmabeta.sage.sample.repository.ApiErrorResponse
@@ -33,6 +29,12 @@ import net.sigmabeta.sage.sample.repository.SearchResultsResponse
 import net.sigmabeta.sage.sample.repository.normalizedPage
 import net.sigmabeta.sage.sample.repository.toDto
 import net.sigmabeta.sage.sample.repository.demo.DemoContent
+import net.sigmabeta.sage.server.AssetRules
+import net.sigmabeta.sage.server.ClasspathSource
+import net.sigmabeta.sage.server.MissingBundleResponse
+import net.sigmabeta.sage.server.SpaBundle
+import net.sigmabeta.sage.server.apiNotFound
+import net.sigmabeta.sage.server.spaBundle
 
 /**
  * The sample's HTTP surface: a JSON API over the deterministic [DemoContent] plus the browser
@@ -150,53 +152,37 @@ fun Application.configureSampleServer(
                 )
             }
 
-            // Unknown /api paths are a JSON 404, never the SPA shell.
-            route("/api/{...}") {
-                handle {
-                    call.respond(HttpStatusCode.NotFound, ApiErrorResponse("Not found"))
-                }
-            }
-            route("/api") {
-                handle {
-                    call.respond(HttpStatusCode.NotFound, ApiErrorResponse("Not found"))
-                }
-            }
+            // Unknown /api paths are a JSON 404, never the SPA shell. They stay inside the Session
+            // gate: a Signed out client learns nothing about which paths exist.
+            apiNotFound(Json.encodeToString(ApiErrorResponse("Not found")))
         }
 
         // Bundle assets come from resources; app-shaped paths get the SPA shell. A missing asset
         // stays a real 404 so a broken script/WASM URL surfaces as an error instead of HTML parsed
         // as JavaScript.
-        get("/{...}") {
-            val path = call.request.path().removePrefix("/")
-            if (path.split('/').any { it == ".." }) {
-                call.respond(HttpStatusCode.NotFound)
-                return@get
-            }
-            val resource = Thread.currentThread().contextClassLoader
-                ?.getResource("static/$path")
-            when {
-                resource != null -> call.respondBytes(
-                    resource.openStream().use { it.readBytes() },
-                    ContentType.defaultForFilePath(path),
-                )
-
-                // App routes may contain dots (content IDs allow them); only a known asset
-                // extension makes a resource miss a real 404.
-                path.substringAfterLast('/').substringAfterLast('.', "")
-                    .lowercase() in ASSET_EXTENSIONS -> call.respond(HttpStatusCode.NotFound)
-
-                else -> call.respondIndexHtml()
-            }
-        }
-        get("/") { call.respondIndexHtml() }
+        spaBundle(
+            SpaBundle(
+                source = ClasspathSource(bundleClassLoader(), "static"),
+                // Extensions the webpack/Skiko bundle can emit; a miss on one is a real 404, not the shell.
+                assets = AssetRules.extensions(
+                    "js", "mjs", "wasm", "html", "css", "png", "ico", "svg", "json", "map",
+                    "woff", "woff2", "ttf", "otf",
+                ),
+                missingBundle = MissingBundleResponse(
+                    status = HttpStatusCode.ServiceUnavailable,
+                    contentType = ContentType.Application.Json,
+                    body = Json.encodeToString(ApiErrorResponse(MISSING_BUNDLE_MESSAGE)),
+                ),
+            ),
+        )
     }
 }
 
-/** Extensions the webpack/Skiko bundle can emit; a miss on one is a real 404, not the SPA shell. */
-private val ASSET_EXTENSIONS = setOf(
-    "js", "mjs", "wasm", "html", "css", "png", "ico", "svg", "json", "map",
-    "woff", "woff2", "ttf", "otf",
-)
+private fun bundleClassLoader(): ClassLoader =
+    Thread.currentThread().contextClassLoader ?: ClassLoader.getSystemClassLoader()
+
+private const val MISSING_BUNDLE_MESSAGE = "The web bundle is not bundled into this server. " +
+    "Run `./gradlew :apps:server:run -Psage.js=true`."
 
 private suspend fun io.ktor.server.application.ApplicationCall.badRequest(parameter: String) =
     respond(
@@ -208,20 +194,3 @@ private fun io.ktor.server.application.ApplicationCall.page(): Pair<Int, Int> = 
     offset = parameters[SampleApiParams.OFFSET]?.toIntOrNull(),
     limit = parameters[SampleApiParams.LIMIT]?.toIntOrNull(),
 )
-
-private suspend fun io.ktor.server.application.ApplicationCall.respondIndexHtml() {
-    val html = Thread.currentThread().contextClassLoader
-        ?.getResource("static/index.html")
-        ?.readText()
-    if (html == null) {
-        respond(
-            HttpStatusCode.ServiceUnavailable,
-            ApiErrorResponse(
-                "The web bundle is not bundled into this server. " +
-                    "Run `./gradlew :apps:server:run -Psage.js=true`.",
-            ),
-        )
-    } else {
-        respondText(html, ContentType.Text.Html)
-    }
-}

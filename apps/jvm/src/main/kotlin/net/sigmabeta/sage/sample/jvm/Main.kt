@@ -1,12 +1,10 @@
 package net.sigmabeta.sage.sample.jvm
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
@@ -16,20 +14,21 @@ import coil3.SingletonImageLoader
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.sigmabeta.sage.sample.bitmaps.generatedImageLoader
+import net.sigmabeta.sage.images.coil.generatedImageLoader
 import net.sigmabeta.sage.sample.jvm.di.JvmSampleAppGraph
 import net.sigmabeta.sage.sample.jvm.ui.DesktopPlatformBack
-import net.sigmabeta.sage.sample.jvm.ui.rememberPersistedWindowState
-import net.sigmabeta.sage.sample.jvm.ui.rememberWindowFocusLifecycleOwner
-import net.sigmabeta.sage.sample.jvm.ui.navigation.HeldBackKeys
-import net.sigmabeta.sage.sample.jvm.ui.navigation.isBackKey
+import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_KEYS
+import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_SIZE
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
-import net.sigmabeta.sage.sample.ui.shell.PerScreenSampleScreenContainer
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
+import net.sigmabeta.sage.ui.desktopwindow.BackKeyHandler
+import net.sigmabeta.sage.ui.desktopwindow.rememberPersistedWindowState
+import net.sigmabeta.sage.ui.desktopwindow.rememberWindowFocusLifecycleOwner
+import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
 
 /**
  * Desktop entry point: builds the app-scoped Metro graph once and opens the Compose window.
@@ -38,13 +37,11 @@ import net.sigmabeta.sage.sample.ui.shell.SampleApp
  * graph's `MetroViewModelFactory`; there is no feature state to hand across the boundary.
  *
  * Escape and Backspace are caught at the window level so they work whenever the window is focused,
- * not only after a focusable child has been clicked. `onKeyEvent` is the bubble phase: a focused
- * text field consumes Backspace first, so editing is unaffected. Signals are emitted through
- * [backKeyEvents] and run the shell's shared Back policy; [HeldBackKeys] fires once per physical
- * press rather than repeating while the key auto-repeats. A window that loses focus forgets the
- * held keys, because the KeyUp may arrive while another window is focused.
+ * not only after a focusable child has been clicked. SAGE's `BackKeyHandler` fires once per
+ * physical press and emits into [backKeyEvents], which runs the shell's shared Back policy. The
+ * arrow keys move focus (`arrowKeyFocus`) the way a D-pad does.
  *
- * The window opens at the size the last run left it: [rememberPersistedWindowState] restores it
+ * The window opens at the size the last run left it: SAGE's `rememberPersistedWindowState` restores it
  * from the graph's `Storage` before the platform window exists.
  *
  * A launch argument such as `sagesample://browse/list-items` opens that route, using the same link
@@ -58,44 +55,27 @@ fun main(args: Array<String>) {
     )
 
     // Register before any composable resolves the singleton, so AsyncImage requests for
-    // `generated://` URLs reach :core:bitmaps' fetcher instead of the default loader.
+    // `generated://` URLs reach SAGE's :common:images-coil fetcher instead of the default loader.
     SingletonImageLoader.setSafe { context -> generatedImageLoader(context) }
 
     application {
         val backKeyEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
-        val heldBackKeys = remember { HeldBackKeys() }
+        val backKeyHandler = remember(backKeyEvents) { BackKeyHandler { backKeyEvents.tryEmit(Unit) } }
         val platformBack = remember(backKeyEvents) { DesktopPlatformBack(backKeyEvents) }
 
         Window(
             onCloseRequest = ::exitApplication,
             title = SampleStringProvider.string(SampleStringId.APP_NAME),
-            state = rememberPersistedWindowState(graph.storage),
-            onKeyEvent = { event ->
-                when {
-                    !isBackKey(event.key) -> false
-
-                    event.type == KeyEventType.KeyDown -> {
-                        if (heldBackKeys.press(event.key)) {
-                            backKeyEvents.tryEmit(Unit)
-                        }
-                        true
-                    }
-
-                    event.type == KeyEventType.KeyUp -> {
-                        heldBackKeys.release(event.key)
-                        true
-                    }
-
-                    else -> false
-                }
-            },
+            state = rememberPersistedWindowState(
+                storage = graph.storage,
+                defaultSize = SAMPLE_WINDOW_SIZE,
+                keys = SAMPLE_WINDOW_KEYS,
+            ),
+            onKeyEvent = backKeyHandler::onKeyEvent,
         ) {
-            // A KeyUp can be delivered to another window after focus loss, so forget held keys as
-            // soon as this window is unfocused rather than waiting for a release that never comes.
-            val isWindowFocused = LocalWindowInfo.current.isWindowFocused
-            LaunchedEffect(isWindowFocused) {
-                heldBackKeys.onFocusChanged(isWindowFocused)
-            }
+            // A KeyUp can be delivered to another window after focus loss, so held keys are
+            // forgotten as soon as this window is unfocused.
+            backKeyHandler.TrackWindowFocus()
 
             val screenLifecycleOwner = rememberWindowFocusLifecycleOwner()
 
@@ -103,15 +83,16 @@ fun main(args: Array<String>) {
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
             ) {
                 ProvideSampleText(stringProvider = graph.stringProvider) {
-                    SampleApp(
-                        identityRepository = graph.identityRepository,
-                        settingsManager = graph.settingsManager,
-                        interFontFamily = InterFontFamily,
-                        platformBack = platformBack,
-                        screenContainer = PerScreenSampleScreenContainer,
-                        screenLifecycleOwner = screenLifecycleOwner,
-                        deepLinkSource = deepLinks,
-                    )
+                    Box(Modifier.fillMaxSize().arrowKeyFocus()) {
+                        SampleApp(
+                            identityRepository = graph.identityRepository,
+                            settingsManager = graph.settingsManager,
+                            interFontFamily = InterFontFamily,
+                            platformBack = platformBack,
+                            screenLifecycleOwner = screenLifecycleOwner,
+                            deepLinkSource = deepLinks,
+                        )
+                    }
                 }
             }
         }

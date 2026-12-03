@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
+import net.sigmabeta.sage.components.toggleExpandedDropdown
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -26,10 +27,9 @@ import net.sigmabeta.sage.sample.settings.DemoDataResetter
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.time.formatBuildDate
 import net.sigmabeta.sage.ui.StringProvider
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 /**
  * Settings' view model.
@@ -56,7 +56,7 @@ class SettingsViewModel(
 
     override fun initialState(): SettingsState = SettingsState(
         appVersion = appInfo.versionName,
-        buildDate = formatBuildDate(appInfo.buildTimeMs),
+        buildDate = formatBuildDate(appInfo.buildTimeMs, TimeZone.currentSystemDefault()),
     )
 
     init {
@@ -104,8 +104,7 @@ class SettingsViewModel(
             is SettingsAction.DropdownExpandClicked -> updateState {
                 // One open dropdown at a time: re-tapping the open one closes it; tapping any
                 // other replaces it as the single expanded dropdown.
-                val next = if (it.expandedDropdownId == action.settingId) null else action.settingId
-                it.copy(expandedDropdownId = next)
+                it.copy(expandedDropdownId = toggleExpandedDropdown(it.expandedDropdownId, action.settingId))
             }
 
             is SettingsAction.ThemeModeSelected -> {
@@ -167,12 +166,10 @@ class SettingsViewModel(
     @Suppress("TooGenericExceptionCaught")
     private fun resetDemoData() {
         val operationName = stringProvider.getString(SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA)
-        if (internalUiState.value.resetStatus is LCE.Loading) {
+        if (state.value.resetStatus is LCE.Loading) {
             return
         }
-        internalUiState.value = internalUiState.value.copy(
-            resetStatus = LCE.Loading(operationName),
-        )
+        updateStateNow { it.copy(resetStatus = LCE.Loading(operationName)) }
 
         viewModelScope.launch(dispatchers.disk) {
             val outcome = try {
@@ -191,7 +188,7 @@ class SettingsViewModel(
             // Back on the main dispatcher so the state update and the snackbar are ordered and
             // other main-confined state edits cannot interleave between them.
             withContext(dispatchers.main) {
-                internalUiState.value = internalUiState.value.copy(resetStatus = outcome.status)
+                updateStateNow { it.copy(resetStatus = outcome.status) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
                         message = stringProvider.getString(outcome.snackbarId),
@@ -209,12 +206,4 @@ class SettingsViewModel(
     )
 
     private fun collapseDropdown() = updateState { it.copy(expandedDropdownId = null) }
-}
-
-/** ISO local date (for example `2025-05-17`) in the device's time zone. */
-private fun formatBuildDate(epochMs: Long?): String? = epochMs?.let {
-    Instant.fromEpochMilliseconds(it)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
-        .date
-        .toString()
 }

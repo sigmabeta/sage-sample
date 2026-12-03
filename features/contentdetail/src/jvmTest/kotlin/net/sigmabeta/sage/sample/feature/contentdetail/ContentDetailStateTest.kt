@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.contentdetail
+import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.images.ArtworkCorner
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
 import net.sigmabeta.sage.sample.models.ContentDetailField
@@ -26,7 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ContentDetailStateTest {
-    private val strings = FakeStringProvider()
+    private val strings = FakeStringProvider.prefixed("str-")
 
     @Test
     fun `loading content maps every section to its loading shape`() {

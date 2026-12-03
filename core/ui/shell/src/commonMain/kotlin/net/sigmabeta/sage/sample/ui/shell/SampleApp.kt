@@ -13,6 +13,7 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.ui.composables.LocalAnimationScale
+import net.sigmabeta.sage.ui.voyager.LocalScreenLifecycleOwner
 import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
 
 /**
@@ -29,10 +30,9 @@ import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
  *
  * Platform seams keep this class platform-neutral:
  * - [platformBack] supplies Back input and any window-level gesture.
- * - [screenContainer] supplies a per-screen ViewModel store where the platform's navigator does
- *   not (desktop).
  * - [screenLifecycleOwner] is the foreground signal (activity lifecycle, or window focus on
- *   desktop); `null` falls back to the composition's `LocalLifecycleOwner`.
+ *   desktop); `null` falls back to the composition's `LocalLifecycleOwner`. It is provided as SAGE's
+ *   `LocalScreenLifecycleOwner`, which `ScreenLifecycleEffect` observes.
  *
  * [onOuterBack] is what the shell does when Back reaches past the tab roots or Login; Android supplies
  * `finish()` and desktop leaves it empty.
@@ -50,7 +50,6 @@ fun SampleApp(
     settingsManager: SampleSettingsManager,
     interFontFamily: FontFamily = FontFamily.Default,
     platformBack: SamplePlatformBack = NoopSamplePlatformBack,
-    screenContainer: SampleScreenContainer = PassthroughSampleScreenContainer,
     screenLifecycleOwner: LifecycleOwner? = null,
     browserNavigation: SampleBrowserNavigation? = null,
     deepLinkSource: SampleDeepLinkSource? = null,
@@ -67,7 +66,6 @@ fun SampleApp(
     CompositionLocalProvider(
         LocalAnimationScale provides animationScale.multiplier,
         LocalSamplePlatformBack provides platformBack,
-        LocalSampleScreenContainer provides screenContainer,
         LocalSampleBrowserNavigation provides browserNavigation,
         LocalSampleDeepLinkSource provides deepLinkSource,
         LocalScreenLifecycleOwner provides lifecycleOwner,

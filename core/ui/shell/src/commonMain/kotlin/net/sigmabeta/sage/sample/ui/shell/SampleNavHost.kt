@@ -12,8 +12,8 @@ import net.sigmabeta.sage.sample.nav.backActionFor
 import net.sigmabeta.sage.sample.nav.navActionFor
 import net.sigmabeta.sage.sample.nav.routeKeyFor
 import net.sigmabeta.sage.sample.nav.topBarState
-import net.sigmabeta.sage.sample.nav.widthClassFromDp
 import net.sigmabeta.sage.ui.composables.LocalSharedTransitionScope
+import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.sample.ui.components.api.text
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -35,15 +35,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.TitleBarModel
-import net.sigmabeta.sage.list.WidthClass
-import kotlin.math.roundToInt
+import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 
 /**
  * The app shell: a Voyager [TabNavigator] whose top-level tabs are Home, Browse and Search.
@@ -180,7 +177,7 @@ private fun SampleTabbedShell(
     val titleBarSink = remember(activeScreen) {
         SampleTitleBarSink { reported -> titleBar = reported }
     }
-    val widthClass = currentWidthClass()
+    val widthClass = currentWindowWidthClass()
     val signOut by rememberUpdatedState(onSignOut)
     val navEffects = remember(activeNavigator, shellNavigation, snackbarHostState) {
         SampleNavEffects { event ->
@@ -390,7 +387,8 @@ private class DefaultSampleShellNavigation(
 }
 
 /**
- * Applies a feature's one-shot effect: a snackbar is rendered by the scaffold's host, and every
+ * Applies a feature's one-shot effect: a snackbar is rendered by the scaffold's host through SAGE's
+ * [showSageSnackbar] (an action click or a dismissal is reported to the event's own sink), and every
  * other event goes through [navActionFor] to the shell's navigation operations. A deliberate Sign
  * out goes to [onSignOut], the host's hand-off to the Sign-in gate.
  */
@@ -422,24 +420,14 @@ private fun handleEffect(
     }
 
     scope.launch {
-        val result = snackbarHostState.showSnackbar(
-            message = event.message,
-            actionLabel = event.actionDetails?.clickActionLabel,
-            withDismissAction = event.withDismissAction,
-        )
-        if (result == SnackbarResult.ActionPerformed) {
-            event.actionDetails?.let { details ->
-                details.actionSink.sendAction(details.clickAction)
-            }
-        }
+        snackbarHostState.showSageSnackbar(event, snackbarDurationFor(event))
     }
 }
 
-/** Reads the window width in dp and maps it onto SAGE's [WidthClass]. */
-@Composable
-internal fun currentWidthClass(): WidthClass {
-    val windowWidth = LocalWindowInfo.current.containerSize.width
-    val density = LocalDensity.current
-    val widthDp = with(density) { windowWidth.toDp().value }.roundToInt()
-    return widthClassFromDp(widthDp)
-}
+/**
+ * How long [event] stays up: Material's own `showSnackbar` default, which the shell kept before SAGE
+ * made the duration explicit. A plain message is [SnackbarDuration.Short]; one with an action button
+ * is [SnackbarDuration.Indefinite], so the user has time to act on it.
+ */
+internal fun snackbarDurationFor(event: SageEvent.ShowSnackbar): SnackbarDuration =
+    if (event.actionDetails == null) SnackbarDuration.Short else SnackbarDuration.Indefinite

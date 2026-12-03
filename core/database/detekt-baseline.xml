@@ -1,0 +1,8 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$"INSERT INTO users VALUES ('user-alice', 'alice', 'aGFzaA==', 'c2FsdA==', 'PBKDF2WithHmacSHA256', 210000)"</ID>
+    <ID>MaxLineLength:MigrationTest.kt$MigrationTest$connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")</ID>
+  </CurrentIssues>
+</SmellBaseline>

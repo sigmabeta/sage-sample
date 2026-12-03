@@ -1,15 +1,17 @@
 package net.sigmabeta.sage.sample.feature.settings
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.DropdownSettingListModel
 import net.sigmabeta.sage.components.LabelValueListModel
@@ -29,7 +31,7 @@ import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.sample.settings.ThemeMode
+import net.sigmabeta.sage.settings.ThemeMode
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,12 +45,12 @@ class SettingsViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(dispatcher)
+        setUpMainDispatcher(dispatcher)
     }
 
     @After
     fun tearDown() {
-        Dispatchers.resetMain()
+        tearDownMainDispatcher()
     }
 
     @Test
@@ -72,6 +74,28 @@ class SettingsViewModelTest {
         assertEquals(DemoOutcome.ERROR.ordinal, demoOutcomeDropdown(items).selectedPosition)
         assertEquals(true, homeShowsSameContentToggle(items).checked)
         assertEquals("9.9.9", items.filterIsInstance<LabelValueListModel>()[0].value)
+    }
+
+    @Test
+    fun `build date is the ISO local date of the build time in the system zone`() = runTest(dispatcher) {
+        val buildTimeMs = 1_747_483_200_000L // 2025-05-17T12:00:00Z
+        val expected = java.time.Instant.ofEpochMilli(buildTimeMs)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+            .toString()
+
+        val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = buildTimeMs))
+
+        val labels = viewModel.uiStateActual.value.listItems.filterIsInstance<LabelValueListModel>()
+        assertEquals(expected, labels[1].value)
+        assertEquals(expected, (viewModel.state.value as SettingsState).buildDate)
+    }
+
+    @Test
+    fun `build date is absent when the build time is unknown`() = runTest(dispatcher) {
+        val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = null))
+
+        assertEquals(null, (viewModel.state.value as SettingsState).buildDate)
     }
 
     @Test
@@ -319,14 +343,9 @@ class SettingsViewModelTest {
         appInfo: net.sigmabeta.sage.appinfo.AppInfo = testAppInfo(),
         resetter: DemoDataResetter = FakeDemoDataResetter(),
     ) = SettingsViewModel(
-        stringProvider = FakeStringProvider,
-        analytics = FakeAnalytics,
-        dispatchers = SageDispatchers(
-            computation = dispatcher,
-            disk = dispatcher,
-            network = dispatcher,
-            main = dispatcher,
-        ),
+        stringProvider = FakeStringProvider.ids(),
+        analytics = FakeAnalytics(),
+        dispatchers = SageDispatchers.single(dispatcher),
         delayManager = object : SampleDelayManager {
             override fun delayMillis() = 0L
         },

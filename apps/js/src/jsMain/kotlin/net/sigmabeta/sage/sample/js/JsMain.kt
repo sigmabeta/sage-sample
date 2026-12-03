@@ -6,28 +6,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.window.ComposeViewport
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.browser.document
-import kotlinx.browser.window
 import kotlinx.coroutines.flow.MutableSharedFlow
 import net.sigmabeta.sage.sample.js.di.WebSampleAppGraph
 import net.sigmabeta.sage.sample.js.ui.WebPlatformBack
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
-import net.sigmabeta.sage.sample.ui.shell.PerScreenSampleScreenContainer
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.ui.composables.subs.LocalForceFakeImages
-import org.w3c.dom.HTMLInputElement
-import org.w3c.dom.HTMLTextAreaElement
-import org.w3c.dom.events.KeyboardEvent
+import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
+import net.sigmabeta.sage.webshell.installEscapeListener
+import net.sigmabeta.sage.webshell.removeSplashElement
 
 /**
  * Browser entry point. Mirrors `apps/jvm`'s `main` and Android's `MainActivity.onCreate`: build the
@@ -41,15 +32,10 @@ fun main() {
     val graph = createGraphFactory<WebSampleAppGraph.Factory>().create()
 
     val backKeys = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    window.addEventListener("keydown", { rawEvent ->
-        val event = rawEvent.unsafeCast<KeyboardEvent>()
-        if (event.key != "Escape") return@addEventListener
-        val target = event.target
-        if (target is HTMLInputElement || target is HTMLTextAreaElement) return@addEventListener
-        backKeys.tryEmit(Unit)
-    })
+    // Escape is Back, except while typing in an input or textarea.
+    installEscapeListener { backKeys.tryEmit(Unit) }
 
-    document.getElementById("splash")?.remove()
+    removeSplashElement()
 
     ComposeViewport(document.body!!) {
         CompositionLocalProvider(
@@ -61,27 +47,11 @@ fun main() {
             ProvideSampleText(stringProvider = graph.stringProvider) {
                 // Compose for Web only wires Tab/Shift-Tab; arrow keys move focus like a D-pad, as
                 // the desktop and Android builds do.
-                val focusManager = LocalFocusManager.current
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .onKeyEvent { event ->
-                            if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
-                            val direction = when (event.key) {
-                                Key.DirectionUp -> FocusDirection.Up
-                                Key.DirectionDown -> FocusDirection.Down
-                                Key.DirectionLeft -> FocusDirection.Left
-                                Key.DirectionRight -> FocusDirection.Right
-                                else -> return@onKeyEvent false
-                            }
-                            focusManager.moveFocus(direction)
-                        },
-                ) {
+                Box(modifier = Modifier.fillMaxSize().arrowKeyFocus()) {
                     SampleApp(
                         identityRepository = graph.identityRepository,
                         settingsManager = graph.settingsManager,
                         platformBack = WebPlatformBack(backKeys),
-                        screenContainer = PerScreenSampleScreenContainer,
                         browserNavigation = graph.browserNavigation,
                     )
                 }

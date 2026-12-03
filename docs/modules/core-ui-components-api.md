@@ -46,7 +46,7 @@ val SampleRenderers = SageRenderers(
 
 `contentFor` maps the sample's three form models to their rows — the branches the old
 `ComposableMapping.kt` owned — and returns `null` for everything else, so SAGE's built-ins draw the
-rest. `previewImage` plugs `:core:bitmaps`' generated art back into SAGE's inspection-mode stand-in
+rest. `previewImage` plugs SAGE's `:common:images-coil` generated art back into SAGE's inspection-mode stand-in
 (`FakeImage`), keeping the Paparazzi goldens byte-identical.
 
 The apps install this config with `ProvideSampleText` (in `LocalSampleStringProvider.kt`), which
@@ -57,10 +57,8 @@ content, so the two locals cannot drift apart.
 
 | Area | Contents |
 |---|---|
-| `SampleRenderers.kt` | `SampleRenderers`: `contentFor` (form rows) + `previewImage` (`:core:bitmaps` art) |
+| `SampleRenderers.kt` | `SampleRenderers`: `contentFor` (form rows) + `previewImage` (SAGE's `:common:images-coil` art) |
 | `FormListItems.kt` | `TextFieldListItem`, `ButtonListItem`, `FormMessageListItem` for the Compose-free form models in `:core:ui:components:models` |
-| `SearchContent.kt` | App-owned search: one adaptive `LazyVerticalGrid` with the field overlaid and a status-bar scrim. Full-width rows/headers span the grid; grid cells keep one lane. |
-| `SearchField.kt` | The search box chrome: back action, clear action, focus request, constant 48 dp control height. Not a `ListModel`; the caller owns the text and passes semantics strings. |
 | `LocalSampleStringProvider.kt` | `LocalSampleStringProvider` + `SampleStringId.text(...)` helpers, plus `ProvideSampleText`, the one shared installer for both string locals. |
 | `previews/ComponentsTheme.kt` (android) | `ComponentsPreview`: the preview wrapper for the sample's form rows. |
 
@@ -85,8 +83,7 @@ content, so the two locals cannot drift apart.
 | `sage.common.ui.composables` (`api`) | SAGE's shared renderer suite — `ListModel.Content`, `SageRenderers`, `ProvideSageRenderers`, and (transitively) the `ListModel` vocabulary, `StringProvider`/`SageStringId`, `ActionSink`, `SourceInfo`/`ArtworkCorner` |
 | `:core:ui:components:models` (`api`) | The sample's Compose-free form models |
 | `:core:strings:api` (`api`) | The shared `SampleStringId` vocabulary |
-| `sage.common.ui.iconsReal` | Real icon vectors (`SearchField`'s back/clear actions) |
-| `:core:bitmaps` | `SampleRenderers.previewImage` draws generated art in previews |
+| `:common:images-coil` (SAGE) | `SampleRenderers.previewImage` draws generated art in previews |
 | `:core:strings:real` (`androidMain`) | The shared provider for `ComponentsPreview` |
 | `androidx.compose.bom` + `ui-tooling-preview` (androidMain) | `@Preview` harness for the form rows |
 

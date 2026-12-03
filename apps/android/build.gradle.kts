@@ -1,23 +1,16 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.compose.compiler)
+    // SDK levels, Java 17, Compose, detekt and ktlint come from SAGE's application plugin.
+    alias(libs.plugins.sage.compose.android.app)
     // Metro is SAGE's DI compiler plugin. Every module that declares or consumes an
     // `@Inject` constructor / `@ContributesTo(AppScope::class)` binding applies it.
     alias(libs.plugins.metro)
-    alias(libs.plugins.detekt)
-    // The app applies plugins directly (SAGE's convention plugins target library modules), so it
-    // opts into ktlint itself — otherwise `./gradlew ktlintCheck` would skip this module.
-    alias(libs.plugins.ktlint)
 }
 
 android {
     namespace = "net.sigmabeta.sage.sample"
-    compileSdk = 37
 
     defaultConfig {
         applicationId = "net.sigmabeta.sage.sample"
-        minSdk = 26
-        targetSdk = 36
         versionCode = 1
         versionName = rootProject.version.toString()
 
@@ -40,7 +33,6 @@ android {
         // numbers describe production code, but debug-signed so it installs anywhere.
         create("benchmark") {
             initWith(getByName("release"))
-            isDebuggable = false
             isProfileable = true
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
@@ -60,13 +52,7 @@ android {
         getByName("test").kotlin.srcDir("src/testShared/kotlin")
     }
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
     buildFeatures {
-        compose = true
         // BuildConfig.VERSION_NAME / VERSION_CODE / BUILD_TIME_MS feed the Settings About rows.
         buildConfig = true
     }
@@ -80,23 +66,6 @@ androidComponents {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-    }
-}
-
-detekt {
-    config.setFrom("$rootDir/detekt-config.yml")
-    baseline = file("detekt-baseline.xml")
-}
-
-ktlint {
-    // Pin the engine to SAGE's catalog version so the app formats identically to modules that go
-    // through the sage.jvm / sage.android conventions (which call configureKtlint()).
-    version.set(libs.versions.ktlintTool.get())
-}
-
 dependencies {
     // The Compose/Voyager shell, and through it the shared core modules and every feature.
     implementation(projects.core.ui.shell)
@@ -107,7 +76,7 @@ dependencies {
     implementation(projects.core.database)
 
     // Android platform seams used directly by this module.
-    implementation(projects.core.bitmaps)
+    implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
@@ -123,6 +92,7 @@ dependencies {
     implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
+    implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.common.ui.strings)
     implementation(libs.sage.common.storage.common)
@@ -130,13 +100,17 @@ dependencies {
     implementation(libs.sage.android.coroutines)
     implementation(libs.sage.android.logging)
     implementation(libs.sage.android.ui.strings)
+    // Edge-to-edge system bars whose icons follow the app's Theme setting.
+    implementation(libs.sage.android.ui.themes)
+    // Once-only reportFullyDrawn() for the benchmark build's first-content measurement.
+    implementation(libs.sage.android.first.content)
 
     // Preferences DataStore backs the app's SAGE Storage implementation (settings, theme).
     implementation(libs.androidx.dataStore.preferences)
 
     implementation(libs.androidx.activity.compose)
 
-    // `SingletonImageLoader` registers :core:bitmaps' `generated://` fetcher at startup.
+    // `SingletonImageLoader` registers SAGE's :common:images-coil `generated://` fetcher at startup.
     implementation(libs.coil.kt.meta)
 
     testImplementation(libs.junit4)
