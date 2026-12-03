@@ -10,8 +10,6 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.ConsoleHatchet
@@ -21,11 +19,9 @@ import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
-import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
 import net.sigmabeta.sage.storage.common.LocalStorageStorage
 import net.sigmabeta.sage.storage.common.Storage
-import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.webshell.BrowserHistoryBridge
 import net.sigmabeta.sage.webshell.WindowHistory
 
@@ -42,15 +38,7 @@ import net.sigmabeta.sage.webshell.WindowHistory
 object WebSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = SampleStringProvider
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = ConsoleHatchet("SageSample")
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAnalytics(hatchet: Hatchet): Analytics = NoopAnalytics(hatchet)
 
     /** Version info shown in Settings' About section. */
     @Provides

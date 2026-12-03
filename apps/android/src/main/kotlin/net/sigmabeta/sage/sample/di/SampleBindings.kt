@@ -7,8 +7,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.android.logging.AndroidHatchet
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
@@ -18,10 +16,8 @@ import net.sigmabeta.sage.sample.BuildConfig
 import net.sigmabeta.sage.sample.database.AndroidSampleDatabases
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.feature.home.HomeDay
-import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.storage.common.DataStoreStorage
 import net.sigmabeta.sage.storage.common.Storage
-import net.sigmabeta.sage.ui.StringProvider
 
 /**
  * The app's single Preferences DataStore, created once per process by the property delegate. Built
@@ -41,21 +37,9 @@ private val Context.settingsDataStore by preferencesDataStore(name = "sage_sampl
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SampleBindings {
-    /**
-     * Text is owned by `:core:strings:real`, not by the app: the same provider serves Android and
-     * desktop, and is installed at the composition root as well as consumed by view models.
-     */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = SampleStringProvider
-
     @Provides
     @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = AndroidHatchet()
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAnalytics(hatchet: Hatchet): Analytics = NoopAnalytics(hatchet)
 
     /**
      * SAGE's key-value storage seam. The settings manager persists the theme, font and

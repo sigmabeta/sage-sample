@@ -7,8 +7,6 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import kotlinx.coroutines.CoroutineScope
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
@@ -22,7 +20,6 @@ import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.testing.FakeStorage
 import net.sigmabeta.sage.ui.StringProvider
@@ -74,15 +71,7 @@ fun createTestSampleAppGraph(): TestSampleAppGraph = createGraphFactory<TestSamp
 object TestSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = SampleStringProvider
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAnalytics(hatchet: Hatchet): Analytics = NoopAnalytics(hatchet)
 
     @Provides
     @SingleIn(AppScope::class)

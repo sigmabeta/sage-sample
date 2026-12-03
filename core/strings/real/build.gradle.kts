@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.sage.kmp)
     alias(libs.plugins.sage.kmp.js)
+    // Metro compiler plugin: `SharedAppBindings` is contributed to AppScope from here.
+    alias(libs.plugins.metro)
 }
 
 kotlin {
@@ -12,6 +14,9 @@ kotlin {
         named("commonMain") {
             dependencies {
                 api(projects.core.strings.api)
+                implementation(libs.sage.common.di)
+                implementation(libs.sage.common.analytics)
+                implementation(libs.sage.common.logging)
             }
         }
 
