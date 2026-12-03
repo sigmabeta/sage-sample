@@ -127,7 +127,7 @@ jobs:
           fetch-depth: '0'
       # Kotlin/JS uses the system Node + Yarn (root build.gradle.kts disables the plugin's own
       # download, which would add a project repository under FAIL_ON_PROJECT_REPOS).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - name: Install Yarn 1.x
