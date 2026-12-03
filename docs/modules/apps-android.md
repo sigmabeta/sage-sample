@@ -36,10 +36,10 @@ the hook's class is absent, and the benchmark test pins its name.
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
 | `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
-| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds the shared `SampleStringProvider`, plus `Hatchet`, `Analytics`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The app owns no text table. |
+| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 
-The shared `MetroViewModelFactory` binding lives in `:core:viewmodel`, so both graphs resolve it
-without a per-app copy.
+Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
+`metroViewModel()`, so there is no per-app copy.
 
 ## UI shell
 

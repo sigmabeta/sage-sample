@@ -101,8 +101,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   compiler) and deliberately not `sage.kmp.js`: Room has no JS target, so the browser app must never
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
-  and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed with `testImplementation`
-  only. `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
+  and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed from test source sets only
+  (`testImplementation`, `jvmTest`, and `:uitest`'s harness). `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
   `:features:*:screenshot` applies SAGE's
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop

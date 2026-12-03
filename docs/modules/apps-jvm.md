@@ -31,12 +31,12 @@ build's, not a stale cached one.
 |---|---|
 | `Main.kt` | Creates `JvmSampleAppGraph`, registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
 | `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). |
-| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: the shared `SampleStringProvider`, `JvmHatchet`, `NoopAnalytics`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers or scope: `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
+| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `JvmHatchet`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope, the string provider or analytics (the last two are `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
 | `ui/WindowDefaults.kt` | The window's default size (1000×800 dp) and its stored keys (`window.width`/`window.height`), handed to SAGE's persisted window state. |
 | `JvmBuildInfo.kt` | Reads the generated properties into version/build-time constants. |
 
-The shared `MetroViewModelFactory` binding lives in `:core:viewmodel`, so both graphs resolve it
-without a per-app copy.
+Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
+`metroViewModel()`, so there is no per-app copy.
 
 ## Desktop rendering differences
 
