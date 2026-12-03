@@ -1,7 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ReturnCount:SampleListViewModel.kt$SampleListViewModel$private fun acceptsForegroundTransition(action: SageAction): Boolean</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>
