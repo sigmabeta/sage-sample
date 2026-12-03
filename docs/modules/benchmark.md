@@ -18,17 +18,17 @@ in SAGE (`sage/testing/`), reached through the included build:
 | Piece | Where | Role |
 |---|---|---|
 | `:sage:testing:perfbench-device` | SAGE | The device-side driver (`DeviceBench`): wakes and locks the phone, launches and settles a screen, no-fling strokes with position checks, measures, writes `results-<axis>.json`, progress logging. This module depends on it as `libs.sage.testing.perfbenchDevice`. |
-| `:sage:testing:perfbench-core` | SAGE | The result schema, report math, diff guards and Baseline merge. |
-| `:sage:testing:perfbench` | SAGE | The diff / baseline CLI (`:sage:testing:perfbench:run`) and the shared device script `scripts/device-common.sh`. |
-| `scripts/benchmark/device-<axis>.sh` | here | One thin wrapper per axis: sets `ROOT`, `AXIS`, `TEST_CLASS`, `BENCHMARK_TASK`, `ADDITIONAL_OUT` and `BASELINE_ENV_VAR=SAGE_SAMPLE_PERF_BASELINE`, then sources SAGE's script. |
+| `:sage:testing:perfbench-core` | SAGE | The result schema and its reading and writing. |
+| `:sage:testing:perfbench` | SAGE | The shared device script `scripts/device-common.sh` (no Kotlin). |
+| `scripts/benchmark/device-<axis>.sh` | here | One thin wrapper per axis: sets `ROOT`, `AXIS`, `TEST_CLASS`, `BENCHMARK_TASK` and `ADDITIONAL_OUT`, then sources SAGE's script. |
 
 The harness's own docs are in SAGE (`testing/perfbench*/README.md`). A change to how gestures,
-settling, result writing or the gate work is a change in SAGE, not here. Its host tests (schema, CLI,
+settling, result writing or the device script work is a change in SAGE, not here. Its host tests (schema,
 device logic, and the device script against stub `adb`/`gradlew`; the last needs `bash` and `jq`) run
 in this repo's `unit-test` check:
 
 ```sh
-./gradlew :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench:test \
+./gradlew :sage:testing:perfbench-core:jvmTest \
   :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
 ```
 
@@ -87,7 +87,7 @@ reset them before measuring (Settings → Reset demo data), or the scenario may 
 different frame budget.
 
 Home's big-image hero is picked by the day. The benchmark build binds a fixed `HomeDay` (see
-`SampleBindings`), so every night's Home shows the same hero as the run its baseline came from;
+`SampleBindings`), so every night's Home shows the same hero;
 every other build follows the clock.
 
 The scenarios drive portrait layouts, so a run needs **auto-rotate off**. `device-<axis>.sh` (and
@@ -111,47 +111,30 @@ a phone whose settings you need to keep.
 A device run logs begin/end and per-scenario sections under the `SageBench` tag:
 `adb logcat -s SageBench`.
 
-## Gating a regression (`scripts/benchmark/device-<axis>.sh`)
+## Measuring on every device (`scripts/benchmark/device-<axis>.sh`)
 
-The module itself is a measurement; the `scripts/benchmark/device-<axis>.sh` scripts are the local
-**gate** built on top of it — **one script per axis** (`ui`, `startup`), each the matching
-`device-<axis>` task in `scripts/ci/verify.sh` (selected with `--device-ui` / `--device-startup`).
+The module itself is a measurement; the `scripts/benchmark/device-<axis>.sh` scripts run it on
+attached phones — **one script per axis** (`ui`, `startup`), each the matching `device-<axis>` task
+in `scripts/ci/verify.sh` (selected with `--device-ui` / `--device-startup`).
 
-Each runs on **every attached device** (AGP fans out, in the reused Gradle daemon), then diffs each
-device's `results-<axis>.json` against that device's **locally-recorded** baseline with
-`perfbench diff --json` (ratio = baseline ÷ current; below the threshold — default `0.95` — is a
-regression). The scripts need `adb` and `jq` on `PATH`. It fails if any one device regresses. The
-baseline is never committed; the first run (or `--record`) writes it under
-`build/perfbench-baseline/device/<model>-<abi>/results-<axis>.json`, keyed by the device's hardware
-identity so a new device records a fresh baseline rather than gating one device's numbers against
-another's.
-
-`--record` measures `--record-runs` passes (default 3) and records, per scenario, the pass whose gate
-metric is the median (`perfbench baseline`), keeping the passes under `<baseline>/records/`. One
-recording is a single draw from a noisy distribution, and a baseline that happens to be a fast draw
-makes every later run look regressed. A first run with no baseline records its single pass and
-flags it.
-
-Outputs land under `build/perfbench-device/<axis>/current/<model>-<abi>/`: the run's
-`results-<axis>.json`, and — only when that device was actually compared against its baseline — the
-`perfbench diff --json` report as `diff-<axis>.json` beside it. A recording run, a failed diff, or a
-refused compare (scenario drift) leaves no `diff-<axis>.json`, so a consumer such as sagefarm's
-publisher can treat the file's presence as "this result was compared".
+Each runs on **every attached device** (AGP fans out, in the reused Gradle daemon) and keeps each
+device's `results-<axis>.json` under `build/perfbench-device/<axis>/current/<model>-<abi>/`,
+printing one `<model>-<abi>  measured` line per device with a result. It measures and reports; it
+does not judge the numbers. The scripts need `adb` and `jq` on `PATH`.
 
 A phone attached over two transports at once (mDNS *and* IP) would be run twice and collide, so the
 scripts group the online serials by `ro.serialno` and **skip** rather than produce the opaque crash.
 
 ```sh
-scripts/benchmark/device-ui.sh                    # gate
-scripts/benchmark/device-ui.sh --record           # (re)record the baseline: median of 3 passes
-scripts/benchmark/device-ui.sh --record --record-runs 5
-scripts/benchmark/device-startup.sh --threshold 0.97
-scripts/ci/verify.sh --device-ui                  # the same run inside verify.sh
+scripts/benchmark/device-ui.sh                        # measure the ui axis on every attached device
+scripts/benchmark/device-startup.sh --scenario <id>   # measure one startup Scenario
+scripts/ci/verify.sh --device-ui                      # the same run inside verify.sh
 ```
 
-Each exits `0` on pass (or when it records a baseline), `3` when it **skips** (no device attached, or
-a device attached over two transports), and `1` when its test fails or a device regresses. `verify.sh`
-maps `3` to a flagged `SKIP`, so a machine with no phone attached still passes verification.
+Each exits `0` when every device produced a result, `3` when it **skips** (no device attached, or
+a device attached over two transports), `1` when a measurement fails, and `2` on a usage error.
+`verify.sh` maps `3` to a flagged `SKIP`, so a machine with no phone attached still passes
+verification.
 
 **Why one axis per process.** Each axis is independent, so a failing or slow one must not take the
 other with it — the script runs only that axis's test class. It also keeps the result safe if a
@@ -180,7 +163,7 @@ ANDROID_SERIAL='<adb serial>' ./gradlew --no-daemon :benchmark:connectedBenchmar
 Run a single UI scenario — the fast way to tune one device recipe without paying for the whole suite
 (the `scenario` argument takes a Scenario id, e.g. `ui.grid_of_images_scroll`; the long form
 `net.sigmabeta.sage.perfbench.scenario` is the same argument). `scripts/benchmark/device-ui.sh --scenario <id>`
-does this on every attached device, but never compares or records:
+does this on every attached device:
 
 ```sh
 ANDROID_SERIAL='<adb serial>' ./gradlew --no-daemon :benchmark:connectedBenchmarkAndroidTest \
