@@ -25,7 +25,9 @@ each app graph's `bindingContainers`; an app that wants its own factory simply l
 SAGE's `ListViewModel<StateType>`, which implements `ActionSink` and owns the state, derivation,
 events, background seam and foreground coalescing. The sample adds only `dispatchers` and
 `delayManager`, and overrides `scheduler` (over `viewModelScope`), `loadDelayMillis` (the selected
-simulated delay) and `derivationDispatcher` (the computation dispatcher).
+simulated delay) and `derivationDispatcher` (the computation dispatcher), all three through
+`SampleSchedulerWiring`. The Component Library's view model, whose base is SAGE's gallery view model,
+uses the same helper.
 
 Implementors supply:
 

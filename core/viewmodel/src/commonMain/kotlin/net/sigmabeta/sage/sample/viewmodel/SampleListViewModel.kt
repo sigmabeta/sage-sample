@@ -2,7 +2,6 @@ package net.sigmabeta.sage.sample.viewmodel
 
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.list.ListViewModel
@@ -42,16 +41,12 @@ abstract class SampleListViewModel<StateType : ListState> : ListViewModel<StateT
     protected abstract val dispatchers: SageDispatchers
     protected abstract val delayManager: SampleDelayManager
 
+    private val wiring by lazy { SampleSchedulerWiring(dispatchers, delayManager, viewModelScope) }
+
     /** SAGE's coroutine seam, backed by [viewModelScope] instead of an app-wide scope. */
-    override val scheduler: SageScheduler by lazy {
-        object : SageScheduler {
-            override val dispatchers: SageDispatchers = this@SampleListViewModel.dispatchers
-            override val coroutineScope: CoroutineScope = viewModelScope
-            override val delayManager = this@SampleListViewModel.delayManager
-        }
-    }
+    override val scheduler: SageScheduler get() = wiring.scheduler
 
-    override val loadDelayMillis: Long get() = delayManager.delayMillis()
+    override val loadDelayMillis: Long get() = wiring.loadDelayMillis
 
-    override val derivationDispatcher: CoroutineDispatcher get() = dispatchers.computation
+    override val derivationDispatcher: CoroutineDispatcher get() = wiring.derivationDispatcher
 }
