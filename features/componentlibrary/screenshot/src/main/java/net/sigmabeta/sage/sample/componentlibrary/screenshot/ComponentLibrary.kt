@@ -4,9 +4,9 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.list.WidthClass
 import net.sigmabeta.sage.sample.feature.componentlibrary.sampleComponentLibraryState
-import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryConfig
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryLayout

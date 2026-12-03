@@ -26,9 +26,4 @@ dependencies {
     implementation(libs.sage.common.ui.components)
     implementation(libs.sage.common.ui.iconsApi)
     implementation(libs.sage.common.ui.strings)
-
-    // PreviewTestUtils references Paparazzi's DeviceConfig. Only leaf `:features:<x>:screenshot`
-    // modules consume this module and nothing depends on them, so the Paparazzi runtime has no
-    // path into the shipped apps — a plain implementation dependency is sufficient.
-    implementation(libs.paparazzi.runtime)
 }

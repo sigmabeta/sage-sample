@@ -232,8 +232,6 @@ core/ui/shell/              KMP Compose app shell shared by every app
   SampleNavHost.kt          also reports routes and applies browser-driven navigation
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
-  DevicePreviews.kt         light/dark x phone/foldable/tablet @Preview matrix
-  PreviewTestUtils.kt       Paparazzi device matrix + DeviceConfig -> WidthClass
   fake/FakeModelGenerator.kt  deterministic domain models for fixtures
 core/settings/              KMP preference vocabulary shared by every app
   ThemeMode.kt              light/dark/system, plus the system-dark resolution
