@@ -7,22 +7,23 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import kotlinx.coroutines.CoroutineScope
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
+import net.sigmabeta.sage.sample.identity.fake.FakeIdentityRepository
 import net.sigmabeta.sage.sample.repository.FavoritesRepository
 import net.sigmabeta.sage.sample.repository.IdentityRepository
+import net.sigmabeta.sage.sample.repository.IdentityState
+import net.sigmabeta.sage.sample.repository.SignInOutcome
+import net.sigmabeta.sage.sample.repository.User
 import net.sigmabeta.sage.sample.repository.cache.CachedFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.testing.FakeStorage
 import net.sigmabeta.sage.ui.StringProvider
@@ -69,20 +70,19 @@ interface TestSampleAppGraph : ViewModelGraph {
 /** A new, independent graph. */
 fun createTestSampleAppGraph(): TestSampleAppGraph = createGraphFactory<TestSampleAppGraph.Factory>().create()
 
+/**
+ * An [IdentityRepository] that is already signed in as [user], so the shell opens on its tabs rather
+ * than Login. Signing in again accepts any credentials; signing out works as the real one.
+ */
+private fun signedInIdentity(user: User = User(id = "user-1", username = "demo")): IdentityRepository =
+    FakeIdentityRepository(initial = IdentityState.SignedIn(user), outcome = SignInOutcome.Accepted(user))
+
 /** The fakes and fixed values behind the seams the apps bind themselves. */
 @BindingContainer
 object TestSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = SampleStringProvider
-
-    @Provides
-    @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAnalytics(hatchet: Hatchet): Analytics = NoopAnalytics(hatchet)
 
     @Provides
     @SingleIn(AppScope::class)
@@ -101,7 +101,7 @@ object TestSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideIdentityRepository(): IdentityRepository = FakeIdentityRepository()
+    fun provideIdentityRepository(): IdentityRepository = signedInIdentity()
 
     /** The real User-keyed cache, over an in-memory source instead of the database. */
     @Provides

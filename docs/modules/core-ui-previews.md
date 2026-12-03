@@ -42,8 +42,6 @@ are intentionally not snapshot.
 
 | File | Contents |
 |---|---|
-| `DevicePreviews.kt` | `@DevicePreviews` for the Search and Component Library screenshot modules; the other modules use the harness's. Delete with `PreviewTestUtils` once those two move onto `ScreenshotTest`. |
-| `PreviewTestUtils.kt` | `INTERESTING_DEVICES`, `SUFFIX_TESTNAME` and `DeviceConfig.toWidthClass()`, now delegating to the harness; kept for the same two modules. |
 | `fake/FakeModelGenerator.kt` | Deterministic `HomeItem` / `SampleItem` / `SearchResult` / `ContentDetail` generator seeded once per call. |
 
 ## Writing a screenshot test

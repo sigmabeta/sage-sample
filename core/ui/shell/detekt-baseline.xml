@@ -3,7 +3,6 @@
   <ManuallySuppressedIssues/>
   <CurrentIssues>
     <ID>LongMethod:SampleNavHost.kt$@OptIn(ExperimentalSharedTransitionApi::class) @Composable private fun SampleTabbedShell( tabNavigator: TabNavigator, signInGate: SampleSignInGateHolder, onOuterBack: () -&gt; Unit, onSignOut: () -&gt; Unit, )</ID>
-    <ID>LongMethod:SampleNavScaffold.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun SampleNavScaffold( selectedDestination: SampleDestination, widthClass: WidthClass, chrome: SampleScreenChrome, topBar: SampleTopBarState, activeRouteKey: String, snackbarHostState: SnackbarHostState, onSelectDestination: (SampleDestination) -&gt; Unit, onOpenSettings: () -&gt; Unit, onBack: () -&gt; Unit, content: @Composable (PaddingValues) -&gt; Unit, )</ID>
     <ID>MaxLineLength:SampleSignInGateHolder.kt$SampleSignInGateHolder$*</ID>
     <ID>ReturnCount:SampleNavHost.kt$DefaultSampleShellNavigation$fun applyPendingExternalRoute()</ID>
     <ID>ReturnCount:SampleScreens.kt$ContentDetailScreen$private fun artworkHandoff(): ArtworkHandoff?</ID>

@@ -32,6 +32,7 @@ import org.junit.Before
 import org.junit.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import net.sigmabeta.sage.sample.identity.fake.FakeIdentityRepository
 
 private val DEMO_USER = User(id = "user-1", username = "demo")
 

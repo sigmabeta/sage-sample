@@ -6,6 +6,7 @@ The sample's single id → text table: `SampleStringProvider`.
 plugins {
     alias(libs.plugins.sage.kmp)
     alias(libs.plugins.sage.kmp.js)
+    alias(libs.plugins.metro)
 }
 ```
 
@@ -19,6 +20,7 @@ copy any more — the only app-owned string resource is `app_name` for the manif
 |---|---|
 | `SampleStringProvider` | `StringProvider` delegating to SAGE's `MapStringProvider` over the sample's table plus `SageComponentStrings.english`. An unmapped id throws, so a missing string fails loudly instead of rendering blank. SAGE's `formatPlaceholders` handles the `%1$s` / `%1$d` / `%s` / `%d` specifiers. |
 | `SampleStringProvider.string(id)` | Non-composable lookup for fixtures and the desktop window title. |
+| `SharedAppBindings` | `@ContributesTo(AppScope::class)` container binding `StringProvider` to `SampleStringProvider` and `Analytics` to `NoopAnalytics`, so the Android, desktop, browser and UI-spec graphs share one copy. Each app still binds its own `Hatchet`, `AppInfo` and `Storage`. |
 
 Values are a plain Kotlin map rather than Compose resources. The sample has a small, static,
 English-only table and no resource-codegen need; a `composeResources` pipeline (and its
@@ -31,8 +33,8 @@ positional/plain formatters, and checks that an unknown id throws.
 
 ## Module facts
 
-- **Plugin:** `sage.kmp`
+- **Plugins:** `sage.kmp`, Metro
 - **Source set:** `src/commonMain` (+ `src/jvmTest`)
-- **Dependencies:** `projects.core.strings.api` (`api`)
+- **Dependencies:** `projects.core.strings.api` (`api`); SAGE `di`, `analytics` and `logging`
 - **Consumers:** `:apps:android`, `:apps:jvm`, `:core:ui:previews`, `:core:ui:components:api`'s
   Android preview harness.

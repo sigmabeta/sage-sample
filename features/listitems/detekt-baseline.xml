@@ -1,8 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues/>
-  <CurrentIssues>
-    <ID>ReturnCount:PagedListItemsViewModel.kt$PagedListItemsViewModel$private fun loadNextPage()</ID>
-    <ID>ReturnCount:PagedListItemsViewModel.kt$PagedListItemsViewModel$private fun loadPreviousPage()</ID>
-  </CurrentIssues>
+  <CurrentIssues/>
 </SmellBaseline>

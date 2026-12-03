@@ -2,6 +2,7 @@ package net.sigmabeta.sage.sample.jvm.di
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -38,19 +39,5 @@ class JvmSampleStorageTest {
         assertTrue(text, text.lineSequence().first() == "#SAGE Sample desktop settings")
         assertTrue(text, "string.setting.appearance.theme=LIGHT" in text.lines())
         assertTrue(text, "int.window.height=640" in text.lines())
-    }
-
-    private fun <T> withSettingsFile(file: File, block: () -> T): T {
-        val previous = System.getProperty(PROPERTY)
-        System.setProperty(PROPERTY, file.path)
-        try {
-            return block()
-        } finally {
-            if (previous == null) System.clearProperty(PROPERTY) else System.setProperty(PROPERTY, previous)
-        }
-    }
-
-    private companion object {
-        const val PROPERTY = "sage.sample.settingsFile"
     }
 }

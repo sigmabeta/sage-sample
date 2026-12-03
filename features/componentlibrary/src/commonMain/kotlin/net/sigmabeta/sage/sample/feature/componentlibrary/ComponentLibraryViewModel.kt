@@ -7,7 +7,6 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
 import net.sigmabeta.sage.appcomm.SageAction
@@ -15,6 +14,7 @@ import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.list.SageScheduler
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
+import net.sigmabeta.sage.sample.viewmodel.SampleSchedulerWiring
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryViewModel as SageComponentLibraryViewModel
 
@@ -24,7 +24,7 @@ import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryViewModel as SageC
  * `SampleListViewModel`.
  *
  * That base class cannot be used here, because SAGE's view model is itself the base. The three
- * overrides below repeat its wiring.
+ * overrides below delegate to [SampleSchedulerWiring], the wiring that base class uses.
  */
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
@@ -37,17 +37,13 @@ class ComponentLibraryViewModel(
 ) : SageComponentLibraryViewModel(stringProvider, sampleComponentLibraryState()) {
     override val screenIdentifier = AnalyticsScreen.NONE
 
-    override val scheduler: SageScheduler by lazy {
-        object : SageScheduler {
-            override val dispatchers: SageDispatchers = this@ComponentLibraryViewModel.dispatchers
-            override val coroutineScope: CoroutineScope = viewModelScope
-            override val delayManager = this@ComponentLibraryViewModel.delayManager
-        }
-    }
+    private val wiring by lazy { SampleSchedulerWiring(dispatchers, delayManager, viewModelScope) }
 
-    override val loadDelayMillis: Long get() = delayManager.delayMillis()
+    override val scheduler: SageScheduler get() = wiring.scheduler
 
-    override val derivationDispatcher: CoroutineDispatcher get() = dispatchers.computation
+    override val loadDelayMillis: Long get() = wiring.loadDelayMillis
+
+    override val derivationDispatcher: CoroutineDispatcher get() = wiring.derivationDispatcher
 
     init {
         sendAction(SageAction.InitNoArgs)

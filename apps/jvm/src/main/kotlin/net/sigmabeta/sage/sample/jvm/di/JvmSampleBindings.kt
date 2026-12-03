@@ -4,8 +4,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.NoopAnalytics
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
@@ -13,10 +11,8 @@ import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.JvmBuildInfo
-import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
-import net.sigmabeta.sage.ui.StringProvider
 import java.io.File
 
 /**
@@ -29,18 +25,10 @@ import java.io.File
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmSampleBindings {
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideStringProvider(): StringProvider = SampleStringProvider
-
     /** Logs to stdout/stderr (WARN and above to stderr); desktop analytics are no-ops. */
     @Provides
     @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
-
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAnalytics(hatchet: Hatchet): Analytics = NoopAnalytics(hatchet)
 
     /** Version info shown in Settings' About section. */
     @Provides
@@ -55,8 +43,9 @@ object JvmSampleBindings {
 
     /**
      * SAGE's key-value storage seam. The settings manager persists the theme, font and
-     * simulated-delay choices through it; the desktop app keeps them in a properties file under the
-     * user's home.
+     * simulated-delay choices through it; the desktop app keeps them in a properties file. A fresh install
+     * puts it under the per-OS `appDataDir`; an existing `~/.sage-sample` directory is kept (see
+     * [SampleDesktopPaths]).
      */
     @Provides
     @SingleIn(AppScope::class)

@@ -30,7 +30,7 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 | --- | --- |
 | `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `assertTitle(id)`, `assertTabSelected`, and `text(id)` to look text up in the shared table. |
 | `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, no-op analytics and fixed app info. The Room-backed identity and favorites contributions are excluded. |
-| `harness/Fakes.kt` | `FakeIdentityRepository` (starts signed in, so the shell opens on its tabs) and an in-memory favorites source under the real User-keyed cache. |
+| `harness/InMemoryFavoritesSource.kt` | An in-memory favorites source under the real User-keyed cache. The signed-in identity is the shared `FakeIdentityRepository` from `:core:identity:fake`. |
 | `TabsTest.kt` | Opens on Home; selects each tab. |
 | `DetailNavigationTest.kt` | Pushes content detail from Browse and pops it with the back arrow. |
 | `SearchTest.kt` | Types a query and gets results. |

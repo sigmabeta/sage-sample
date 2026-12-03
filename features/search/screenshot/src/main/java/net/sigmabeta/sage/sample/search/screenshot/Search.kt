@@ -1,16 +1,15 @@
 package net.sigmabeta.sage.sample.search.screenshot
 
-import net.sigmabeta.sage.sample.strings.api.SampleStringId
-
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.sample.feature.search.SearchState
-import net.sigmabeta.sage.ui.search.SearchScreen
-import net.sigmabeta.sage.sample.ui.previews.DevicePreviews
+import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.previews.ScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
+import net.sigmabeta.sage.testing.screenshot.DevicePreviews
+import net.sigmabeta.sage.ui.search.SearchScreen
 
 @DevicePreviews
 @Composable

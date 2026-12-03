@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import net.sigmabeta.sage.sample.identity.DemoAccounts
+import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import org.junit.Assert.assertEquals
@@ -34,9 +35,7 @@ class JvmSampleAppGraphTest {
     @Test
     fun `the desktop graph's identity source starts signed out and signs a Demo account in`() {
         val directory = Files.createTempDirectory("sage-sample-graph").toFile()
-        val previous = System.getProperty(SETTINGS_FILE_PROPERTY)
-        System.setProperty(SETTINGS_FILE_PROPERTY, File(directory, "settings.properties").path)
-        try {
+        withSettingsFile(File(directory, "settings.properties")) {
             val identity = createGraphFactory<JvmSampleAppGraph.Factory>().create().identityRepository
 
             runBlocking {
@@ -49,13 +48,7 @@ class JvmSampleAppGraphTest {
                     assertTrue(identity.state.value is IdentityState.SignedIn)
                 }
             }
-            assertTrue(File(directory, "sage-sample.db").exists())
-        } finally {
-            if (previous == null) System.clearProperty(SETTINGS_FILE_PROPERTY) else System.setProperty(SETTINGS_FILE_PROPERTY, previous)
         }
-    }
-
-    private companion object {
-        const val SETTINGS_FILE_PROPERTY = "sage.sample.settingsFile"
+        assertTrue(File(directory, "sage-sample.db").exists())
     }
 }

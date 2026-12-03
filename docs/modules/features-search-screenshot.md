@@ -28,7 +28,7 @@ dependencies {
 | File | What it is |
 |---|---|
 | `src/main/java/.../Search.kt` | The four `@DevicePreviews` composables, the `SearchState` fixtures, and the private `SearchScreen` call. |
-| `src/test/java/.../SearchScreenshots.kt` | Parameterized Paparazzi test over `INTERESTING_DEVICES`. |
+| `src/test/java/.../SearchScreenshots.kt` | `ScreenshotTest` subclass: each state is snapshot on every device in the harness's matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (4 states × 12 device/theme configs). |
 
 ## Module facts
