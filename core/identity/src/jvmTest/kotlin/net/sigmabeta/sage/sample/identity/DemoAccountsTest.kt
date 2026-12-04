@@ -6,6 +6,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DemoAccountsTest {
@@ -46,6 +47,31 @@ class DemoAccountsTest {
         DemoAccounts.seed(directory)
 
         assertEquals(first, DemoAccounts.all.map { directory.verify(it.username, it.password) })
+    }
+
+    /**
+     * A fresh install seeds both Demo accounts and then verifies one before its first Signed in
+     * frame; a benchmark launch does exactly that, on every run, after a reinstall. At the full
+     * work factor that was three 600,000-round derivations, which a low-end device does not finish
+     * in seconds. The rounds are counted, not run, so the test stays fast.
+     */
+    @Test
+    fun `a fresh install signs a demo account in for less than one full-strength derivation`() = runTest {
+        var rounds = 0L
+        val counted = RoomUserDirectory(
+            database = database,
+            iterations = DEFAULT_PBKDF2_ITERATIONS,
+            derive = { password, salt, iterations ->
+                rounds += iterations
+                pbkdf2HmacSha256(password, salt, 1)
+            },
+        )
+
+        DemoAccounts.seed(counted)
+        val demo = counted.verify(DemoAccounts.DEMO.username, DemoAccounts.DEMO.password)
+
+        assertNotNull(demo)
+        assertTrue("rounds before Signed in: $rounds", rounds < DEFAULT_PBKDF2_ITERATIONS)
     }
 
     @Test

@@ -8,8 +8,6 @@ import net.sigmabeta.sage.perfbench.device.Seed
 import net.sigmabeta.sage.perfbench.device.StartPoint
 import net.sigmabeta.sage.perfbench.device.StartupKind
 import net.sigmabeta.sage.perfbench.device.StartupSpec
-import net.sigmabeta.sage.perfbench.device.Stroke
-import net.sigmabeta.sage.perfbench.device.StrokeDirection
 import net.sigmabeta.sage.perfbench.device.UiSpec
 import net.sigmabeta.sage.perfbench.device.launchChecked
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
@@ -85,10 +83,17 @@ internal object SampleSuite {
             traceSections = listOf("GridImage", "CrossfadeImage"),
             // Home's two-row stable plan already composes both rows by the time the shell lands, so
             // a vertical-only gesture records no image sections. Reveal the nested image row and
-            // scroll it horizontally to compose new cells, then return to the top.
+            // scroll it horizontally to compose new cells, then return to the top. The feed is
+            // stroked only while the row is below the fold, and returned only if it was: on a short
+            // screen the first stroke collapses the top bar, the content then fits and the feed is
+            // no longer scrollable, so a fixed stroke back would find no vertical scroller.
             gesture = { cycles ->
-                val top = position(ScrollerKind.VERTICAL)
-                stroke(ScrollerKind.VERTICAL, Stroke(StrokeDirection.DOWN, SCROLL_PERCENT))
+                val row = reveal(
+                    ScrollerKind.HORIZONTAL,
+                    "Home's image row",
+                    percent = SCROLL_PERCENT,
+                    returnPercent = RETURN_PERCENT,
+                )
                 cycle(
                     ScrollerKind.HORIZONTAL,
                     cycles,
@@ -96,8 +101,7 @@ internal object SampleSuite {
                     outPercent = ROW_SCROLL_PERCENT,
                     returnPercent = ROW_RETURN_PERCENT,
                 )
-                stroke(ScrollerKind.VERTICAL, Stroke(StrokeDirection.UP, RETURN_PERCENT))
-                checkReturned(ScrollerKind.VERTICAL, "Home", top, "after the image-row cycles")
+                row.undo()
             },
         ),
         UiSpec(

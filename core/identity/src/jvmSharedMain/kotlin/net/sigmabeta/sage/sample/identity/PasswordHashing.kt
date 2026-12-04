@@ -11,6 +11,14 @@ const val PBKDF2_ALGORITHM = "PBKDF2WithHmacSHA256"
 /** OWASP's 2023 floor for PBKDF2-HMAC-SHA256. Rows record their own count, so raising it is safe. */
 const val DEFAULT_PBKDF2_ITERATIONS = 600_000
 
+/**
+ * The work factor for a Demo account's verifier. Its password is published, so stretching protects
+ * nothing, while a fresh install derives it for both accounts and again for the first Sign in: at
+ * [DEFAULT_PBKDF2_ITERATIONS] those three derivations kept a low-end tablet's gate blank for more
+ * than ten seconds.
+ */
+const val DEMO_ACCOUNT_PBKDF2_ITERATIONS = 1_000
+
 internal const val SALT_BYTES = 16
 internal const val HASH_BITS = 256
 

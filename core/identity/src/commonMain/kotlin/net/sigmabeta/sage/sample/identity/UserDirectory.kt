@@ -21,4 +21,11 @@ interface UserDirectory {
 
     /** Adds a User with a fresh stable id; `null` if [username] is already taken. */
     suspend fun register(username: String, password: String): User?
+
+    /**
+     * Adds [account] as [register] does. A Demo account's password is published, so stretching it
+     * protects nothing: a hashing directory derives its verifier with a nominal work factor, which
+     * keeps a fresh install's seeding and first Sign in short on a low-end device.
+     */
+    suspend fun registerDemoAccount(account: DemoAccount): User?
 }

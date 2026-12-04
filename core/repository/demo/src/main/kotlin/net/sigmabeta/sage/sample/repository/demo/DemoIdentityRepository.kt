@@ -32,8 +32,9 @@ import net.sigmabeta.sage.sample.identity.User as IdentityUser
  * The Session token is kept in SAGE [Storage] so the Session survives a restart. At startup the
  * repository seeds the Demo accounts and looks the stored token up: a live Session is
  * [IdentityState.SignedIn], and an unknown, revoked or expired one is cleared and
- * [IdentityState.SignedOut]. Seeding and Sign in run PBKDF2 (hundreds of thousands of rounds), so
- * they run on [SageDispatchers.computation], never on the caller's thread.
+ * [IdentityState.SignedOut]. Seeding and Sign in run PBKDF2 (a nominal count for a Demo account,
+ * hundreds of thousands of rounds for any other User), so they run on [SageDispatchers.computation],
+ * never on the caller's thread.
  */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)

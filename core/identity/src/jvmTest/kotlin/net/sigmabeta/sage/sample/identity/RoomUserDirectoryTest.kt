@@ -108,6 +108,44 @@ class RoomUserDirectoryTest {
         assertNotNull(directory.verify("alice", "correct horse"))
     }
 
+    @Test
+    fun `a demo account is derived at the demo work factor and any other user at the default`() = runTest {
+        val rounds = mutableListOf<Int>()
+        val recording = RoomUserDirectory(
+            database = database,
+            iterations = DEFAULT_PBKDF2_ITERATIONS,
+            derive = { password, salt, iterations ->
+                rounds += iterations
+                pbkdf2HmacSha256(password, salt, 1)
+            },
+        )
+
+        recording.registerDemoAccount(DemoAccounts.DEMO)
+        recording.register("alice", "correct horse")
+        recording.verify(DemoAccounts.DEMO.username, DemoAccounts.DEMO.password)
+        recording.verify("alice", "correct horse")
+
+        assertEquals(
+            listOf(
+                DEMO_ACCOUNT_PBKDF2_ITERATIONS,
+                DEFAULT_PBKDF2_ITERATIONS,
+                DEMO_ACCOUNT_PBKDF2_ITERATIONS,
+                DEFAULT_PBKDF2_ITERATIONS,
+            ),
+            rounds,
+        )
+    }
+
+    @Test
+    fun `a taken demo account is not registered again`() = runTest {
+        val first = directory.registerDemoAccount(DemoAccounts.DEMO)
+        kdfRuns = 0
+
+        assertNull(directory.registerDemoAccount(DemoAccounts.DEMO))
+        assertEquals(0, kdfRuns)
+        assertEquals(first, directory.verify(DemoAccounts.DEMO.username, DemoAccounts.DEMO.password))
+    }
+
     private companion object {
         // Far below the production default so the suite stays fast; the row records the count, so
         // verification honours whatever produced the hash.
