@@ -16,7 +16,7 @@ Nothing in the browser app may depend on this module.
 
 | Type | Source set | Role |
 |---|---|---|
-| `User`, `UserDirectory` | `commonMain` | `verify(username, password): User?`, `register(username, password): User?` (`null` if taken) |
+| `User`, `UserDirectory` | `commonMain` | `verify(username, password): User?`, `register(username, password): User?` (`null` if taken), `registerDemoAccount(account)` |
 | `Session`, `IssuedSession`, `SessionStore`, `SESSION_LIFETIME` | `commonMain` | `create(user): IssuedSession`, `lookup(token): Session?`, `revoke(token)`; 30-day absolute expiry |
 | `DemoAccount`, `DemoAccounts` | `commonMain` | `demo`/`sage` and `demo2`/`sage`; `seed(directory)` is idempotent |
 | `SignInLimiter`, `SignInAllowance` | `commonMain` | in-memory sliding window; `check`, `recordFailure`, `recordSuccess` |
@@ -35,6 +35,10 @@ Both take a `SampleDatabase` by constructor; this module never builds one. On th
 - **Passwords:** PBKDF2WithHmacSHA256, a random 16-byte salt per User, a 256-bit verifier, and
   `DEFAULT_PBKDF2_ITERATIONS` (600,000) rounds. The row records the algorithm and count, and
   verification uses the row's values, so the default can be raised without touching old rows.
+  Demo accounts are the exception: their passwords are published, so `registerDemoAccount` (which
+  `DemoAccounts.seed` uses) derives them with `DEMO_ACCOUNT_PBKDF2_ITERATIONS` (1,000). A fresh
+  install seeds both and verifies one before its first Signed in frame, and three full-strength
+  derivations left a low-end tablet on a blank gate for more than ten seconds.
   Hashes compare with `MessageDigest.isEqual`. An unknown username still runs one derivation against
   a throwaway salt, so response time does not reveal which usernames exist.
 - **Usernames and passwords match exactly:** case-sensitive, nothing trimmed.

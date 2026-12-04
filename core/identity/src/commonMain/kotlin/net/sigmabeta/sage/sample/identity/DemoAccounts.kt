@@ -19,8 +19,9 @@ object DemoAccounts {
     /**
      * Registers every Demo account [directory] does not have yet. Idempotent: an account that
      * already exists keeps its User id and stored password, so seeding on every start is safe.
+     * Each is registered through [UserDirectory.registerDemoAccount], at the Demo work factor.
      */
     suspend fun seed(directory: UserDirectory) {
-        all.forEach { directory.register(it.username, it.password) }
+        all.forEach { directory.registerDemoAccount(it) }
     }
 }

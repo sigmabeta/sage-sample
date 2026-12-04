@@ -1,5 +1,6 @@
 package net.sigmabeta.sage.sample.identity.fake
 
+import net.sigmabeta.sage.sample.identity.DemoAccount
 import net.sigmabeta.sage.sample.identity.IssuedSession
 import net.sigmabeta.sage.sample.identity.SESSION_LIFETIME
 import net.sigmabeta.sage.sample.identity.Session
@@ -32,6 +33,10 @@ class FakeUserDirectory : UserDirectory {
         byUsername[username] = user to password
         user
     }
+
+    /** No hashing here, so a Demo account registers like any other User. */
+    override suspend fun registerDemoAccount(account: DemoAccount): User? =
+        register(account.username, account.password)
 }
 
 /**
