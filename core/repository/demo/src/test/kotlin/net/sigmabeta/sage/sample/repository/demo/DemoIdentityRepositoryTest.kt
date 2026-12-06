@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.repository.demo
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -30,6 +31,7 @@ import net.sigmabeta.sage.sample.identity.User as IdentityUser
  * The in-process identity source over `:core:identity`'s fakes: the stored Session token survives a
  * "restart" (a new repository over the same Storage), and startup validates it.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class DemoIdentityRepositoryTest {
     private val clock = FakeClock(Instant.fromEpochMilliseconds(1_000_000))
     private val users = FakeUserDirectory()
