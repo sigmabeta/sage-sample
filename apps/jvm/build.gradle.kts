@@ -5,26 +5,29 @@ plugins {
     alias(libs.plugins.sage.jvm)
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
+    // The tag-derived version (the same scheme as Android and web) as `sageAppVersion.desktop`.
+    alias(libs.plugins.sage.app.versioning)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
     // the JetBrains plugin supplies `compose.desktop.currentOs` and `compose.desktop.application`.
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
 }
 
-// The generated resource is regenerated for every build so its timestamp is the build's, not a
-// stale cached one. It feeds JvmBuildInfo -> AppInfo -> the Settings About rows.
-val appVersion = rootProject.version.toString()
+// The version comes from the latest git tag, like Android's and the browser app's.
+val appVersion = sageAppVersion.desktop
 val generatedBuildInfoDir = layout.buildDirectory.dir("generated/build-info")
 val generateBuildInfo = tasks.register("generateBuildInfo") {
     val outputDir = generatedBuildInfoDir
-    val versionName = appVersion
+    // A provider, so the version is read when the task runs and the configuration cache can be
+    // reused across commits and tags.
+    val versionName = appVersion.map { it.name }
     outputs.dir(outputDir)
     outputs.upToDateWhen { false }
     doLast {
         val file = outputDir.get().file("sample-build-info.properties").asFile
         file.parentFile.mkdirs()
         file.writeText(
-            "versionName=$versionName\nbuildTimeMs=${System.currentTimeMillis()}\n",
+            "versionName=${versionName.get()}\nbuildTimeMs=${System.currentTimeMillis()}\n",
         )
     }
 }
@@ -99,7 +102,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "sage-sample"
-            packageVersion = appVersion
+            // jpackage wants numeric MAJOR.MINOR.PATCH (no pre-release label, major at least 1).
+            packageVersion = appVersion.get().packageVersion
             // Bundle the full JDK runtime: the app pulls in java.desktop (Compose Desktop uses
             // AWT/Swing) and module inference can miss it, surfacing only as a runtime error.
             includeAllModules = true

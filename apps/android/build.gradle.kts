@@ -11,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "net.sigmabeta.sage.sample"
-        versionCode = 1
-        versionName = rootProject.version.toString()
+        // versionCode and versionName come from `sage.android.app`'s tag-derived versioning: release
+        // builds get `<tag>.<commits>` and the standard code, debug gets code 1 and name 0.1.0.
 
         // Settings' About section displays these. The timestamp is captured when the build's
         // BuildConfig is generated, so it reflects the build rather than the install.
