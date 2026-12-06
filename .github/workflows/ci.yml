@@ -5,7 +5,7 @@ name: CI
 # release build type has no signing config, so a tag could only publish an unsigned APK.
 #
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
-# static-analysis job is SAGE's reusable workflow, both pinned at the tag v2.
+# static-analysis job is SAGE's reusable workflow, both pinned at the tag v3.
 
 on:
   pull_request:
@@ -29,7 +29,7 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v2
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v3
     with:
       submodules: recursive
       fetch-depth: '0'
@@ -39,7 +39,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -81,7 +81,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -102,7 +102,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -121,7 +121,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           submodules: recursive
           fetch-depth: '0'
@@ -151,7 +151,7 @@ jobs:
     steps:
       # Ubuntu runners ship with the SDK, but the compile platform is not guaranteed to be
       # present, so the packages are named explicitly.
-      - uses: sigmabeta/sage/.github/actions/setup@v2
+      - uses: sigmabeta/sage/.github/actions/setup@v3
         with:
           submodules: recursive
           fetch-depth: '0'
