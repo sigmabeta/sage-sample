@@ -6,7 +6,7 @@ plugins {
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
     // The desktop app module: the tag-derived version, the generated `DesktopBuildInfo` and the
-    // jpackage tasks' `packageVersion`, with nothing to declare below.
+    // jpackage tasks' `packageVersion`. Only the build-info package has to be declared below.
     alias(libs.plugins.sage.desktop.app)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
     // the JetBrains plugin supplies `compose.desktop.currentOs` and `compose.desktop.application`.
