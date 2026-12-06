@@ -9,7 +9,6 @@ import net.sigmabeta.sage.components.ImageNameCaptionListModel
 import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.list.PagedWindow
-import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.ui.Icon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,7 +153,7 @@ class ListItemsWithImagesStateTest {
 
     @Test
     fun `the state asks SAGE for standard paging with the images loading type`() {
-        val paging = ListItemsWithImagesState().paginationType as PaginationType.Standard
+        val paging = ListItemsWithImagesState().paginationType
 
         assertEquals(LoadingType.TEXT_CAPTION_IMAGE, paging.loadingType)
         assertEquals(LIST_ITEMS_WITH_IMAGES_PAGE_SIZE, paging.pageSize)

@@ -16,7 +16,6 @@ import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.LoadingType
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.list.PagedWindow
-import net.sigmabeta.sage.list.PaginationType
 import net.sigmabeta.sage.ui.Icon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -177,7 +176,7 @@ class GridOfImagesStateTest {
 
     @Test
     fun `the state asks SAGE for standard paging with the square loading type`() {
-        val paging = GridOfImagesState().paginationType as PaginationType.Standard
+        val paging = GridOfImagesState().paginationType
 
         assertEquals(LoadingType.SQUARE, paging.loadingType)
         assertEquals(GRID_OF_IMAGES_PAGE_SIZE, paging.pageSize)
