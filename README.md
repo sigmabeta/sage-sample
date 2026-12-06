@@ -75,8 +75,8 @@ builds fall back with a warning. Release from a clone with full history and tags
 action checks out with `fetch-depth: 0` — and tag the commit before shipping.
 
 Android gets it from `sage.android.app`, the browser app from `sage.js.app`, and the desktop app
-reads `sageAppVersion.desktop` (for `generateBuildInfo` and jpackage's `packageVersion`). See
-"App versioning" in `sage/README.md`.
+from `sage.desktop.app` (which generates `DesktopBuildInfo` and versions the jpackage tasks). See
+"App versioning" and "Desktop apps" in `sage/README.md`.
 
 ## Verification
 
@@ -194,7 +194,6 @@ apps/android/               Android application
   ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
-  JvmBuildInfo.kt           generated version/build time for the About rows
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
