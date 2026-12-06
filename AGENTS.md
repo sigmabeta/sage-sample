@@ -192,6 +192,9 @@ scripts/ci/verify.sh --web                # ...plus the browser bundle + server 
   Scope it with `--list`, `--skip-apps`, `--rerun`, or task names.
 - Heed its `WARNING:` lines: uncommitted changes or a SAGE commit that is not on a remote
   branch mean CI may not see what you tested.
+- Kotlin and Android lint warnings, and Gradle deprecations, fail the build
+  (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
+  don't suppress it.
 - **CI mirrors the script; change them together.** CI has `static-analysis`, `unit-test`,
   `screenshot` (Paparazzi, LFS checkout), `android` (lint + debug/release APK), `jvm-app`
   (desktop jar), and `web` (Node 22 + Yarn 1.x, JS lint/bundle, server distribution) jobs, on
