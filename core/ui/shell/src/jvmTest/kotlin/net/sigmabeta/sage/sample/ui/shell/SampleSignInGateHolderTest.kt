@@ -198,7 +198,7 @@ class SampleSignInGateHolderTest {
     ) : SampleBrowserNavigation {
         val reports = mutableListOf<Report>()
 
-        override fun onShellReady(navigation: SampleShellNavigation) = Unit
+        override fun onShellReady(shell: SampleShellNavigation) = Unit
 
         override fun onRouteChanged(route: SampleRoute, push: Boolean) {
             reports += Report(route, push, signedIn = identity.state.value is IdentityState.SignedIn)
