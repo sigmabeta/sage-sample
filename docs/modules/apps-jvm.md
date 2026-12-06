@@ -8,22 +8,26 @@ seams.
 plugins {
     alias(libs.plugins.sage.jvm)          // Kotlin/JVM 17, detekt, ktlint
     alias(libs.plugins.sage.di)           // Metro
+    alias(libs.plugins.sage.app.versioning) // the tag-derived `sageAppVersion` extension
     alias(libs.plugins.compose.compiler)  // Compose codegen
     alias(libs.plugins.compose.multiplatform) // desktop application DSL
 }
 ```
 
 `compose.desktop.application` sets `mainClass = net.sigmabeta.sage.sample.jvm.MainKt`, package name
-`sage-sample`, version from the root project, and targets deb/rpm/msi/dmg with
+`sage-sample`, version from the latest git tag, and targets deb/rpm/msi/dmg with
 `includeAllModules = true` (Compose Desktop uses AWT/Swing, and module inference can miss
 `java.desktop`).
 
 ## Build-time resource
 
 `generateBuildInfo` rewrites `build/generated/build-info/sample-build-info.properties` on every build
-(`outputs.upToDateWhen { false }`) with `versionName` and `buildTimeMs`. `processResources` depends on
-it, and `JvmBuildInfo` reads it into `AppInfo` for Settings' About rows. This keeps the timestamp the
-build's, not a stale cached one.
+(`outputs.upToDateWhen { false }`) with `versionName` and `buildTimeMs`. `versionName` is
+`sageAppVersion.desktop.map { it.name }`, read when the task runs, so the configuration cache stays
+reusable across commits and tags. jpackage's `packageVersion` takes the same version's numeric
+`M.m.p` (pre-release label dropped, major at least 1). `processResources` depends on the task, and
+`JvmBuildInfo` reads the generated properties into `AppInfo` for Settings' About rows. This keeps
+the timestamp the build's, not a stale cached one.
 
 ## Entry point and seams
 

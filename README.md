@@ -19,7 +19,7 @@ SAGE itself is a Git submodule consumed through a Gradle composite build.
 |------|---------|
 | JDK | 17+ (CI uses Temurin 21) |
 | Android SDK | platform 37 |
-| Gradle | 9.6 (wrapper) |
+| Gradle | 9.9.3 (wrapper) |
 | Git LFS | 3.x (the screenshot goldens are LFS objects) |
 | Node | 22 (only for the `-Psage.js` browser build) |
 | Yarn | 1.22.x (only for the `-Psage.js` browser build) |
@@ -66,6 +66,18 @@ A plain clone needs the submodule initialised first:
 git submodule update --init --recursive
 ```
 
+## Versions
+
+Every app's version comes from the latest git tag, through SAGE, with nothing to set in Gradle: the
+name is `<tag>.<commits since the tag>` and the code is SAGE's standard layout with a platform digit
+(Android 1, desktop 2, web 3). A release Android build with no reachable tag fails; desktop and web
+builds fall back with a warning. Release from a clone with full history and tags — CI's setup
+action checks out with `fetch-depth: 0` — and tag the commit before shipping.
+
+Android gets it from `sage.android.app`, the browser app from `sage.js.app`, and the desktop app
+reads `sageAppVersion.desktop` (for `generateBuildInfo` and jpackage's `packageVersion`). See
+"App versioning" in `sage/README.md`.
+
 ## Verification
 
 CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and manual dispatch:
@@ -81,7 +93,11 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` is SAGE's reusable workflow, both pinned at the tag `v1`.
+`static-analysis` is SAGE's reusable workflow, both pinned at the tag `v4`. The action checks out
+with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec by
+default. The remote build cache is passed in from the `GRADLE_CACHE_URL` repository variable
+(`cache-url`) with the `GRADLE_CACHE_USER` and `GRADLE_CACHE_PASSWORD` secrets, which also let CI
+push; without them, as in a fork's pull request, the cache is read-only.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
