@@ -11,7 +11,7 @@ import net.sigmabeta.sage.sample.models.contentHeroImageSeed
 import net.sigmabeta.sage.sample.models.contentItemContentId
 import net.sigmabeta.sage.sample.models.relatedContentId
 
-import kotlinx.collections.immutable.immutableListOf
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
@@ -136,7 +136,7 @@ data class ContentDetailState(
         if (content is LCE.Loading && addressed != null) {
             return SectionListModel(
                 dataId = SECTION_NAME_HERO.hashCode().toLong(),
-                sectionItems = immutableListOf(
+                sectionItems = persistentListOf(
                     heroFor(
                         contentId = addressed,
                         contentDescription = stringProvider.getString(
