@@ -45,11 +45,11 @@ android {
     // their unit tests (`src/testNonBenchmark`) assert the hook's class is not in them.
     sourceSets {
         listOf("debug", "release").forEach { buildType ->
-            getByName(buildType).kotlin.srcDir("src/nonBenchmark/kotlin")
+            getByName(buildType).kotlin.directories.add("src/nonBenchmark/kotlin")
             getByName("test${buildType.replaceFirstChar(Char::uppercase)}").kotlin
-                .srcDir("src/testNonBenchmark/kotlin")
+                .directories.add("src/testNonBenchmark/kotlin")
         }
-        getByName("test").kotlin.srcDir("src/testShared/kotlin")
+        getByName("test").kotlin.directories.add("src/testShared/kotlin")
     }
 
     buildFeatures {
