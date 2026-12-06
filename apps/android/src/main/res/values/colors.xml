@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Material 3's baseline light-scheme primary, which SampleTheme's lightColorScheme() uses. -->
-    <color name="ic_launcher_background">#6750A4</color>
-</resources>

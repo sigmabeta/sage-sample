@@ -1,15 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A bold "S" monogram centred in the 66dp safe zone of the 108dp adaptive-icon canvas. -->
+<!-- Converted from the two-layer app icon SVG (Background / Content layers), with the content scaled to 2/3 about the centre so the 72dp launcher-visible area matches the original square icon. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:pathData="M74,36 C70,29 60,26 52,26 C40,26 34,32 34,40 C34,48 42,51 54,54 C66,57 74,60 74,68 C74,76 66,82 54,82 C44,82 36,78 32,72"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="11"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    android:viewportWidth="135.46666"
+    android:viewportHeight="135.46666">
+    <group
+        android:translateX="22.57777"
+        android:translateY="22.57777"
+        android:scaleX="0.66667"
+        android:scaleY="0.66667">
+        <group
+            android:translateX="0"
+            android:translateY="1.97481">
+            <group
+                android:translateX="0.7249"
+                android:translateY="-0.64649">
+                <group
+                    android:translateX="-46.89607"
+                    android:translateY="30.33841"
+                    android:rotation="-15"
+                    android:scaleX="1.14426"
+                    android:scaleY="1.14426">
+                    <path
+                        android:fillColor="#F2F2F2"
+                        android:pathData="M62.55354,29.05019H62.55354A4.23333,4.23333 0 0 1 66.78687,33.28353V75.61686A4.23333,4.23333 0 0 1 62.55354,79.85019H62.55354A4.23333,4.23333 0 0 1 58.3202,75.61686V33.28353A4.23333,4.23333 0 0 1 62.55354,29.05019Z" />
+                    <group
+                        android:rotation="135">
+                        <path
+                            android:fillColor="#F2F2F2"
+                            android:pathData="M-22.86858,-80.41215H-10.16858A2.11667,2.11667 0 0 1 -8.05191,-78.29548V-65.59548A2.11667,2.11667 0 0 1 -10.16858,-63.47882H-22.86858A2.11667,2.11667 0 0 1 -24.98524,-65.59548V-78.29548A2.11667,2.11667 0 0 1 -22.86858,-80.41215Z" />
+                    </group>
+                </group>
+                <group
+                    android:translateX="42.63535"
+                    android:translateY="-6.71293"
+                    android:rotation="15"
+                    android:scaleX="1.14426"
+                    android:scaleY="1.14426">
+                    <path
+                        android:fillColor="#F2F2F2"
+                        android:pathData="M62.55354,29.05019H62.55354A4.23333,4.23333 0 0 1 66.78687,33.28353V75.61686A4.23333,4.23333 0 0 1 62.55354,79.85019H62.55354A4.23333,4.23333 0 0 1 58.3202,75.61686V33.28353A4.23333,4.23333 0 0 1 62.55354,29.05019Z" />
+                    <group
+                        android:rotation="135">
+                        <path
+                            android:fillColor="#F2F2F2"
+                            android:pathData="M-22.86858,-80.41215H-10.16858A2.11667,2.11667 0 0 1 -8.05191,-78.29548V-65.59548A2.11667,2.11667 0 0 1 -10.16858,-63.47882H-22.86858A2.11667,2.11667 0 0 1 -24.98524,-65.59548V-78.29548A2.11667,2.11667 0 0 1 -22.86858,-80.41215Z" />
+                    </group>
+                </group>
+            </group>
+            <group
+                android:translateX="5.10285"
+                android:translateY="45.18032"
+                android:rotation="0"
+                android:scaleX="1.00123"
+                android:scaleY="1.00123">
+                <path
+                    android:fillColor="#F2F2F2"
+                    android:pathData="m 55.691077,33.352153 -3.614454,3.174196 c -0.829177,0.728204 -0.829177,1.900978 0,2.629163 l 6.243617,5.482843 v 25.190213 c 0,2.05961 1.888027,3.71768 4.233294,3.71768 2.345267,0 4.233293,-1.65807 4.233293,-3.71768 V 44.638355 l 6.243618,-5.482843 c 0.829177,-0.728205 0.829177,-1.900981 0,-2.629163 l -3.614454,-3.174196 a 7.3992314,7.3992314 0 0 1 -0.843872,1.537034 l 1.963873,1.724904 c 0.631754,0.554808 0.631754,1.447776 0,2.002582 l -6.842328,6.009295 c -0.631754,0.554807 -1.648506,0.554807 -2.28026,0 l -6.842328,-6.009295 c -0.631753,-0.554806 -0.631754,-1.447774 0,-2.002582 l 1.963873,-1.724904 a 7.3992314,7.3992314 0 0 1 -0.843872,-1.537034 z" />
+            </group>
+            <group
+                android:translateX="-15.77397"
+                android:translateY="-24.8046"
+                android:rotation="0"
+                android:scaleX="1.33497"
+                android:scaleY="1.33497">
+                <path
+                    android:fillColor="#F2F2F2"
+                    android:pathData="M62.55354,29.05019H62.55354A4.23333,4.23333 0 0 1 66.78687,33.28353V75.61686A4.23333,4.23333 0 0 1 62.55354,79.85019H62.55354A4.23333,4.23333 0 0 1 58.3202,75.61686V33.28353A4.23333,4.23333 0 0 1 62.55354,29.05019Z" />
+                <group
+                    android:rotation="135">
+                    <path
+                        android:fillColor="#F2F2F2"
+                        android:pathData="M-22.86858,-80.41215H-10.16858A2.11667,2.11667 0 0 1 -8.05191,-78.29548V-65.59548A2.11667,2.11667 0 0 1 -10.16858,-63.47882H-22.86858A2.11667,2.11667 0 0 1 -24.98524,-65.59548V-78.29548A2.11667,2.11667 0 0 1 -22.86858,-80.41215Z" />
+                </group>
+            </group>
+        </group>
+    </group>
 </vector>
