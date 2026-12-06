@@ -1,7 +1,8 @@
 package net.sigmabeta.sage.sample.ui.previews
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontFamily
 import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.list.WidthClass
@@ -64,4 +65,8 @@ private fun sampleTheme(darkTheme: Boolean): PreviewTheme = { content ->
  * `@Preview` default so the IDE gutter renders a sensible layout.
  */
 @Composable
-fun previewWidthClass(): WidthClass = WidthClass.fromDp(LocalConfiguration.current.screenWidthDp)
+fun previewWidthClass(): WidthClass {
+    val containerSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    return WidthClass.fromDp(with(density) { containerSize.width.toDp() }.value)
+}
