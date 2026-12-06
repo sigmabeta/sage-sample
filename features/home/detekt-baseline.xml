@@ -2,6 +2,6 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ReturnCount:BigImageModule.kt$BigImageModule$private suspend fun pickOfTheDay(): LCE&lt;HomeModuleSection&gt;</ID>
+    <ID>ReturnCount:BigImageModule.kt:BigImageModule$private suspend fun pickOfTheDay: LCE&lt;HomeModuleSection&gt;</ID>
   </CurrentIssues>
 </SmellBaseline>

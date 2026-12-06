@@ -2,8 +2,8 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MaxLineLength:FormListItemsPreviews.kt$ButtonListItem(ButtonListModel("Continue", SageAction.Noop, enabled = enabled, dataId = 4L), sink, Modifier, padding)</ID>
-    <ID>MaxLineLength:FormListItemsPreviews.kt$FormMessageListItem(FormMessageListModel("A hint under the form.", FormMessageTone.INFO, dataId = 5L), Modifier, padding)</ID>
-    <ID>MaxLineLength:FormListItemsPreviews.kt$FormMessageListItem(FormMessageListModel("Something went wrong.", FormMessageTone.ERROR, dataId = 3L), Modifier, padding)</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt:ButtonListItem(ButtonListModel("Continue", SageAction.Noop, enabled = enabled, dataId = 4L), sink, Modifier, padding)</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt:FormMessageListItem(FormMessageListModel("A hint under the form.", FormMessageTone.INFO, dataId = 5L), Modifier, padding)</ID>
+    <ID>MaxLineLength:FormListItemsPreviews.kt:FormMessageListItem(FormMessageListModel("Something went wrong.", FormMessageTone.ERROR, dataId = 3L), Modifier, padding)</ID>
   </CurrentIssues>
 </SmellBaseline>

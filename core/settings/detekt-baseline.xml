@@ -2,10 +2,11 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MagicNumber:AnimationScale.kt$AnimationScale.FIVE_X$5f</ID>
-    <ID>MagicNumber:AnimationScale.kt$AnimationScale.THREE_X$3f</ID>
-    <ID>MagicNumber:SimulateDelay.kt$SimulateDelay.FIVE_SECONDS$5_000L</ID>
-    <ID>MagicNumber:SimulateDelay.kt$SimulateDelay.ONE_SECOND$1_000L</ID>
-    <ID>MagicNumber:SimulateDelay.kt$SimulateDelay.TWO_SECONDS$2_000L</ID>
+    <ID>MagicNumber:AnimationScale.kt:AnimationScale.FIVE_X$5f</ID>
+    <ID>MagicNumber:AnimationScale.kt:AnimationScale.THREE_X$3f</ID>
+    <ID>MagicNumber:SimulateDelay.kt:SimulateDelay.FIVE_SECONDS$5_000L</ID>
+    <ID>MagicNumber:SimulateDelay.kt:SimulateDelay.ONE_SECOND$1_000L</ID>
+    <ID>MagicNumber:SimulateDelay.kt:SimulateDelay.TWO_SECONDS$2_000L</ID>
+    <ID>StringShouldBeRawString:StorageSearchHistoryManagerTest.kt:StorageSearchHistoryManagerTest$" \n chrono \n\nchrono\nff7\n"</ID>
   </CurrentIssues>
 </SmellBaseline>

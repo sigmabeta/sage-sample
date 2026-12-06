@@ -2,9 +2,10 @@
 # read this file from the consumer's root directory, so every module is linted with the same
 # ruleset. Start from detekt's defaults and apply the overrides below on top (module builds
 # enable `buildUponDefaultConfig` so unspecified rules keep their default activation).
-build:
-  maxIssues: 0
-
+#
+# Any finding fails the build: detekt 2 fails on findings of severity Error and above (the Gradle
+# plugin's failOnSeverity default), and every rule reports at Error unless its `severity` says
+# otherwise. This replaces detekt 1's `build: maxIssues: 0`.
 config:
   validation: true
   warningsAsErrors: false
