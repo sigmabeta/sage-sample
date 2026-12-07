@@ -71,13 +71,13 @@ VERIFY_TASKS=(
   # Browser client + the server distribution that ships it. Needs Node 22 + Yarn 1.x on PATH and
   # -Psage.js=true (the JS modules are gated behind that flag).
   "web|gradle|-Psage.js=true :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist"
-  # The on-device tasks run scripts/benchmark/device-<axis>.sh, not Gradle. The script exits 3 to
-  # mean "skipped — no device", which the runner maps to SKIP instead of FAIL.
-  "device-ui|shell|scripts/benchmark/device-ui.sh"
-  "device-startup|shell|scripts/benchmark/device-startup.sh"
 )
+# The on-device tasks: one per axis, each running scripts/benchmark/device-<axis>.sh (not Gradle).
+# The script exits 3 to mean "skipped — no device", which the runner maps to SKIP instead of FAIL.
+# SAGE's helper adds the rows, marks them opt-in, and collects and describes their results.
+verify_device_tasks ui startup
 # Opt-in: run only when named or enabled by a flag below.
-VERIFY_OPT_IN="web device-ui device-startup"
+VERIFY_OPT_IN="web"
 # The screenshot/lint/APK/JVM-build/web tasks are the heavy ones: they need an Android SDK
 # (local.properties / ANDROID_HOME), package the desktop app, or run the Node/Yarn browser build.
 # --skip-apps leaves them out for a quick inner loop.
@@ -92,21 +92,12 @@ verify_collect() {
   if verify_ran screenshot; then verify_collect_tree build/paparazzi paparazzi; fi
   # A failed UI spec leaves a screenshot and a semantics dump here.
   if verify_ran unit-test; then verify_collect_tree build/uitest-failures uitest-failures; fi
-  local axis
-  for axis in ui startup; do
-    if verify_ran "device-$axis" && [ -d "build/perfbench-device/$axis/current" ]; then
-      mkdir -p "$VERIFY_OUT_DIR/device-$axis"
-      cp -r "build/perfbench-device/$axis/current/." "$VERIFY_OUT_DIR/device-$axis/"
-    fi
-  done
 }
 
 verify_describe() {
   verify_desc paparazzi      "screenshot diff/failure images (per module)"
   verify_desc uitest-failures "screenshot + semantics dump of each failed UI spec (uitest/build/uitest-failures)"
   verify_desc apk            "debug + release APKs (apps/android/build/outputs/apk; release is unsigned)"
-  verify_desc device-ui      "on-device ui-axis result (only when --device-ui ran)"
-  verify_desc device-startup "on-device startup-axis result (only when --device-startup ran)"
 }
 
 verify_main "$@"
