@@ -35,6 +35,8 @@ jobs:
     with:
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
+      # A user-facing SAGE event must take its text from a string resource, never a Kotlin literal.
+      pre-script: sage/scripts/check-user-facing-strings.sh --string-id-type SampleStringId
     secrets:
       cache-user: ${{ secrets.GRADLE_CACHE_USER }}
       cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}

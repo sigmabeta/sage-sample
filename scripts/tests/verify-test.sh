@@ -30,7 +30,7 @@ scratch_app list
 app_test_run -- --list
 assert_rc "--list exits 0" 0 "$RC"
 assert_eq "--list names every task, in order" \
-  "static-analysis benchmark unit-test screenshot android-lint apk jvm-app web shell-test device-ui device-startup" \
+  "strings static-analysis benchmark unit-test screenshot android-lint apk jvm-app web shell-test device-ui device-startup" \
   "$(echo $OUT)"
 
 app_test_run -- --help
@@ -50,6 +50,7 @@ app_test_run --
 assert_rc "a default run passes" 0 "$RC"
 assert_contains "a default run runs the APK build" "$CALLS" "assembleDebug"
 assert_contains "a default run runs the script tests" "$CALLS" "verify-test.sh"
+assert_contains "a default run runs the user-facing-strings check" "$OUT" "──▶ strings"
 assert_not_contains "a default run leaves the web build out" "$CALLS" "-Psage.js=true"
 assert_not_contains "a default run leaves the device axes out" "$CALLS" "device-ui.sh"
 assert_contains "the summary says the run passed" "$(cat "$APP/build/verification/summary.txt")" "OVERALL: PASS"
