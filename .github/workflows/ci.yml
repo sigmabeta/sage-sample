@@ -5,9 +5,9 @@ name: CI
 # release build type has no signing config, so a tag could only publish an unsigned APK.
 #
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
-# static-analysis job is SAGE's reusable workflow, both pinned at the tag v4. The action checks out
-# with full history, tags and submodules, fetches LFS objects and installs SAGE's Android SDK spec by
-# default; only the remote build cache's URL and credentials are per app.
+# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v5. The action
+# checks out with full history, tags and submodules, fetches LFS objects and installs SAGE's Android
+# SDK spec by default; only the remote build cache's URL and credentials are per app.
 
 on:
   pull_request:
@@ -31,7 +31,7 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v4
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v5
     with:
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
@@ -45,7 +45,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -89,7 +89,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -109,7 +109,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -124,35 +124,21 @@ jobs:
           if-no-files-found: ignore
 
   web:
-    # Browser client + the Ktor server distribution that ships it. Gated behind -Psage.js=true,
-    # which is why it is a separate job: ordinary Android/JVM jobs never configure Kotlin/JS.
+    # Browser client + the Ktor server distribution that ships it, built by SAGE's reusable web
+    # workflow: the same setup as static-analysis, Node and Yarn, one host build of the bundle and
+    # the distribution, then its upload. The build runs behind -Psage.js=true, which is why it is a
+    # separate job: ordinary Android/JVM jobs never configure Kotlin/JS. No image: the sample has no
+    # Dockerfile, so every image-* input is left unset.
     needs: static-analysis
-    runs-on: ubuntu-latest
-    steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v4
-        with:
-          cache-url: ${{ vars.GRADLE_CACHE_URL }}
-          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
-          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
-      # Kotlin/JS uses the system Node + Yarn (root build.gradle.kts disables the plugin's own
-      # download, which would add a project repository under FAIL_ON_PROJECT_REPOS).
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install Yarn 1.x
-        run: npm install -g yarn@1.22.22
-      - name: Lint, bundle, and package the server
-        run: >-
-          ./gradlew -Psage.js=true
-          :apps:js:ktlintCheck :apps:js:detekt
-          :apps:js:jsBrowserDistribution :apps:server:installDist
-          --build-cache --no-daemon --max-workers=2
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: server-distribution
-          path: 'apps/server/build/install/**'
-          if-no-files-found: ignore
+    permissions:
+      contents: read
+    uses: sigmabeta/sage/.github/workflows/web.yml@v5
+    with:
+      gradle-tasks: :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist
+      cache-url: ${{ vars.GRADLE_CACHE_URL }}
+    secrets:
+      cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+      cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
 
   android:
     needs: static-analysis
@@ -160,7 +146,7 @@ jobs:
     steps:
       # The compile platform and build tools come from SAGE's Android SDK spec (the action's
       # default), which installs exactly what the build uses.
-      - uses: sigmabeta/sage/.github/actions/setup@v4
+      - uses: sigmabeta/sage/.github/actions/setup@v5
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
