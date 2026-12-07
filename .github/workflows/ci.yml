@@ -5,7 +5,9 @@ name: CI
 # release build type has no signing config, so a tag could only publish an unsigned APK.
 #
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
-# static-analysis job is SAGE's reusable workflow, both pinned at the tag v3.
+# static-analysis job is SAGE's reusable workflow, both pinned at the tag v4. The action checks out
+# with full history, tags and submodules, fetches LFS objects and installs SAGE's Android SDK spec by
+# default; only the remote build cache's URL and credentials are per app.
 
 on:
   pull_request:
@@ -29,20 +31,23 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v3
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v4
     with:
-      submodules: recursive
-      fetch-depth: '0'
+      cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
+    secrets:
+      cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+      cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
 
   unit-test:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
-          submodules: recursive
-          fetch-depth: '0'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       - name: Unit tests (app, feature modules, shared KMP)
         run: >-
           ./gradlew test
@@ -76,17 +81,17 @@ jobs:
           if-no-files-found: ignore
 
   screenshot:
-    # Paparazzi verifies the committed LFS goldens, so this checkout — unlike the others — must
-    # fetch LFS objects. The generic unit-test job deliberately excludes the screenshot modules.
+    # Paparazzi verifies the committed LFS goldens, so this checkout needs them; the setup action
+    # fetches LFS objects by default. The generic unit-test job deliberately excludes the
+    # screenshot modules.
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
-          submodules: recursive
-          fetch-depth: '0'
-          lfs: 'true'
-          android-packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       - name: Verify Paparazzi snapshots
         run: >-
           ./gradlew verifyPaparazziDebug --continue
@@ -102,10 +107,11 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
-          submodules: recursive
-          fetch-depth: '0'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       - name: Compose Desktop app jar
         run: ./gradlew :apps:jvm:assemble --build-cache --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
@@ -121,10 +127,11 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
-          submodules: recursive
-          fetch-depth: '0'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       # Kotlin/JS uses the system Node + Yarn (root build.gradle.kts disables the plugin's own
       # download, which would add a project repository under FAIL_ON_PROJECT_REPOS).
       - uses: actions/setup-node@v4
@@ -149,13 +156,13 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      # Ubuntu runners ship with the SDK, but the compile platform is not guaranteed to be
-      # present, so the packages are named explicitly.
-      - uses: sigmabeta/sage/.github/actions/setup@v3
+      # The compile platform and build tools come from SAGE's Android SDK spec (the action's
+      # default), which installs exactly what the build uses.
+      - uses: sigmabeta/sage/.github/actions/setup@v4
         with:
-          submodules: recursive
-          fetch-depth: '0'
-          android-packages: 'platform-tools platforms;android-37.0 build-tools;37.0.0'
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
       # lintRelease compiles the release graph, so running it before the APKs makes the
       # subsequent assemble steps incremental on this runner.
       - name: Android lint, benchmark test APK, debug/release APKs

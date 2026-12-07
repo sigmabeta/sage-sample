@@ -10,7 +10,7 @@ import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
-import net.sigmabeta.sage.sample.jvm.JvmBuildInfo
+import net.sigmabeta.sage.sample.jvm.DesktopBuildInfo
 import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
 import java.io.File
@@ -30,15 +30,15 @@ object JvmSampleBindings {
     @SingleIn(AppScope::class)
     fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
 
-    /** Version info shown in Settings' About section. */
+    /** Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. */
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
         isDebug = true,
-        versionName = JvmBuildInfo.versionName,
-        versionCode = 1,
-        buildTimeMs = JvmBuildInfo.buildTimeMs,
-        buildBranch = JvmBuildInfo.BUILD_BRANCH,
+        versionName = DesktopBuildInfo.VERSION_NAME,
+        versionCode = DesktopBuildInfo.VERSION_CODE,
+        buildTimeMs = DesktopBuildInfo.BUILD_TIME_MS,
+        buildBranch = DesktopBuildInfo.BUILD_BRANCH,
     )
 
     /**

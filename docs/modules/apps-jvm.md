@@ -8,22 +8,34 @@ seams.
 plugins {
     alias(libs.plugins.sage.jvm)          // Kotlin/JVM 17, detekt, ktlint
     alias(libs.plugins.sage.di)           // Metro
+    alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version
     alias(libs.plugins.compose.compiler)  // Compose codegen
     alias(libs.plugins.compose.multiplatform) // desktop application DSL
+}
+
+sageDesktopApp {
+    buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
+    fallbackBranch.set("desktop")
 }
 ```
 
 `compose.desktop.application` sets `mainClass = net.sigmabeta.sage.sample.jvm.MainKt`, package name
-`sage-sample`, version from the root project, and targets deb/rpm/msi/dmg with
-`includeAllModules = true` (Compose Desktop uses AWT/Swing, and module inference can miss
-`java.desktop`).
+`sage-sample`, and targets deb/rpm/msi/dmg with `includeAllModules = true` (Compose Desktop uses
+AWT/Swing, and module inference can miss `java.desktop`).
 
-## Build-time resource
+## Build info
 
-`generateBuildInfo` rewrites `build/generated/build-info/sample-build-info.properties` on every build
-(`outputs.upToDateWhen { false }`) with `versionName` and `buildTimeMs`. `processResources` depends on
-it, and `JvmBuildInfo` reads it into `AppInfo` for Settings' About rows. This keeps the timestamp the
-build's, not a stale cached one.
+`sage.desktop.app` generates `DesktopBuildInfo` into the main source set
+(`build/generated/desktopBuildInfo`), from git: the tag-derived version name and code (desktop
+platform digit 2), the commit's time, the branch and the short commit hash. Each field comes from
+an override (`SAGE_DESKTOP_BUILD_*` / `sage.desktop.build.*`), else git, else the fallback
+(`fallbackBranch = "desktop"` for the branch). `di/JvmSampleBindings.kt` reads it into `AppInfo` for
+Settings' About rows. The plugin also versions the jpackage tasks from the same desktop version,
+lazily; the module sets no `packageVersion`.
+
+The About rows therefore show the version the tag describes (e.g. `0.1.0.6`), the standard version
+code with the desktop digit, the **commit's** time rather than the build's, and the branch the build
+came from.
 
 ## Entry point and seams
 
@@ -33,7 +45,6 @@ build's, not a stale cached one.
 | `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). |
 | `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `JvmHatchet`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope, the string provider or analytics (the last two are `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
 | `ui/WindowDefaults.kt` | The window's default size (1000×800 dp) and its stored keys (`window.width`/`window.height`), handed to SAGE's persisted window state. |
-| `JvmBuildInfo.kt` | Reads the generated properties into version/build-time constants. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
 `metroViewModel()`, so there is no per-app copy.

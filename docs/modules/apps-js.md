@@ -39,9 +39,10 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links. |
 
-`generateWebBuildInfo` (from `sage.js.app`) writes `WebBuildInfo.kt` from `git describe` / branch / commit time into
-`build/generated/webBuildInfo` for the Settings About rows; without git it falls back to version code 1 and branch
-`web` (`sageJsApp { fallbackVersionCode; fallbackBranch }`).
+`generateWebBuildInfo` (from `sage.js.app`) writes `WebBuildInfo.kt` from the latest git tag plus branch and
+commit time into `build/generated/webBuildInfo` for the Settings About rows. The version is the same tag-derived
+name and code as Android and desktop, with the web platform digit. Without git, or with no reachable tag, it falls
+back to version code 1 and branch `web` (`sageJsApp { fallbackVersionCode; fallbackBranch }`).
 
 ## Browser URLs
 

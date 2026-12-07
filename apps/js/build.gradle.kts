@@ -11,7 +11,9 @@ plugins {
 sageJsApp {
     outputFileName = "sage-sample.js"
     buildInfoPackage = "net.sigmabeta.sage.sample.js"
-    // What the About rows show when git is unavailable (the generated file's old defaults).
+    // What the About rows show when neither git nor an override supplies a value (a build without
+    // `.git`). SAGE's defaults are 0.0.0 / 0 / "unknown"; this is the web app, and code 1 matches
+    // the Android debug fallback.
     fallbackVersionCode = 1
     fallbackBranch = "web"
 }
