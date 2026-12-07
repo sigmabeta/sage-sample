@@ -93,11 +93,13 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` is SAGE's reusable workflow, both pinned at the tag `v4`. The action checks out
-with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec by
-default. The remote build cache is passed in from the `GRADLE_CACHE_URL` repository variable
-(`cache-url`) with the `GRADLE_CACHE_USER` and `GRADLE_CACHE_PASSWORD` secrets, which also let CI
-push; without them, as in a fork's pull request, the cache is read-only.
+`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v5`. The action
+checks out with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec
+by default. `static-analysis` also runs SAGE's user-facing-string check before Gradle, so a
+user-facing message cannot come from a Kotlin literal. The remote build cache is passed in from the
+`GRADLE_CACHE_URL` repository variable (`cache-url`) with the `GRADLE_CACHE_USER` and
+`GRADLE_CACHE_PASSWORD` secrets, which also let CI push; without them, as in a fork's pull request,
+the cache is read-only.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
