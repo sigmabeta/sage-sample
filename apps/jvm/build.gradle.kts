@@ -5,28 +5,20 @@ plugins {
     alias(libs.plugins.sage.jvm)
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
+    // The desktop app module: the tag-derived version, the generated `DesktopBuildInfo` and the
+    // jpackage tasks' `packageVersion`. Only the build-info package has to be declared below.
+    alias(libs.plugins.sage.desktop.app)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
     // the JetBrains plugin supplies `compose.desktop.currentOs` and `compose.desktop.application`.
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
 }
 
-// The generated resource is regenerated for every build so its timestamp is the build's, not a
-// stale cached one. It feeds JvmBuildInfo -> AppInfo -> the Settings About rows.
-val appVersion = rootProject.version.toString()
-val generatedBuildInfoDir = layout.buildDirectory.dir("generated/build-info")
-val generateBuildInfo = tasks.register("generateBuildInfo") {
-    val outputDir = generatedBuildInfoDir
-    val versionName = appVersion
-    outputs.dir(outputDir)
-    outputs.upToDateWhen { false }
-    doLast {
-        val file = outputDir.get().file("sample-build-info.properties").asFile
-        file.parentFile.mkdirs()
-        file.writeText(
-            "versionName=$versionName\nbuildTimeMs=${System.currentTimeMillis()}\n",
-        )
-    }
+sageDesktopApp {
+    buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
+    // What the About rows show for the branch when git is unavailable. The generated values
+    // otherwise come from git: the tag-derived name and code, the commit's time and the branch.
+    fallbackBranch.set("desktop")
 }
 
 dependencies {
@@ -84,14 +76,6 @@ dependencies {
     testImplementation(libs.junit4)
 }
 
-sourceSets.main {
-    resources.srcDir(generatedBuildInfoDir)
-}
-
-tasks.named("processResources") {
-    dependsOn(generateBuildInfo)
-}
-
 compose.desktop {
     application {
         mainClass = "net.sigmabeta.sage.sample.jvm.MainKt"
@@ -99,7 +83,8 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi, TargetFormat.Dmg)
             packageName = "sage-sample"
-            packageVersion = appVersion
+            // No packageVersion: sage.desktop.app versions the jpackage tasks from the desktop
+            // version, lazily (git runs only when a packaging task needs it).
             // Bundle the full JDK runtime: the app pulls in java.desktop (Compose Desktop uses
             // AWT/Swing) and module inference can miss it, surfacing only as a runtime error.
             includeAllModules = true

@@ -11,7 +11,9 @@ plugins {
 ```
 
 `namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
-`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from the root project (`0.1.0`). `buildConfig` is enabled because Settings'
+`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
+`sage.android.app`'s tag-derived versioning: release builds get `<tag>.<commits>` and the standard
+code (platform digit 1); debug keeps code 1 and name `0.1.0`. `buildConfig` is enabled because Settings'
 About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
 generation). All build types are unminified; release is unsigned.
 
