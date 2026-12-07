@@ -2,9 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>MaxLineLength:CachedFavoritesRepositoryTest.kt$CachedFavoritesRepositoryTest$assertEquals(listOf("load user-demo", "set user-demo list-items:7 true", "set user-demo list-items:7 false"), source.calls)</ID>
-    <ID>MaxLineLength:CachedFavoritesRepositoryTest.kt$CachedFavoritesRepositoryTest$fun</ID>
-    <ID>ReturnCount:CachedFavoritesRepository.kt$CachedFavoritesRepository$private suspend fun ensureLoaded(user: User): Boolean</ID>
-    <ID>SwallowedException:CachedFavoritesRepository.kt$CachedFavoritesRepository$@Suppress("TooGenericExceptionCaught") failure: Exception</ID>
+    <ID>MaxLineLength:CachedFavoritesRepositoryTest.kt:CachedFavoritesRepositoryTest$assertEquals(listOf("load user-demo", "set user-demo list-items:7 true", "set user-demo list-items:7 false"), source.calls)</ID>
+    <ID>MaxLineLength:CachedFavoritesRepositoryTest.kt:CachedFavoritesRepositoryTest$fun</ID>
+    <ID>ReturnCount:CachedFavoritesRepository.kt:CachedFavoritesRepository$private suspend fun ensureLoaded: Boolean</ID>
+    <ID>SwallowedException:CachedFavoritesRepository.kt:CachedFavoritesRepository$@Suppress("TooGenericExceptionCaught") failure: Exception</ID>
   </CurrentIssues>
 </SmellBaseline>

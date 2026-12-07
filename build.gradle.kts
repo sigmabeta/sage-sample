@@ -6,9 +6,11 @@ plugins {
     alias(libs.plugins.android.test) apply false
     alias(libs.plugins.kotlin.jvm) apply false
     alias(libs.plugins.compose.compiler) apply false
-    // The desktop app (:apps:jvm) applies the JetBrains Compose plugin directly; declaring it here
-    // pins its version once for the build.
-    alias(libs.plugins.compose.multiplatform) apply false
+    // The Compose Multiplatform plugin is deliberately not declared here. `apply false` would put
+    // the hot-reload plugin version it prefers on the root build classpath, shadowing the newer one
+    // SAGE's conventions bring; that older version uses Gradle APIs 9.9 deprecates and 10 removes.
+    // :apps:jvm applies the alias itself, which pins the version just the same.
+
     // The SAGE base plugins (sage.android / sage.jvm / sage.kmp) apply detekt and ktlint by id.
     // Declaring them here `apply false` puts their runtime on the shared build classpath.
     alias(libs.plugins.detekt) apply false

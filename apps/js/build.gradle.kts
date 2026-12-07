@@ -64,7 +64,7 @@ kotlin {
                 implementation(libs.jetbrains.compose.ui)
 
                 // okio's JS bundle calls `require('os').tmpdir()` from a static initializer.
-                implementation(npm("os-browserify", "0.3.0"))
+                npm("os-browserify", "0.3.0")
             }
         }
     }

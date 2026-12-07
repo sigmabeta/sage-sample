@@ -107,16 +107,17 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
   (the Compose compiler and JetBrains Compose plugins); `:apps:android` applies
-  SAGE's `sage.compose.android.app` + `metro` (and `:benchmark` applies `sage.android.benchmark`); `:apps:js` applies the
-  raw KMP plugin + Compose + Metro + serialization + ktlint/detekt (single JS target);
+  SAGE's `sage.compose.android.app` + `metro` (and `:benchmark` applies `sage.android.benchmark`); `:apps:js` applies
+  SAGE's `sage.js.app` (the multiplatform plugin with a single JS target, ktlint and detekt) + Compose + Metro +
+  serialization;
   `:apps:server` applies `sage.jvm` + serialization + `application`. Add SAGE dependencies
   through `libs.sage.*`, never a local version.
 - **Lint config is required:** `detekt-config.yml` and `.editorconfig` are read by SAGE's
   convention plugins — don't delete either.
   `sage.detekt.sharedRules=true` layers SAGE's shared detekt rules under `detekt-config.yml`; findings
   that predate it live in each module's `detekt-baseline.xml` (re-record with `./gradlew detektBaseline`,
-  only deliberately). `:apps:js` uses raw detekt and is not on the shared rules until it moves to SAGE's
-  web plugin.
+  only deliberately). `:apps:js` gets detekt from `sage.js.app`, which reads only
+  `detekt-config.yml`, not the shared rules.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
   test target); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
   placeholder-art tests live in SAGE;
@@ -192,6 +193,9 @@ scripts/ci/verify.sh --web                # ...plus the browser bundle + server 
   Scope it with `--list`, `--skip-apps`, `--rerun`, or task names.
 - Heed its `WARNING:` lines: uncommitted changes or a SAGE commit that is not on a remote
   branch mean CI may not see what you tested.
+- Kotlin and Android lint warnings, and Gradle deprecations, fail the build
+  (`warningsAsErrors` and `org.gradle.warning.mode=fail` in `gradle.properties`). Fix the cause;
+  don't suppress it.
 - **CI mirrors the script; change them together.** CI has `static-analysis`, `unit-test`,
   `screenshot` (Paparazzi, LFS checkout), `android` (lint + debug/release APK), `jvm-app`
   (desktop jar), and `web` (Node 22 + Yarn 1.x, JS lint/bundle, server distribution) jobs, on

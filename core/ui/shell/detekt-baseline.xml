@@ -2,9 +2,9 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>LongMethod:SampleNavHost.kt$@OptIn(ExperimentalSharedTransitionApi::class) @Composable private fun SampleTabbedShell( tabNavigator: TabNavigator, signInGate: SampleSignInGateHolder, onOuterBack: () -&gt; Unit, onSignOut: () -&gt; Unit, )</ID>
-    <ID>MaxLineLength:SampleSignInGateHolder.kt$SampleSignInGateHolder$*</ID>
-    <ID>ReturnCount:SampleNavHost.kt$DefaultSampleShellNavigation$fun applyPendingExternalRoute()</ID>
-    <ID>ReturnCount:SampleScreens.kt$ContentDetailScreen$private fun artworkHandoff(): ArtworkHandoff?</ID>
+    <ID>LongMethod:SampleNavHost.kt:@OptIn(ExperimentalSharedTransitionApi::class) @Composable private fun SampleTabbedShell</ID>
+    <ID>MaxLineLength:SampleSignInGateHolder.kt:SampleSignInGateHolder$*</ID>
+    <ID>ReturnCount:SampleNavHost.kt:DefaultSampleShellNavigation$fun applyPendingExternalRoute</ID>
+    <ID>ReturnCount:SampleScreens.kt:ContentDetailScreen$private fun artworkHandoff: ArtworkHandoff?</ID>
   </CurrentIssues>
 </SmellBaseline>

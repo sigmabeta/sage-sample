@@ -89,14 +89,14 @@ class SettingsViewModelTest {
 
         val labels = viewModel.uiStateActual.value.listItems.filterIsInstance<LabelValueListModel>()
         assertEquals(expected, labels[1].value)
-        assertEquals(expected, (viewModel.state.value as SettingsState).buildDate)
+        assertEquals(expected, viewModel.state.value.buildDate)
     }
 
     @Test
     fun `build date is absent when the build time is unknown`() = runTest(dispatcher) {
         val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = null))
 
-        assertEquals(null, (viewModel.state.value as SettingsState).buildDate)
+        assertEquals(null, viewModel.state.value.buildDate)
     }
 
     @Test

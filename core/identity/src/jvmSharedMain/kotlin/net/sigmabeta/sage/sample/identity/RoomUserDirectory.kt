@@ -32,7 +32,9 @@ class RoomUserDirectory internal constructor(
     override suspend fun verify(username: String, password: String): User? {
         val row = users.findByUsername(username)
         if (row == null || row.kdfAlgorithm != PBKDF2_ALGORITHM) {
-            derive(password.toCharArray(), random.nextBytes(SALT_BYTES), iterations)
+            // Discarded deliberately: the derivation equalises timing, so an unknown username
+            // takes as long to reject as a wrong password.
+            val _ = derive(password.toCharArray(), random.nextBytes(SALT_BYTES), iterations)
             return null
         }
         val candidate = derive(password.toCharArray(), row.salt.fromBase64(), row.kdfIterations)
