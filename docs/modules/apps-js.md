@@ -37,10 +37,12 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 | `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). |
 | `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `ConsoleHatchet`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge` (state tag `sagesample`) over `SampleRouteUrl`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
-| `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links. |
+| `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; loads `build-info.js` before the bundle. |
 
-`generateWebBuildInfo` (from `sage.js.app`) writes `WebBuildInfo.kt` from the latest git tag plus branch and
-commit time into `build/generated/webBuildInfo` for the Settings About rows. The version is the same tag-derived
+`generateWebBuildInfo` (from `sage.js.app`) writes the build identity (latest git tag plus branch and commit
+time) for the Settings About rows into `build-info.js`, which ships next to `index.html`. The generated
+`WebBuildInfo.kt` reads it at runtime and is the same for every commit, so the compile and webpack stay cacheable.
+`checkWebIndexHtml` fails the build if `index.html` doesn't load `build-info.js` before `sage-sample.js`. The version is the same tag-derived
 name and code as Android and desktop, with the web platform digit. Without git, or with no reachable tag, it falls
 back to version code 1 and branch `web` (`sageJsApp { fallbackVersionCode; fallbackBranch }`).
 

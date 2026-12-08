@@ -22,7 +22,8 @@ because `FAIL_ON_PROJECT_REPOS` rejects its project repositories. The module onl
 | `src/jsMain/resources/index.html` | SPA shell with `<base href="/">` and the launch splash. |
 | `webpack.config.d/okio-node-polyfills.js` | `os`/`path`/`fs` fallbacks okio's JS bundle needs. |
 
-`generateWebBuildInfo` writes `WebBuildInfo.kt` (version/branch/commit/time) for Settings > About.
+`generateWebBuildInfo` writes `build-info.js` (version/branch/commit/time) for Settings > About; `index.html` loads it
+before the bundle and the generated `WebBuildInfo` reads it at runtime.
 
 ## Tests
 
