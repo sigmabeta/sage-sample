@@ -22,7 +22,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
 }
 
-// Versions come from git tags through SAGE (see "App versioning" in sage/README.md); the root sets none.
+// Versions come from git tags through SAGE (see sage/docs/app-versioning.md); the root sets none.
 
 // Use the system Node + Yarn (Node 22 and Yarn 1.x are required) instead of letting Kotlin's JS
 // plugin download its own: the download adds project-level nodejs.org / yarnpkg repositories, which
