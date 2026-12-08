@@ -3,7 +3,7 @@
 One page per Gradle module in this repository. Each page covers the module's job, how it is built,
 what it depends on and why, the key types it exposes, and what its tests pin down. For the
 end-to-end architecture (navigation, screens, DI, layouts) see
-[`README.md`](../../README.md); for review-time rules see
+[`architecture.md`](../architecture.md); for review-time rules see
 [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md).
 
 The build is a **Gradle composite build**: `settings.gradle.kts` includes `sage/`,
@@ -60,8 +60,8 @@ supplies only the sample's Scenarios. See [`:benchmark`](benchmark.md).
 
 The root project (`build.gradle.kts`) has no sources. It declares the plugins SAGE's convention
 plugins apply by id with `apply false`, so their runtime is on the shared build classpath. It sets no
-version: every app's version comes from the latest git tag through SAGE (see "App versioning" in
-`sage/README.md`).
+version: every app's version comes from the latest git tag through SAGE (see
+`sage/docs/app-versioning.md`).
 
 ## Dependency shape
 

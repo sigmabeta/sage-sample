@@ -1,8 +1,8 @@
 # AGENTS.md — SAGE Sample orientation
 
-Orientation for coding agents. **Architecture lives in [`README.md`](README.md)** — its
+Orientation for coding agents. **Architecture lives in [`docs/architecture.md`](docs/architecture.md)** — its
 "How the wiring works", "Screens", "Navigation" and "Layout" sections. This file is the
-agent-only guardrails and pointers; prefer a pointer over repeating the README.
+agent-only guardrails and pointers; prefer a pointer over repeating it.
 
 ## What this repo is
 
@@ -25,9 +25,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 
 ## Read before changing behaviour
 
-- [`README.md § How the wiring works`](README.md#how-the-wiring-works) — Metro DI, screens as
+- [`docs/architecture.md § How the wiring works`](docs/architecture.md#how-the-wiring-works) — Metro DI, screens as
   ViewModels, Voyager navigation, the composite build, the version catalog.
-- [`README.md § Screens`](README.md#screens) — feature-owns-state / app-owns-rendering, text
+- [`docs/architecture.md § Screens`](docs/architecture.md#screens) — feature-owns-state / app-owns-rendering, text
   ids, list-versus-grid selection.
 - [`CODING_STANDARDS.md`](CODING_STANDARDS.md) — the review-time rules for closed-set tests,
   intent mapping, and text ownership.
@@ -243,7 +243,7 @@ Don't `git commit` or `git push` unless explicitly asked.
 
 ## Layout
 
-See [`README.md § Layout`](README.md#layout) for the file-by-file map. Top level: `apps/android/`
+See [`docs/architecture.md § Layout`](docs/architecture.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
 macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/` (sample-owned
 rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
