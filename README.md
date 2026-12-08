@@ -43,5 +43,15 @@ cd sage-sample
 If you cloned without `--recurse-submodules`, run `git submodule update --init --recursive` first.
 `./gradlew build` compiles everything and runs the checks.
 
-[Development](docs/development.md) covers verification, screenshots, benchmarks and updating SAGE.
-[Architecture](docs/architecture.md) explains how the app is put together on SAGE.
+## Documentation
+
+| Document | Covers |
+|----------|--------|
+| [Development](docs/development.md) | Setup, deep links, the server, versions, verification and updating SAGE |
+| [Architecture](docs/architecture.md) | How the app is put together on SAGE: layout, wiring, screens, navigation |
+| [Module reference](docs/modules/README.md) | One page per Gradle module |
+| [Benchmarks](benchmark/README.md) | Device scroll and startup benchmarks |
+| [UI tests](uitest/README.md) | UI specs that run on the desktop and on a device |
+| [Decisions](docs/adr/) | Architecture decision records |
+| [Glossary](GLOSSARY.md) | The terms the code and docs use |
+| [Coding standards](CODING_STANDARDS.md) | Review-time rules |
