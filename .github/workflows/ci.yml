@@ -7,8 +7,8 @@ name: CI
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
 # static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v6. The action
 # checks out with full history, tags and submodules, fetches LFS objects and installs SAGE's Android
-# SDK spec by default; only the remote build cache's URL and credentials, the key that encrypts the
-# carried configuration cache, are per app.
+# SDK spec by default; only the remote build cache's URL and credentials and the key that encrypts
+# the carried configuration cache are per app.
 
 on:
   pull_request:
