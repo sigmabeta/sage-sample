@@ -31,14 +31,21 @@ override the listen address. A production distribution is
 
 ## Versions
 
-Every app's version comes from the latest git tag, through SAGE, with nothing to set in Gradle: the
-name is `<tag>.<commits since the tag>` and the code is SAGE's standard layout with a platform digit
-(Android 1, desktop 2, web 3). A release Android build with no reachable tag fails; desktop and web
-builds fall back with a warning. Release from a clone with full history and tags — CI's setup
-action checks out with `fetch-depth: 0` — and tag the commit before shipping.
+Desktop and web builds take their version from the latest git tag, through SAGE, with nothing to
+set in Gradle: the name is `<tag>.<commits since the tag>` and the code is SAGE's standard layout
+with a platform digit (desktop 2, web 3). With no reachable tag they fall back to code 0 with a
+warning.
 
-Android gets it from `sage.android.app`, the browser app from `sage.js.app`, and the desktop app
-from `sage.desktop.app` (which generates `DesktopBuildInfo` and versions the jpackage tasks). See SAGE's
+Android is synthetic by default: every variant, debug included, is `0.0.0-dev` (code 1), so R8 and
+lint-vital hit the build cache on every commit. A workflow that publishes a release sets
+`SAGE_RELEASE: 'true'` at its top level, and release variants then take the same tag-derived version
+with the Android digit (1); a release build with no reachable tag fails. This app has no release
+workflow yet, so its CI build is `0.0.0-dev`.
+
+Release from a clone with full history and tags — CI's setup action checks out with
+`fetch-depth: 0` — and tag the commit before shipping. Android gets its version from
+`sage.android.app`, the browser app from `sage.js.app`, and the desktop app from `sage.desktop.app`
+(which generates `DesktopBuildInfo` and versions the jpackage tasks). See SAGE's
 `sage/docs/app-versioning.md` and the `sage.desktop.app` section of `sage/docs/convention-plugins.md`.
 
 ## Verification
@@ -56,13 +63,14 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v5`. The action
+`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v6`. The action
 checks out with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec
 by default. `static-analysis` also runs SAGE's user-facing-string check before Gradle, so a
 user-facing message cannot come from a Kotlin literal. The remote build cache is passed in from the
 `GRADLE_CACHE_URL` repository variable (`cache-url`) with the `GRADLE_CACHE_USER` and
 `GRADLE_CACHE_PASSWORD` secrets, which also let CI push; without them, as in a fork's pull request,
-the cache is read-only.
+the cache is read-only. Every Gradle step also gets `GRADLE_ENCRYPTION_KEY`, which encrypts the
+configuration cache that CI stores and restores between runs.
 Reports, JUnit XML, the desktop JVM jar, Paparazzi diff images, and the APKs are uploaded as
 workflow artifacts.
 
