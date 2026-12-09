@@ -5,9 +5,10 @@ name: CI
 # release build type has no signing config, so a tag could only publish an unsigned APK.
 #
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
-# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v5. The action
+# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v6. The action
 # checks out with full history, tags and submodules, fetches LFS objects and installs SAGE's Android
-# SDK spec by default; only the remote build cache's URL and credentials are per app.
+# SDK spec by default; only the remote build cache's URL and credentials and the key that encrypts
+# the carried configuration cache are per app.
 
 on:
   pull_request:
@@ -31,7 +32,7 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v5
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v6
     with:
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
@@ -40,16 +41,18 @@ jobs:
     secrets:
       cache-user: ${{ secrets.GRADLE_CACHE_USER }}
       cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
   unit-test:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v5
+      - uses: sigmabeta/sage/.github/actions/setup@v6
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Unit tests (app, feature modules, shared KMP)
         run: >-
           ./gradlew test
@@ -89,11 +92,12 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v5
+      - uses: sigmabeta/sage/.github/actions/setup@v6
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Verify Paparazzi snapshots
         run: >-
           ./gradlew verifyPaparazziDebug --continue
@@ -109,11 +113,12 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v5
+      - uses: sigmabeta/sage/.github/actions/setup@v6
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       - name: Compose Desktop app jar
         run: ./gradlew :apps:jvm:assemble --build-cache --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
@@ -132,13 +137,14 @@ jobs:
     needs: static-analysis
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/web.yml@v5
+    uses: sigmabeta/sage/.github/workflows/web.yml@v6
     with:
       gradle-tasks: :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
     secrets:
       cache-user: ${{ secrets.GRADLE_CACHE_USER }}
       cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
   android:
     needs: static-analysis
@@ -146,11 +152,12 @@ jobs:
     steps:
       # The compile platform and build tools come from SAGE's Android SDK spec (the action's
       # default), which installs exactly what the build uses.
-      - uses: sigmabeta/sage/.github/actions/setup@v5
+      - uses: sigmabeta/sage/.github/actions/setup@v6
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
           cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       # lintRelease compiles the release graph, so running it before the APKs makes the
       # subsequent assemble steps incremental on this runner.
       - name: Android lint, benchmark test APK, debug/release APKs
