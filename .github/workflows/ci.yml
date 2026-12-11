@@ -32,7 +32,7 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v9
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v10
     with:
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
@@ -48,7 +48,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -95,7 +95,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -116,7 +116,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -142,7 +142,7 @@ jobs:
     needs: static-analysis
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/web.yml@v9
+    uses: sigmabeta/sage/.github/workflows/web.yml@v10
     with:
       gradle-tasks: :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -158,7 +158,7 @@ jobs:
     steps:
       # The compile platform and build tools come from SAGE's Android SDK spec (the action's
       # default), which installs exactly what the build uses.
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
