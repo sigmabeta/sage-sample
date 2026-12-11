@@ -102,6 +102,10 @@ jobs:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           lfs: 'false'
+          # The desktop .msi needs no Android SDK packages, and the setup action cannot find the
+          # Windows image's `sdkmanager.bat` under the SDK root. The runner's preinstalled SDK root
+          # is enough for Gradle's configuration.
+          android-packages: ''
       # jpackage's .msi step shells out to WiX v3, which windows-latest preinstalls (the choco
       # package tracks v3.x), so the install is a safety net for images that drop it: an unpinned
       # install skips when the same or a newer version is present. Exporting WIX_PATH is not a
