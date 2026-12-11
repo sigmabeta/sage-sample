@@ -1,0 +1,10 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LongMethod:SampleServer.kt:fun Application.configureSampleServer</ID>
+    <ID>MaxLineLength:SampleServer.kt:*</ID>
+    <ID>MaxLineLength:SampleServerTest.kt:SampleServerTest$val known = json(client.get("/api/content?id=list-items:7") { withSession(cookie) }.bodyAsText()).jsonObject["detail"]</ID>
+    <ID>ReturnCount:FavoritesRoutes.kt:private suspend fun io.ktor.server.application.ApplicationCall.favoriteContentIdOrRespond: String?</ID>
+  </CurrentIssues>
+</SmellBaseline>

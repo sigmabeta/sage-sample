@@ -1,0 +1,187 @@
+name: CI
+
+# Push / PR checks for every branch. The jobs mirror scripts/ci/verify.sh, which runs the same
+# Gradle tasks sequentially on a developer machine. Nothing here publishes: a release is cut by
+# cut-release.yml, built and published by release.yml, and the nightly by nightly.yml (the process
+# is sage/docs/releasing.md).
+#
+# Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
+# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v13. The action
+# checks out with full history, tags and submodules and installs SAGE's Android SDK spec by default;
+# only the screenshot job fetches LFS objects, and only the remote build cache's URL and credentials
+# and the key that encrypts the carried configuration cache are per app.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A push to a long-lived branch is a merged PR; it always finishes: its result is the record for that commit
+  # (and it writes the Gradle cache).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  static-analysis:
+    # Cheapest feedback first, and the gate for the two compile-heavy jobs below: a style or
+    # detekt break fails here before a runner spends minutes compiling the app. The steps live in
+    # SAGE's shared workflow, pinned at a tag.
+    permissions:
+      contents: read
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v13
+    with:
+      cache-url: ${{ vars.GRADLE_CACHE_URL }}
+      if-no-files-found: ignore
+      lfs: 'false'
+      # A user-facing SAGE event must take its text from a string resource, never a Kotlin literal.
+      pre-script: sage/scripts/check-user-facing-strings.sh --string-id-type SampleStringId
+    secrets:
+      cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+      cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  unit-test:
+    needs: static-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # No Paparazzi goldens here.
+          lfs: 'false'
+      - name: Unit tests (app, feature modules, shared KMP)
+        run: >-
+          ./gradlew test
+          -x :features:browse:screenshot:test
+          -x :features:contentdetail:screenshot:test
+          -x :features:home:screenshot:test
+          -x :features:listitems:screenshot:test
+          -x :features:search:screenshot:test
+          -x :features:login:screenshot:test
+          -x :features:settings:screenshot:test
+          :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest
+          :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest
+          :core:repository:remote:jvmTest
+          :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest
+          :core:ui:shell:jvmTest
+          :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest
+          :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest
+          :features:settings:jvmTest
+          :uitest:jvmTest
+          :sage:testing:perfbench-core:jvmTest
+          :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest
+          :apps:server:test --continue
+          --build-cache --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-test-results
+          path: |
+            **/build/test-results/**/TEST-*.xml
+            uitest/build/uitest-failures/
+          if-no-files-found: ignore
+
+  screenshot:
+    # Paparazzi verifies the committed LFS goldens, so this checkout needs them; the setup action
+    # fetches LFS objects by default. The generic unit-test job deliberately excludes the
+    # screenshot modules.
+    needs: static-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+      - name: Verify Paparazzi snapshots
+        run: >-
+          ./gradlew verifyPaparazziDebug --continue
+          --build-cache --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paparazzi-diffs
+          path: '**/build/paparazzi/**'
+          if-no-files-found: ignore
+
+  jvm-app:
+    needs: static-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # No Paparazzi goldens here.
+          lfs: 'false'
+      - name: Compose Desktop app jar
+        run: ./gradlew :apps:jvm:assemble --build-cache --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jvm-app
+          path: 'apps/jvm/build/libs/**'
+          if-no-files-found: ignore
+
+  web:
+    # Browser client + the Ktor server distribution that ships it, built by SAGE's reusable web
+    # workflow: the same setup as static-analysis, Node and Yarn, one host build of the bundle and
+    # the distribution, then its upload. The build runs behind -Psage.js=true, which is why it is a
+    # separate job: ordinary Android/JVM jobs never configure Kotlin/JS. No image: the sample has no
+    # Dockerfile, so every image-* input is left unset.
+    needs: static-analysis
+    permissions:
+      contents: read
+    uses: sigmabeta/sage/.github/workflows/web.yml@v13
+    with:
+      gradle-tasks: :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist
+      cache-url: ${{ vars.GRADLE_CACHE_URL }}
+      lfs: 'false'
+    secrets:
+      cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+      cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+      cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  android:
+    needs: static-analysis
+    runs-on: ubuntu-latest
+    steps:
+      # The compile platform and build tools come from SAGE's Android SDK spec (the action's
+      # default), which installs exactly what the build uses.
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          cache-user: ${{ secrets.GRADLE_CACHE_USER }}
+          cache-password: ${{ secrets.GRADLE_CACHE_PASSWORD }}
+          cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+          # No Paparazzi goldens here.
+          lfs: 'false'
+      # lintRelease compiles the release graph, so running it before the APKs makes the
+      # subsequent assemble steps incremental on this runner.
+      - name: Android lint, benchmark test APK, debug/release APKs
+        run: >-
+          ./gradlew :apps:android:lintRelease :benchmark:compileBenchmarkKotlin
+          :apps:android:assembleDebug :apps:android:assembleRelease
+          --build-cache --no-daemon --max-workers=4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-lint-report
+          path: 'apps/android/build/reports/**'
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: 'apps/android/build/outputs/apk/**/*.apk'
+          if-no-files-found: ignore

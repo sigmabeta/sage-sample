@@ -1,0 +1,7 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>MaxLineLength:LoginViewModelTest.kt:LoginViewModelTest$listOf(TextFieldListModel::class, TextFieldListModel::class, ButtonListModel::class, FormMessageListModel::class)</ID>
+  </CurrentIssues>
+</SmellBaseline>

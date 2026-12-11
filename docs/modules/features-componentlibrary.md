@@ -1,0 +1,49 @@
+# `:features:componentlibrary`
+
+The Component Library screen: SAGE's `:common:ui:component-library` gallery, wired in as the
+reference integration. It is a debug tool reached from Settings' Developer section; the sample has
+no debug gate, so it is always available.
+
+```kotlin
+plugins {
+    alias(libs.plugins.sage.kmp)
+    alias(libs.plugins.sage.kmp.js)
+    alias(libs.plugins.metro)
+}
+```
+
+## State and rows
+
+The state is SAGE's `ComponentLibraryState(config, titleOf, extraRowsOf)`; the sample builds it with
+`sampleComponentLibraryState(config)` (`SampleComponentLibrary.kt`):
+
+- `titleOf` is `NAV_COMPONENT_LIBRARY` with back shown.
+- `extraRowsOf` is `sampleFormRows`. SAGE's state compares both functions by reference, so each is held
+  in one property and every state shares it.
+- SAGE's state reports the layout's column type and returns `componentLibraryItems(config, extras)`.
+
+`sampleFormRows` adds one of each sample-owned form row from `:core:ui:components:models`
+(`TextFieldListModel`, `ButtonListModel`, and `FormMessageListModel` in both tones), with text from
+existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide with the catalog's. They render through
+`SampleRenderers.contentFor`, which `ComponentLibraryHost` preserves.
+
+## View model
+
+`ComponentLibraryViewModel` extends SAGE's `ComponentLibraryViewModel(stringProvider, opening)`, which
+forwards every `ComponentLibraryAction` to `ComponentLibraryConfig.reduce` and ignores everything else.
+The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and the dispatcher and
+simulated-delay wiring that `SampleListViewModel` gives the other screens (repeated here, since SAGE's
+view model is the base class). It exposes no style flow: the live style rides in the list as SAGE's
+invisible `ComponentLibraryStyleListModel` carrier row, which the screen's host reads back from
+`uiStateActual.listItems`.
+
+## In the shell
+
+`ComponentLibraryScreen` (in `:core:ui:shell`) resolves the view model, collects `uiStateActual`, and wraps
+`SampleListScreen` in `ComponentLibraryHost(state.listItems)`. `SampleDestination.COMPONENT_LIBRARY` is
+non-top-level, so `navActionFor` pushes it onto the active tab.
+
+## Tests
+
+`ComponentLibraryStateTest` (column type per layout, title, form rows, unique `dataId`s with the
+extras, shared function references) and `ComponentLibraryViewModelTest` (actions reach the config, the carried style and the rows).

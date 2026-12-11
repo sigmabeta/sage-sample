@@ -1,0 +1,12 @@
+plugins {
+    alias(libs.plugins.sage.screenshot)
+}
+
+sageScreenshot {
+    previews(projects.core.ui.previews)
+    // Fixtures resolve any literal text through the shared provider rather than an app-side map.
+    implementation(
+        projects.core.strings.real,
+        projects.features.login,
+    )
+}

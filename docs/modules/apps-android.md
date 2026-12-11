@@ -1,0 +1,121 @@
+# `:apps:android`
+
+The Android application: entry point, Metro app graph and Android platform seams. The Compose/
+Voyager shell itself is shared with the desktop app in `:core:ui:shell`.
+
+```kotlin
+plugins {
+    alias(libs.plugins.sage.compose.android.app)   // application, Compose, SDK levels, detekt, ktlint
+    alias(libs.plugins.sage.app.versioning)        // the build's versioning mode, for the nightly label
+    alias(libs.plugins.metro)
+}
+```
+
+`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
+`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
+`sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
+standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
+other build is `0.0.0-dev` with code 1. `buildConfig` is enabled because Settings'
+About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
+generation). All build types are unminified.
+
+Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from
+`SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
+[Development § Releasing](../development.md#releasing)); with no passwords the release APK is
+unsigned. `checkReleaseSigningForRelease`, which the release variant's `preReleaseBuild` depends on,
+fails a release or nightly build instead. The manifest's label is the placeholder `appLabel`, which
+is `@string/app_name` except in a nightly, where it is "SAGE Sample Nightly".
+
+A third build type, `benchmark`, extends `release`, is non-debuggable + profileable, and sets
+`BuildConfig.BENCHMARK = true`. The `:benchmark` test APK instruments it; only that variant wires
+`LocalFirstContentReporter` to `Activity.reportFullyDrawn()` (once per Activity, through SAGE's
+`:android:first-content` `firstContentReporter`), so the startup macrobenchmark can
+measure first content without production paying for the callback.
+
+The same variant is the only one that can start Signed in. `src/benchmark` holds `BenchmarkSignIn`,
+which turns the launch extra `sagesample.benchmark.signIn=<demo username>` into a real Sign in
+through `IdentityRepository` (a Session, not a gate bypass). While that Sign in runs, the gate sees
+`Checking` rather than `SignedOut` (the hook's `gatedIdentity`, which `MainActivity` passes to
+`SampleApp`), so a measured launch never draws Login. Debug and release get a
+no-op `BenchmarkLaunchHook` from `src/nonBenchmark`; their unit tests (`NoBenchmarkHookTest`) assert
+the hook's class is absent, and the benchmark test pins its name.
+
+## Entry points
+
+| File | Role |
+|---|---|
+| `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
+| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
+| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+
+Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
+`metroViewModel()`, so there is no per-app copy.
+
+## UI shell
+
+`MainActivity` installs the graph's `MetroViewModelFactory` and `StringProvider`, then calls the
+shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
+
+| Seam | Android value |
+|---|---|
+| `platformBack` | `AndroidPlatformBack` (`ui/AndroidPlatformBack.kt`), an `androidx.activity.compose.BackHandler`. |
+| `interFontFamily` | the three Inter OTF weights from `res/font`. |
+| `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
+| `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents — a per-Activity source stops an outgoing shell consuming the next launch's route. |
+| `onOuterBack` | `finish()`. |
+
+Deep links: the manifest claims the `sagesample` scheme (`singleTop`, so a link tapped while the
+shell is on top arrives in `onNewIntent`). `MainActivity` decodes `intent.dataString` with
+`:core:nav`'s `SampleDeepLink` and offers it to the app-scoped `MutableSampleDeepLinkSource`; the
+shell applies it through the same external-navigation path as a browser URL and consumes it. A
+recreated activity only re-offers the link when `savedInstanceState` is null, so rotation does not
+reset the stack.
+
+```sh
+adb shell am start -a android.intent.action.VIEW \
+  -d "sagesample://browse/list-items" net.sigmabeta.sage.sample
+```
+
+The destinations, route mapping, Back policy, layout selection, chrome derivation and screen keys
+live in `:core:nav`; the screens, tabs and nav host live in `:core:ui:shell`. The app keeps no
+navigation code of its own.
+
+Navigation facts worth knowing:
+
+- Popping the tab root pops the shell (Android finishes the activity).
+- Search hides the top bar; `SampleNavHost` resets chrome on every route change, so Search does not
+  restore it on disposal.
+- `ContentDetailScreen` keys its Voyager screen with `:core:nav`'s `contentDetailScreenKey`, so each
+  ID gets its own view model and load.
+- Layout is derived by SAGE's `AdaptiveListScreen`: `ColumnType.One` or at most one computed column renders
+  `ListScreen`; more columns renders `GridScreen` (staggered when the column type asks).
+
+## Dependencies
+
+`:core:ui:shell` (which re-exports the six feature modules, `:core:nav`, `:core:models:api`,
+`:core:strings:api`, `:core:viewmodel`, `:core:settings`, `:core:ui:components:api`,
+`:core:ui:theme:api` and `:common:images-coil` ), plus the in-process data source
+`:core:repository:demo` (its Metro bindings supply every `*Repository`) and the Android seams this
+module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
+`:common:images-coil` (SAGE),
+`metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
+Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
+Coil core.
+
+## Tests
+
+The Android module has no unit tests of its own: the shared chrome and tab tests moved to
+`:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
+`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
+`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in
+`:core:nav`.
+
+## Verify
+
+```sh
+./gradlew :apps:android:assembleDebug
+./gradlew :apps:android:lintRelease :apps:android:assembleRelease
+```
+
+Do not boot an AVD; hand device testing to the user. The release APK needs signing before install.

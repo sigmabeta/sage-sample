@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ReturnCount:RoomSessionStore.kt:RoomSessionStore$override suspend fun lookup: Session?</ID>
+    <ID>ReturnCount:SignInLimiter.kt:SignInLimiter$private fun MutableMap&lt;String, ArrayDeque&lt;Instant&gt;&gt;.waitFor: Duration?</ID>
+    <ID>ReturnCount:SignInService.kt:SignInService$suspend fun signIn: SignInResult</ID>
+  </CurrentIssues>
+</SmellBaseline>

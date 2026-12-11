@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The only Android-owned string: the manifest label. Every user-visible string the app
+         renders lives in :core:strings:real. -->
+    <string name="app_name">SAGE Sample</string>
+</resources>

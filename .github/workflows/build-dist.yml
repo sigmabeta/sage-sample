@@ -1,0 +1,173 @@
+name: Build the distributions
+
+# Reusable, called by release.yml and nightly.yml: the four builds that produce the APKs and
+# installers a release or a nightly publishes. The caller names the mode and the build's identity;
+# the artifacts are `release-android` … `nightly-macos`, and the files are
+# `sage-sample-<version>-<arch>.<ext>` (`sage-sample-nightly-<date>-…` for a nightly).
+#
+# The files are renamed from what the tools write because jpackage names installers by the numeric
+# package version (`sage-sample_26.12.10-1_amd64.deb`), not by the build's identity. The APKs keep
+# `collectReleaseApks`' names, `sage-sample-<versionName>-<abi>.apk`: that name already carries the
+# identity, which is the tag in a release and the date in a nightly.
+#
+# The versioning switch comes from `mode`, not from the caller's env: a called workflow does not
+# inherit it. `SAGE_RELEASE` is on only when it is exactly `true`, and a blank `SAGE_NIGHTLY_DATE`
+# is "unset", so each mode leaves the other switch empty.
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "release or nightly: the versioning switch the build takes, and the artifacts' prefix."
+        type: string
+        required: true
+      version:
+        description: "The build's identity: the release's X.Y.Z tag, or the nightly's YYMMDD date."
+        type: string
+        required: true
+      ref:
+        description: The commit or ref to build. Empty builds the caller's own.
+        type: string
+        default: ''
+    secrets:
+      keystore-password:
+        description: The release keystore's password. Without it a build here fails (the APK is signed).
+        required: false
+      key-password:
+        description: The release key's password. Without it a build here fails (the APK is signed).
+        required: false
+
+env:
+  SAGE_RELEASE: ${{ inputs.mode == 'release' && 'true' || '' }}
+  SAGE_NIGHTLY_DATE: ${{ inputs.mode == 'nightly' && inputs.version || '' }}
+  # The name every file below takes: the release's tag, or `nightly-<date>`.
+  DIST_NAME: ${{ inputs.mode == 'nightly' && format('sage-sample-nightly-{0}', inputs.version) || format('sage-sample-{0}', inputs.version) }}
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      # The keystore itself is committed (apps/android/sage-sample-release.jks); only these are
+      # secrets. `checkReleaseSigningForRelease` fails the build when they are empty.
+      SAMPLE_KEYSTORE_PASSWORD: ${{ secrets.keystore-password }}
+      SAMPLE_KEY_PASSWORD: ${{ secrets.key-password }}
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          ref: ${{ inputs.ref }}
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          lfs: 'false'
+      - name: Build the signed release APKs
+        run: ./gradlew :apps:android:collectReleaseApks --build-cache --no-daemon --max-workers=4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode }}-android
+          # APKs are zip-based and already compressed.
+          compression-level: 0
+          # The directory also holds the R8 mapping (`…-mapping.txt.gz`) when the release is minified,
+          # which is what retraces an obfuscated crash report from this build.
+          path: apps/android/build/outputs/release-apks/
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          ref: ${{ inputs.ref }}
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          lfs: 'false'
+      # fakeroot and binutils are what jpackage's .deb step needs; Temurin 21 already ships jpackage.
+      - name: Install the .deb toolchain
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
+      - name: Build the .deb
+        run: ./gradlew :apps:jvm:packageDeb --build-cache --no-daemon --max-workers=4
+      - name: Name the installer
+        run: |
+          d=apps/jvm/build/compose/binaries/main/deb
+          mv "$d"/*.deb "$d/${DIST_NAME}-amd64.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode }}-linux
+          compression-level: 0
+          path: apps/jvm/build/compose/binaries/main/deb/*.deb
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          ref: ${{ inputs.ref }}
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          lfs: 'false'
+      # jpackage's .msi step shells out to WiX v3, which windows-latest preinstalls (the choco
+      # package tracks v3.x), so the install is a safety net for images that drop it: an unpinned
+      # install skips when the same or a newer version is present. Exporting WIX_PATH is not a
+      # safety net: without it Compose reaches into the root project's layout to find WiX, which
+      # Isolated Projects refuses.
+      - name: Ensure WiX Toolset (v3) and expose WIX_PATH to Compose
+        shell: pwsh
+        run: |
+          choco install wixtoolset -y --no-progress
+          $candidates = @()
+          if ($env:WIX) {
+            $candidates += (Join-Path $env:WIX 'candle.exe')
+            $candidates += (Join-Path $env:WIX 'bin\candle.exe')
+          }
+          $candidates += "${env:ProgramFiles(x86)}\WiX Toolset v3*\bin\candle.exe"
+          $candidates += "$env:ProgramFiles\WiX Toolset v3*\bin\candle.exe"
+          $candle = $candidates |
+            ForEach-Object { Get-Item $_ -ErrorAction SilentlyContinue } |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $candle) {
+            $cmd = Get-Command candle.exe -ErrorAction SilentlyContinue
+            if ($cmd) { $candle = $cmd.Source }
+          }
+          if (-not $candle) { throw "WiX v3 candle.exe not found; cannot package the .msi" }
+          $wixBin = Split-Path $candle -Parent
+          "WIX_PATH=$wixBin" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "WiX bin: $wixBin"
+      - name: Build the .msi
+        shell: bash
+        run: ./gradlew :apps:jvm:packageMsi --build-cache --no-daemon --max-workers=4
+      - name: Name the installer
+        shell: bash
+        run: |
+          d=apps/jvm/build/compose/binaries/main/msi
+          mv "$d"/*.msi "$d/${DIST_NAME}-x64.msi"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode }}-windows
+          compression-level: 0
+          path: apps/jvm/build/compose/binaries/main/msi/*.msi
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: sigmabeta/sage/.github/actions/setup@v13
+        with:
+          ref: ${{ inputs.ref }}
+          cache-url: ${{ vars.GRADLE_CACHE_URL }}
+          lfs: 'false'
+      # The .dmg ships unsigned: there is no Developer ID certificate or notarization, so Gatekeeper
+      # warns on the first launch. macos-latest is Apple Silicon, so the .dmg is arm64.
+      - name: Build the .dmg
+        run: ./gradlew :apps:jvm:packageDmg --build-cache --no-daemon --max-workers=4
+      # jpackage writes its real error to a log file rather than stdout; surface it so a failure here
+      # is diagnosable.
+      - name: Show jpackage logs on failure
+        if: failure()
+        run: |
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      - name: Name the installer
+        run: |
+          d=apps/jvm/build/compose/binaries/main/dmg
+          mv "$d"/*.dmg "$d/${DIST_NAME}-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.mode }}-macos
+          compression-level: 0
+          path: apps/jvm/build/compose/binaries/main/dmg/*.dmg

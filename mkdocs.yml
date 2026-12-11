@@ -1,0 +1,97 @@
+site_name: SAGE Sample
+site_url: https://sigmabeta.github.io/sage-sample/
+site_description: "The reference app for SAGE: one Kotlin Multiplatform codebase with a shared Compose UI on Android, desktop and the web."
+site_author: sigmabeta
+repo_name: sage-sample
+repo_url: https://github.com/sigmabeta/sage-sample
+edit_uri: edit/main/docs/
+
+copyright: 'Copyright &copy; 2026 sigmabeta'
+
+# docs/ is the MkDocs site source (the default docs_dir). The project docs that also live there
+# (architecture, development, module reference, ADRs, agent docs) link into the rest of the repo, so
+# they are read on GitHub, not published, and are excluded below. The site links to them instead.
+exclude_docs: |
+  adr/
+  agents/
+  modules/
+  architecture.md
+  development.md
+
+theme:
+  name: 'material'
+  favicon: assets/app-logo.svg
+  logo: assets/app-logo.svg
+  palette:
+    - media: '(prefers-color-scheme)'
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: '(prefers-color-scheme: light)'
+      scheme: default
+      primary: 'white'
+      accent: 'cyan'
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: '(prefers-color-scheme: dark)'
+      scheme: slate
+      primary: 'black'
+      accent: 'cyan'
+      toggle:
+        icon: material/brightness-4
+        name: Switch to system preference
+  font:
+    text: 'Inter'
+    code: 'Fira Code'
+  features:
+    - content.code.copy
+    - content.code.select
+    - navigation.tabs
+    - navigation.footer
+    - navigation.top
+    - search.highlight
+    - search.suggest
+
+extra_css:
+  - assets/extra.css
+
+plugins:
+  - search
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/sigmabeta/sage-sample
+
+markdown_extensions:
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.betterem:
+      smart_enable: all
+  - pymdownx.caret
+  - pymdownx.inlinehilite
+  - pymdownx.magiclink
+  - pymdownx.superfences
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - admonition
+  - attr_list
+  - md_in_html
+
+nav:
+  - 'Home': index.md
+  - 'Run it': run.md
+  # Generated at build time from the GitHub releases by scripts/ci/gen-download-page.sh, so it is
+  # never committed (see .gitignore); pages.yml writes it before mkdocs runs.
+  - 'Download': download.md
+  # The architecture docs are not under docs_dir, so link the authoritative repo files.
+  - 'Architecture': https://github.com/sigmabeta/sage-sample/blob/main/docs/architecture.md
+  - 'Modules': https://github.com/sigmabeta/sage-sample/blob/main/docs/modules/README.md
+  - 'SAGE': https://github.com/sigmabeta/sage

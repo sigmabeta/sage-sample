@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from the two-layer app icon SVG (Background / Content layers), with the content scaled to 2/3 about the centre so the 72dp launcher-visible area matches the original square icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="135.46666"
+    android:viewportHeight="135.46666">
+    <path android:pathData="M0,0H135.46666V135.46666H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="135.46666"
+                android:startY="19.75556"
+                android:endX="0"
+                android:endY="135.46667"
+                android:startColor="#006080"
+                android:endColor="#00384B" />
+        </aapt:attr>
+    </path>
+</vector>

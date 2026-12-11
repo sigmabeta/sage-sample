@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#
+# device-startup.sh — run the on-device startup benchmark and report what it measured.
+#
+# The startup axis: cold and warm launch time to first content, measured with a macrobenchmark.
+# The flow (devices, results, exit codes, options) is SAGE's shared device script:
+# sage/testing/perfbench/scripts/device-common.sh. This wrapper names only what is the sample's —
+# the axis and its test class; the app root, benchmark task and result directory are its defaults.
+#
+# Runs on every attached device.
+#
+# Usage:
+#   scripts/benchmark/device-startup.sh [--scenario <id>] [--iterations <n>]
+set -uo pipefail
+AXIS="startup"
+TEST_CLASS="net.sigmabeta.sage.sample.benchmark.StartupBenchmark"
+source "${BASH_SOURCE[0]%/*}/../../sage/testing/perfbench/scripts/device-common.sh"
+benchmark_device_main "$@"
