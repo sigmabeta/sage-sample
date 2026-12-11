@@ -32,7 +32,8 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 # The stub `gh api <path> --jq <filter>`: the fixture named after the path's last segment, filtered
-# by the real jq. No fixture is a 404, which is what gh reports for a release that does not exist.
+# by the real jq. A missing fixture is a 404, which is what gh reports for a release that does not
+# exist, body and all.
 mkdir -p "$APP_TEST_TMP/bin"
 cat >"$APP_TEST_TMP/bin/gh" <<'STUB'
 #!/usr/bin/env bash
@@ -46,7 +47,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 file="$STUB_FIXTURES/${path##*/}.json"
-[ -f "$file" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
+# A 404 as gh does it: the JSON body on stdout, a non-zero status, nothing on stderr. A reader that
+# keeps stdout after a failure therefore keeps this body, not an empty tag.
+[ -f "$file" ] || { echo '{"message":"Not Found","documentation_url":"https://docs.github.com/rest/releases/releases#get-a-release","status":"404"}'; exit 1; }
 jq -r "$filter" "$file"
 STUB
 chmod +x "$APP_TEST_TMP/bin/gh"
