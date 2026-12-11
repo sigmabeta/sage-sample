@@ -12,7 +12,8 @@ hide:
     Multiplatform codebase with a shared Compose UI that runs on Android, on the desktop and in a
     web browser, and the patterns other SAGE apps copy.</p>
     <p>
-      <a class="md-button md-button--primary" href="run/">Run the sample</a>
+      <a class="md-button md-button--primary" href="download/">Download</a>
+      <a class="md-button" href="run/">Run it</a>
       <a class="md-button" href="https://github.com/sigmabeta/sage-sample/blob/main/docs/architecture.md">Read the architecture</a>
     </p>
   </div>

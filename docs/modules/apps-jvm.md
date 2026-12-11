@@ -26,14 +26,16 @@ AWT/Swing, and module inference can miss `java.desktop`).
 ## Build info
 
 `sage.desktop.app` generates `DesktopBuildInfo` into the main source set
-(`build/generated/desktopBuildInfo`), from git: the tag-derived version name and code (desktop
-platform digit 2), the commit's time, the branch and the short commit hash. Each field comes from
+(`build/generated/desktopBuildInfo`), from git: the build's version name and code — the tag in a
+release, the date in a nightly, `0.0.0-dev` in a dev build (desktop platform digit 2) — the
+commit's time, the branch and the short commit hash. Each field comes from
 an override (`SAGE_DESKTOP_BUILD_*` / `sage.desktop.build.*`), else git, else the fallback
 (`fallbackBranch = "desktop"` for the branch). `di/JvmSampleBindings.kt` reads it into `AppInfo` for
 Settings' About rows. The plugin also versions the jpackage tasks from the same desktop version,
-lazily; the module sets no `packageVersion`.
+lazily; the module sets no `packageVersion`. `packageName` is `sage-sample`, and
+`sage-sample-nightly` in a nightly so the two installs sit side by side.
 
-The About rows therefore show the version the tag describes (e.g. `0.1.0.6`), the standard version
+The About rows therefore show the version the build's mode gives it (a release's tag, e.g. `3.1.0`), the standard version
 code with the desktop digit, the **commit's** time rather than the build's, and the branch the build
 came from.
 

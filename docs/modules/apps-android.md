@@ -6,17 +6,25 @@ Voyager shell itself is shared with the desktop app in `:core:ui:shell`.
 ```kotlin
 plugins {
     alias(libs.plugins.sage.compose.android.app)   // application, Compose, SDK levels, detekt, ktlint
+    alias(libs.plugins.sage.app.versioning)        // the build's versioning mode, for the nightly label
     alias(libs.plugins.metro)
 }
 ```
 
 `namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
 `targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
-`sage.android.app`'s versioning: every variant is `0.0.0-dev` (code 1) unless the build sets
-`SAGE_RELEASE`, which gives release variants `<tag>.<commits>` and the standard code (platform digit
-1). `buildConfig` is enabled because Settings'
+`sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
+standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
+other build is `0.0.0-dev` with code 1. `buildConfig` is enabled because Settings'
 About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
-generation). All build types are unminified; release is unsigned.
+generation). All build types are unminified.
+
+Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from
+`SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
+[Development § Releasing](../development.md#releasing)); with no passwords the release APK is
+unsigned. `checkReleaseSigningForRelease`, which the release variant's `preReleaseBuild` depends on,
+fails a release or nightly build instead. The manifest's label is the placeholder `appLabel`, which
+is `@string/app_name` except in a nightly, where it is "SAGE Sample Nightly".
 
 A third build type, `benchmark`, extends `release`, is non-debuggable + profileable, and sets
 `BuildConfig.BENCHMARK = true`. The `:benchmark` test APK instruments it; only that variant wires

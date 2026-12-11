@@ -204,8 +204,8 @@ scripts/ci/verify.sh --web                # ...plus the browser bundle + server 
   repositories.
 - Gradle prints thousands of task lines: redirect a long run to a file and grep it
   (`./gradlew … > /tmp/build.log 2>&1`) rather than pulling them into context.
-- The release APK is unsigned. Don't boot an AVD; stop after build + lint and hand device
-  testing to the user.
+- The release APK is signed only when the signing passwords are in the environment; without them it
+  is unsigned. Don't boot an AVD; stop after build + lint and hand device testing to the user.
 
 ## SAGE changes
 

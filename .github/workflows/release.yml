@@ -1,0 +1,62 @@
+name: Release
+
+# A strict X.Y.Z tag was pushed: build the four distributions, publish them as the GitHub release,
+# then refresh the site's download page. The tag comes from cut-release.yml, which cuts it on a
+# `release` commit that CI passed — never from a hand-pushed tag, which release-publish.yml refuses.
+# The process is sage/docs/releasing.md.
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+# One release at a time, and never cancel a half-published one.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # The versioning switch: a release takes the tag on HEAD as its name and code. A called workflow
+  # does not inherit `env`, so build-dist.yml sets the same switch for the build jobs from its
+  # `mode` input.
+  SAGE_RELEASE: 'true'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-dist.yml
+    with:
+      mode: release
+      version: ${{ github.ref_name }}
+    secrets:
+      keystore-password: ${{ secrets.SAMPLE_KEYSTORE_PASSWORD }}
+      key-password: ${{ secrets.SAMPLE_KEY_PASSWORD }}
+
+  # Refuses a tag that is not a release: not strict X.Y.Z, not on origin/release, or on a commit
+  # without the `Source-Commit` trailer. Only then is the release created, from the artifacts above.
+  publish:
+    needs: build
+    permissions:
+      contents: write
+      actions: read
+    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v10
+    with:
+      artifact-pattern: 'release-*'
+
+  # The sample has no Play listing: the APK is a release asset, and the site links to it. So there is
+  # no Play upload and no promote workflow — this is the non-Play path.
+  pages:
+    needs: publish
+    permissions:
+      actions: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        # No `--ref`: the dispatch runs on the default branch, which is where the site is built.
+        run: gh workflow run pages.yml

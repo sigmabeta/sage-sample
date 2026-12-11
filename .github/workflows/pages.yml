@@ -1,7 +1,8 @@
 name: Deploy GitHub Pages
 
-# Builds the MkDocs Material landing site (docs/) and publishes it to GitHub Pages.
-# The sample has no release branch, so the site deploys from main.
+# Builds the MkDocs Material landing site (docs/) and publishes it to GitHub Pages. The site deploys
+# from main, like the app: release.yml and nightly.yml dispatch this workflow after they publish, so
+# the download page renders the new assets.
 # Requires repo Settings > Pages > Source = "GitHub Actions" (one-time).
 
 on:
@@ -11,6 +12,7 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'requirements.txt'
+      - 'scripts/ci/gen-download-page.sh'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -40,6 +42,14 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+
+      # The download page is generated, never committed: it asks the Releases API at build time and
+      # links the release assets, so Pages carries one page and GitHub carries the APKs.
+      - name: Generate the download page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash scripts/ci/gen-download-page.sh > docs/download.md
 
       - name: Install MkDocs Material
         run: pip install -r requirements.txt

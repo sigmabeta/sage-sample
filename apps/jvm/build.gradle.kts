@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.sage.jvm)
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
-    // The desktop app module: the tag-derived version, the generated `DesktopBuildInfo` and the
+    // The desktop app module: the build's version, the generated `DesktopBuildInfo` and the
     // jpackage tasks' `packageVersion`. Only the build-info package has to be declared below.
     alias(libs.plugins.sage.desktop.app)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
@@ -17,7 +17,7 @@ plugins {
 sageDesktopApp {
     buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
     // What the About rows show for the branch when git is unavailable. The generated values
-    // otherwise come from git: the tag-derived name and code, the commit's time and the branch.
+    // otherwise come from git: the build's version name and code, the commit's time and the branch.
     fallbackBranch.set("desktop")
 }
 

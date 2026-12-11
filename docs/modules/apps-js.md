@@ -39,12 +39,12 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; loads `build-info.js` before the bundle. |
 
-`generateWebBuildInfo` (from `sage.js.app`) writes the build identity (latest git tag plus branch and commit
-time) for the Settings About rows into `build-info.js`, which ships next to `index.html`. The generated
+`generateWebBuildInfo` (from `sage.js.app`) writes the build identity (the build's version — a release's tag, a nightly's
+date, or `0.0.0-dev` — plus branch and commit time) for the Settings About rows into `build-info.js`, which ships next to `index.html`. The generated
 `WebBuildInfo.kt` reads it at runtime and is the same for every commit, so the compile and webpack stay cacheable.
-`checkWebIndexHtml` fails the build if `index.html` doesn't load `build-info.js` before `sage-sample.js`. The version is the same tag-derived
+`checkWebIndexHtml` fails the build if `index.html` doesn't load `build-info.js` before `sage-sample.js`. The version is the same
 name and code as Android and desktop, with the web platform digit. Without git, or with no reachable tag, it falls
-back to version code 1 and branch `web` (`sageJsApp { fallbackVersionCode; fallbackBranch }`).
+back to SAGE's dev version, `0.0.0-dev` with code 1, and branch `web` (`sageJsApp { fallbackBranch }`).
 
 ## Browser URLs
 

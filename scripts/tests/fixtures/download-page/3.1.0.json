@@ -1,0 +1,26 @@
+{
+  "tag_name": "3.1.0",
+  "name": "3.1.0",
+  "assets": [
+    {
+      "name": "sage-sample-3.1.0-universal.apk",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/sage-sample-3.1.0-universal.apk"
+    },
+    {
+      "name": "sage-sample-3.1.0-mapping.txt.gz",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/sage-sample-3.1.0-mapping.txt.gz"
+    },
+    {
+      "name": "sage-sample-3.1.0-amd64.deb",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/sage-sample-3.1.0-amd64.deb"
+    },
+    {
+      "name": "sage-sample-3.1.0-x64.msi",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/sage-sample-3.1.0-x64.msi"
+    },
+    {
+      "name": "sage-sample-3.1.0-arm64.dmg",
+      "browser_download_url": "https://github.com/owner/name/releases/download/3.1.0/sage-sample-3.1.0-arm64.dmg"
+    }
+  ]
+}

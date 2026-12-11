@@ -60,8 +60,8 @@ supplies only the sample's Scenarios. See [`:benchmark`](benchmark.md).
 
 The root project (`build.gradle.kts`) has no sources. It declares the plugins SAGE's convention
 plugins apply by id with `apply false`, so their runtime is on the shared build classpath. It sets no
-version: the version comes from the latest git tag through SAGE, except that Android builds are
-`0.0.0-dev` unless `SAGE_RELEASE` is set (see `sage/docs/app-versioning.md`).
+version: SAGE's app versioning supplies it, as a release's tag, a nightly's date, or `0.0.0-dev`
+(see `sage/docs/app-versioning.md`).
 
 ## Dependency shape
 
