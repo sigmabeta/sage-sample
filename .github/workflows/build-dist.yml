@@ -62,7 +62,7 @@ jobs:
           lfs: 'false'
       - name: Build the signed release APKs
         run: ./gradlew :apps:android:collectReleaseApks --build-cache --no-daemon --max-workers=4
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-android
           # APKs are zip-based and already compressed.
@@ -88,7 +88,7 @@ jobs:
         run: |
           d=apps/jvm/build/compose/binaries/main/deb
           mv "$d"/*.deb "$d/${DIST_NAME}-amd64.deb"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-linux
           compression-level: 0
@@ -137,7 +137,7 @@ jobs:
         run: |
           d=apps/jvm/build/compose/binaries/main/msi
           mv "$d"/*.msi "$d/${DIST_NAME}-x64.msi"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-windows
           compression-level: 0
@@ -166,7 +166,7 @@ jobs:
         run: |
           d=apps/jvm/build/compose/binaries/main/dmg
           mv "$d"/*.dmg "$d/${DIST_NAME}-arm64.dmg"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-macos
           compression-level: 0
