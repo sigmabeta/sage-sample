@@ -99,7 +99,7 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v11`. The action
+`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v12`. The action
 checks out with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec
 by default. `static-analysis` also runs SAGE's user-facing-string check before Gradle, so a
 user-facing message cannot come from a Kotlin literal. The remote build cache is passed in from the
