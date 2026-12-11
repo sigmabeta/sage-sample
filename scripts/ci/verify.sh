@@ -76,7 +76,7 @@ VERIFY_TASKS=(
   "web|gradle|-Psage.js=true :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist"
   # The app's own script tests (scripts/tests/*-test.sh), run with /bin/bash; they need no build,
   # device or network. SAGE's runner tests live in SAGE.
-  "shell-test|shell|scripts/tests/verify-test.sh"
+  "shell-test|shell|scripts/tests/verify-test.sh && scripts/tests/gen-download-page-test.sh"
 )
 # The on-device tasks: one per axis, each running scripts/benchmark/device-<axis>.sh (not Gradle).
 # The script exits 3 to mean "skipped — no device", which the runner maps to SKIP instead of FAIL.
@@ -103,7 +103,7 @@ verify_collect() {
 verify_describe() {
   verify_desc paparazzi      "screenshot diff/failure images (per module)"
   verify_desc uitest-failures "screenshot + semantics dump of each failed UI spec (uitest/build/uitest-failures)"
-  verify_desc apk            "debug + release APKs (apps/android/build/outputs/apk; release is unsigned)"
+  verify_desc apk            "debug + release APKs (apps/android/build/outputs/apk; release is signed only when the signing passwords are set)"
 }
 
 verify_main "$@"

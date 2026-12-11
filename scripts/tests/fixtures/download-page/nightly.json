@@ -1,0 +1,27 @@
+{
+  "tag_name": "nightly",
+  "name": "Nightly 261210",
+  "prerelease": true,
+  "assets": [
+    {
+      "name": "sage-sample-261210-arm64-v8a.apk",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/sage-sample-261210-arm64-v8a.apk"
+    },
+    {
+      "name": "sage-sample-261210-x86_64.apk",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/sage-sample-261210-x86_64.apk"
+    },
+    {
+      "name": "sage-sample-nightly-261210-amd64.deb",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/sage-sample-nightly-261210-amd64.deb"
+    },
+    {
+      "name": "sage-sample-nightly-261210-x64.msi",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/sage-sample-nightly-261210-x64.msi"
+    },
+    {
+      "name": "sage-sample-nightly-261210-arm64.dmg",
+      "browser_download_url": "https://github.com/owner/name/releases/download/nightly/sage-sample-nightly-261210-arm64.dmg"
+    }
+  ]
+}

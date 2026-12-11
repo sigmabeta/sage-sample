@@ -1,11 +1,12 @@
 name: CI
 
 # Push / PR checks for every branch. The jobs mirror scripts/ci/verify.sh, which runs the same
-# Gradle tasks sequentially on a developer machine. There is no tag/release workflow yet: the
-# release build type has no signing config, so a tag could only publish an unsigned APK.
+# Gradle tasks sequentially on a developer machine. Nothing here publishes: a release is cut by
+# cut-release.yml, built and published by release.yml, and the nightly by nightly.yml (the process
+# is sage/docs/releasing.md).
 #
 # Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and the
-# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v9. The action
+# static-analysis and web jobs are SAGE's reusable workflows, all pinned at the tag v10. The action
 # checks out with full history, tags and submodules and installs SAGE's Android SDK spec by default;
 # only the screenshot job fetches LFS objects, and only the remote build cache's URL and credentials
 # and the key that encrypts the carried configuration cache are per app.
@@ -32,7 +33,7 @@ jobs:
     # SAGE's shared workflow, pinned at a tag.
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v9
+    uses: sigmabeta/sage/.github/workflows/static-analysis.yml@v10
     with:
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
       if-no-files-found: ignore
@@ -48,7 +49,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -95,7 +96,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -116,7 +117,7 @@ jobs:
     needs: static-analysis
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}
@@ -142,7 +143,7 @@ jobs:
     needs: static-analysis
     permissions:
       contents: read
-    uses: sigmabeta/sage/.github/workflows/web.yml@v9
+    uses: sigmabeta/sage/.github/workflows/web.yml@v10
     with:
       gradle-tasks: :apps:js:ktlintCheck :apps:js:detekt :apps:js:jsBrowserDistribution :apps:server:installDist
       cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -158,7 +159,7 @@ jobs:
     steps:
       # The compile platform and build tools come from SAGE's Android SDK spec (the action's
       # default), which installs exactly what the build uses.
-      - uses: sigmabeta/sage/.github/actions/setup@v9
+      - uses: sigmabeta/sage/.github/actions/setup@v10
         with:
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           cache-user: ${{ secrets.GRADLE_CACHE_USER }}

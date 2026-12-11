@@ -1,19 +1,40 @@
+import net.sigmabeta.sage.plugins.versioning.VersioningMode
+import net.sigmabeta.sage.plugins.versioning.versioningMode
+
 plugins {
     // SDK levels, Java 17, Compose, detekt and ktlint come from SAGE's application plugin.
     alias(libs.plugins.sage.compose.android.app)
+    // Reads this build's versioning mode (`sageAppVersion`): the nightly build gets its own label.
+    alias(libs.plugins.sage.app.versioning)
     // Metro is SAGE's DI compiler plugin. Every module that declares or consumes an
     // `@Inject` constructor / `@ContributesTo(AppScope::class)` binding applies it.
     alias(libs.plugins.metro)
 }
+
+/** The build's versioning mode: a release, a nightly, or a dev build. */
+val buildMode: VersioningMode = versioningMode()
+
+// Release signing. The keystore is committed, so only its passwords are secrets; the key alias and
+// the keystore's path are constants, and an environment variable can override each
+// (SAMPLE_KEY_ALIAS, SAMPLE_KEYSTORE_FILE, for a build with another key). Blank counts as unset:
+// GitHub Actions maps an undefined secret to an empty string, and signing with one could only fail.
+val releaseKeystorePath = providers.environmentVariable("SAMPLE_KEYSTORE_FILE")
+    .orElse(layout.projectDirectory.file("sage-sample-release.jks").asFile.absolutePath)
+val releaseStorePassword = providers.environmentVariable("SAMPLE_KEYSTORE_PASSWORD")
+val releaseKeyAlias = providers.environmentVariable("SAMPLE_KEY_ALIAS").orElse("sage-sample")
+val releaseKeyPassword = providers.environmentVariable("SAMPLE_KEY_PASSWORD")
+val signRelease = !releaseStorePassword.orNull.isNullOrBlank() && !releaseKeyPassword.orNull.isNullOrBlank()
 
 android {
     namespace = "net.sigmabeta.sage.sample"
 
     defaultConfig {
         applicationId = "net.sigmabeta.sage.sample"
-        // versionCode and versionName come from `sage.android.app`'s versioning: every build is
-        // `0.0.0-dev` (code 1) unless SAGE_RELEASE is set, which gives release builds
-        // `<tag>.<commits>` and the standard code.
+        // versionName and versionCode come from `sage.android.app`'s versioning: a release variant
+        // takes the tag on HEAD as its name and the standard code, a nightly its date, and every
+        // other build (dev variants included) is `0.0.0-dev` with code 1.
+        // The launcher label: `@string/app_name`, or this app's nightly name below.
+        manifestPlaceholders["appLabel"] = "@string/app_name"
 
         // Settings' About section displays these. The timestamp is captured when the build's
         // BuildConfig is generated, so it reflects the build rather than the install.
@@ -23,12 +44,27 @@ android {
         buildConfigField("boolean", "BENCHMARK", "false")
     }
 
+    signingConfigs {
+        // Empty until the passwords are present, so an ordinary build leaves the release APK unsigned.
+        create("release") {
+            if (signRelease) {
+                storeFile = file(releaseKeystorePath.get())
+                storePassword = releaseStorePassword.get()
+                keyAlias = releaseKeyAlias.get()
+                keyPassword = releaseKeyPassword.get()
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             isMinifyEnabled = false
         }
         getByName("release") {
             isMinifyEnabled = false
+            // Signed when the passwords are present; otherwise the APK is unsigned, as a local build
+            // wants. A release or nightly build fails without them: see `checkReleaseSigningForRelease`.
+            if (signRelease) signingConfig = signingConfigs.getByName("release")
         }
         // The variant the `:benchmark` test APK instruments. Release-shaped and profileable so
         // numbers describe production code, but debug-signed so it installs anywhere.
@@ -60,10 +96,16 @@ android {
 }
 
 // AGP only creates unit tests for the tested build type (debug). The benchmark hook's test and the
-// "not in release" check need their own variants' unit tests.
+// "not in release" check need their own variants' unit tests. A nightly release variant is a
+// separate app, so it gets its own launcher label; its id and version are `sage.android.app`'s.
 androidComponents {
     beforeVariants { variantBuilder ->
         (variantBuilder as? com.android.build.api.variant.HasUnitTestBuilder)?.enableUnitTest = true
+    }
+    onVariants(selector().withBuildType("release")) { variant ->
+        if (sageAppVersion.nightly.get()) {
+            variant.manifestPlaceholders.put("appLabel", "SAGE Sample Nightly")
+        }
     }
 }
 
@@ -116,4 +158,56 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+}
+
+// A release or nightly build is distributed, so its release variant must be signed: when the
+// passwords are missing, building the variant fails here with a message that names them, rather
+// than shipping an unsigned or debug-signed APK. The variant's `preReleaseBuild` depends on the
+// task, so only a build that builds the variant runs it, and it reads the variables when it runs.
+val checkReleaseSigning = tasks.register("checkReleaseSigningForRelease", CheckReleaseSigning::class.java) {
+    group = "verification"
+    description = "Fails a release or nightly build of the release variant when the signing passwords are missing."
+    mode.set(
+        when (buildMode) {
+            VersioningMode.Dev -> "dev"
+            VersioningMode.Release -> "release"
+            is VersioningMode.Nightly -> "nightly"
+        },
+    )
+    keystorePath.set(releaseKeystorePath)
+    storePassword.set(releaseStorePassword.orElse(""))
+    keyPassword.set(releaseKeyPassword.orElse(""))
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkReleaseSigning) }
+
+abstract class CheckReleaseSigning : DefaultTask() {
+    /** The build's versioning mode; a dev build signs nothing for distribution. */
+    @get:Input
+    abstract val mode: Property<String>
+
+    /** Where the keystore is, for the message. */
+    @get:Input
+    abstract val keystorePath: Property<String>
+
+    @get:Input
+    abstract val storePassword: Property<String>
+
+    @get:Input
+    abstract val keyPassword: Property<String>
+
+    @TaskAction
+    fun check() {
+        // A dev build is not distributed: it ships unsigned (or debug-signed), as before.
+        if (mode.get() == "dev") return
+        val missing = listOfNotNull(
+            "SAMPLE_KEYSTORE_PASSWORD".takeIf { storePassword.get().isBlank() },
+            "SAMPLE_KEY_PASSWORD".takeIf { keyPassword.get().isBlank() },
+        )
+        check(missing.isEmpty()) {
+            "This is a ${mode.get()} build, so the release APK is signed for distribution, and " +
+                "${missing.joinToString(" and ")} ${if (missing.size == 1) "is" else "are"} not set. " +
+                "Set ${if (missing.size == 1) "it" else "them"} for the build (see docs/development.md, " +
+                "Releasing). The keystore is ${keystorePath.get()}."
+        }
+    }
 }

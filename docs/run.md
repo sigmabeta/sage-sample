@@ -1,7 +1,7 @@
 # Run it
 
-There are no prebuilt downloads: the sample is meant to be read and built. It uses a modern,
-fully multiplatform Kotlin stack.
+Prebuilt APKs and desktop installers are on the [download page](download.md); this page builds the
+sample from source. It uses a modern, fully multiplatform Kotlin stack.
 
 - **Kotlin Multiplatform**: shared code across Android, desktop (JVM) and the browser (Kotlin/JS)
 - **Compose Multiplatform**: one UI for every target
@@ -87,6 +87,7 @@ scripts/ci/verify.sh
 
 ## Learn more
 
+- [Download](download.md): the current release and the nightly, as APKs and desktop installers
 - [Architecture](https://github.com/sigmabeta/sage-sample/blob/main/docs/architecture.md): how the
   app is put together on SAGE
 - [Development](https://github.com/sigmabeta/sage-sample/blob/main/docs/development.md): setup,

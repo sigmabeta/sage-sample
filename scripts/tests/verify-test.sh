@@ -20,6 +20,7 @@ app_test_init "$REPO"
 scratch_app() { # scratch_app <case>
   app_test_new_app "$1"
   app_test_stub scripts/tests/verify-test.sh
+  app_test_stub scripts/tests/gen-download-page-test.sh
   app_test_stub scripts/benchmark/device-ui.sh STUB_DEVICE_RC
   app_test_stub scripts/benchmark/device-startup.sh STUB_DEVICE_RC
 }

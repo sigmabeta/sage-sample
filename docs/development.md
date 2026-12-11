@@ -31,22 +31,58 @@ override the listen address. A production distribution is
 
 ## Versions
 
-Desktop and web builds take their version from the latest git tag, through SAGE, with nothing to
-set in Gradle: the name is `<tag>.<commits since the tag>` and the code is SAGE's standard layout
-with a platform digit (desktop 2, web 3). With no reachable tag they fall back to code 0 with a
-warning.
+Every build is one of three modes, chosen by SAGE from the environment; nothing is set in Gradle:
 
-Android is synthetic by default: every variant, debug included, is `0.0.0-dev` (code 1), so R8 and
-lint-vital hit the build cache on every commit. A workflow that publishes a release sets
-`SAGE_RELEASE: 'true'` at its top level, and release variants then take the same tag-derived version
-with the Android digit (1); a release build with no reachable tag fails. This app has no release
-workflow yet, so its CI build is `0.0.0-dev`.
+| Mode | Turned on by | Name | Code |
+|------|--------------|------|------|
+| Release | `SAGE_RELEASE=true` | the `X.Y.Z` tag HEAD is on | SAGE's standard layout, platform digit 1 |
+| Nightly | `SAGE_NIGHTLY_DATE=<YYMMDD>` | the date, `261210` | `YYMMDD * 10 + 1` |
+| Dev | neither | `0.0.0-dev` | `1` |
 
-Release from a clone with full history and tags — CI's setup action checks out with
-`fetch-depth: 0` — and tag the commit before shipping. Android gets its version from
-`sage.android.app`, the browser app from `sage.js.app`, and the desktop app from `sage.desktop.app`
-(which generates `DesktopBuildInfo` and versions the jpackage tasks). See SAGE's
-`sage/docs/app-versioning.md` and the `sage.desktop.app` section of `sage/docs/convention-plugins.md`.
+A dev build reads no git, so it needs no tag and is the same version on every commit: that is what lets
+R8 and lint-vital hit the build cache. A release reads the tag when a task needs it and fails, rather
+than shipping `0.0.0-dev`, when no tag is reachable or HEAD has moved past it. A nightly is a separate
+app: `.nightly` on the Android application id, its own launcher label, and `sage-sample-nightly` as the
+desktop package name.
+
+Android gets its version from `sage.android.app`, the browser app from `sage.js.app`, and the desktop
+app from `sage.desktop.app` (which generates `DesktopBuildInfo` and versions the jpackage tasks). The
+rules are SAGE's `sage/docs/app-versioning.md`.
+
+## Releasing
+
+The process is SAGE's [`sage/docs/releasing.md`](../sage/docs/releasing.md): one `release` branch whose
+commits are cut from `main`, a strict `X.Y.Z` tag on each, and reusable workflows that build, publish
+and promote. This section lists only what this repository adds.
+
+**Secrets** (repository settings, Actions secrets):
+
+| Secret | Used by | What it is |
+|--------|---------|------------|
+| `RELEASE_DEPLOY_KEY` | `cut-release.yml` | the private half of a write deploy key on this repository; it pushes `release` and the tag, and bypasses the `release` ruleset |
+| `SAMPLE_KEYSTORE_PASSWORD` | `release.yml`, `nightly.yml` | the release keystore's password |
+| `SAMPLE_KEY_PASSWORD` | `release.yml`, `nightly.yml` | the release key's password |
+
+The keystore is **committed**, at `apps/android/sage-sample-release.jks`: it is the sample's own key, and
+its password is what protects it. The key alias is the constant `sage-sample`. `SAMPLE_KEYSTORE_FILE`
+and `SAMPLE_KEY_ALIAS` override the path and the alias for a build with another key.
+`checkReleaseSigningForRelease` fails a release or nightly build of the release variant when the two
+passwords are missing, rather than publish an unsigned APK; an ordinary build signs nothing.
+
+**Cutting a release:**
+
+1. Merge what the release should contain to `main`, and wait for CI on that commit: the cut refuses a
+   commit without a successful `ci.yml` run.
+2. **Actions → Cut a release → Run workflow**, with the version (`1.2.3`). It creates the `release`
+   commit, tags it, and pushes both; the tag starts **Release**, which builds the four distributions,
+   creates the GitHub release from them, and refreshes the site.
+3. The nightly builds itself every night at 07:17 UTC, or on demand with **Actions → Nightly**.
+
+There is no Play upload and no promote workflow: the sample has no Play listing, so the signed APK is a
+release asset and the site links to it. The sample is the non-Play path.
+
+One-time setup is in `releasing.md` (protect `release`, add the deploy key, allow outside actions);
+this repository also needs Pages on "GitHub Actions" and the secrets above.
 
 ## Verification
 
@@ -63,7 +99,7 @@ CI is `.github/workflows/ci.yml`. Six jobs run on every push, pull request, and 
 
 The compile-heavy jobs wait for `static-analysis`, so a style/rule break fails fast.
 Checkout, Java, the Android SDK and Gradle setup come from SAGE's shared setup action, and
-`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v6`. The action
+`static-analysis` and `web` are SAGE's reusable workflows, all pinned at the tag `v10`. The action
 checks out with full history, tags, submodules and LFS objects and installs SAGE's Android SDK spec
 by default. `static-analysis` also runs SAGE's user-facing-string check before Gradle, so a
 user-facing message cannot come from a Kotlin literal. The remote build cache is passed in from the
@@ -97,8 +133,9 @@ scripts/dev/paparazzi-diff.sh                   # rank changed goldens + write g
 scripts/dev/paparazzi-diff.sh --top 10 --keep   # keep the re-render for review
 ```
 
-The release APK is unsigned: the sample has no release signing config, so `assembleRelease`
-produces an unsigned artifact that must be signed before installing.
+The release APK is signed with the committed keystore when `SAMPLE_KEYSTORE_PASSWORD` and
+`SAMPLE_KEY_PASSWORD` are set (see [Releasing](#releasing)) and unsigned otherwise, which is what a
+local `assembleRelease` wants. A release or nightly build fails without them.
 
 ### Performance benchmarks
 
