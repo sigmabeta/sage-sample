@@ -42,7 +42,7 @@ jobs:
     permissions:
       contents: write
       actions: read
-    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v10
+    uses: sigmabeta/sage/.github/workflows/release-publish.yml@v11
     with:
       artifact-pattern: 'release-*'
 

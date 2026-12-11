@@ -22,11 +22,22 @@ set -euo pipefail
 REPO="${GH_REPO:?set GH_REPO to the repository, e.g. owner/name}"
 RELEASES="https://github.com/$REPO/releases"
 
-# tag_of <api-path>: the release's tag, or nothing when there is no such release (a 404).
-tag_of() { gh api "$1" --jq '.tag_name' 2>/dev/null || true; }
+# tag_of <api-path>: the release's tag, or nothing when there is no such release (a 404). `gh api`
+# prints a 404's JSON body to stdout and exits 1, so output is kept only when the call succeeds;
+# the body would otherwise read as a release whose tag is {"message":"Not Found",…}.
+tag_of() {
+  local tag
+  tag="$(gh api "$1" --jq '.tag_name' 2>/dev/null)" || return 0
+  printf '%s\n' "$tag"
+}
 
-# assets_of <tag>: the release's asset URLs, one per line. Empty when the release has none.
-assets_of() { gh api "repos/$REPO/releases/tags/$1" --jq '.assets[].browser_download_url' 2>/dev/null | sort || true; }
+# assets_of <tag>: the release's asset URLs, one per line. Empty when the release has none, and
+# empty when the release itself is missing, for the same reason.
+assets_of() {
+  local urls
+  urls="$(gh api "repos/$REPO/releases/tags/$1" --jq '.assets[].browser_download_url' 2>/dev/null)" || return 0
+  if [ -n "$urls" ]; then sort <<<"$urls"; fi
+}
 
 # one_channel <title> <tag> <asset listing>
 one_channel() {

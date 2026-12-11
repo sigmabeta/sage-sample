@@ -55,7 +55,7 @@ jobs:
       SAMPLE_KEYSTORE_PASSWORD: ${{ secrets.keystore-password }}
       SAMPLE_KEY_PASSWORD: ${{ secrets.key-password }}
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v10
+      - uses: sigmabeta/sage/.github/actions/setup@v11
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -74,7 +74,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v10
+      - uses: sigmabeta/sage/.github/actions/setup@v11
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -97,7 +97,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v10
+      - uses: sigmabeta/sage/.github/actions/setup@v11
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -146,7 +146,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v10
+      - uses: sigmabeta/sage/.github/actions/setup@v11
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
