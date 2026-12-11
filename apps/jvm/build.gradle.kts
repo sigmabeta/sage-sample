@@ -82,7 +82,9 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Msi, TargetFormat.Dmg)
-            packageName = "sage-sample"
+            // A nightly is a separate app, so it installs beside the release. Reading the switch is
+            // safe while configuring: it never reads git.
+            packageName = if (sageAppVersion.nightly.get()) "sage-sample-nightly" else "sage-sample"
             // No packageVersion: sage.desktop.app versions the jpackage tasks from the desktop
             // version, lazily (git runs only when a packaging task needs it).
             // Bundle the full JDK runtime: the app pulls in java.desktop (Compose Desktop uses
