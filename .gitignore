@@ -77,3 +77,6 @@ ktlint.html
 
 # Local scratch notes
 .scratch/
+
+# MkDocs build output (docs/ landing site)
+/site/
