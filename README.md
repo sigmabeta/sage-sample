@@ -47,6 +47,7 @@ If you cloned without `--recurse-submodules`, run `git submodule update --init -
 
 | Document | Covers |
 |----------|--------|
+| [Website](https://sigmabeta.github.io/sage-sample/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
 | [Development](docs/development.md) | Setup, deep links, the server, versions, verification and updating SAGE |
 | [Architecture](docs/architecture.md) | How the app is put together on SAGE: layout, wiring, screens, navigation |
 | [Module reference](docs/modules/README.md) | One page per Gradle module |
