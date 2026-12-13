@@ -14,6 +14,11 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
 }
 
+sageJvm {
+    // Desktop only: the Compose Desktop app, which no Android module depends on.
+    androidApiCheck = false
+}
+
 sageDesktopApp {
     buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
     // What the About rows show for the branch when git is unavailable. The generated values
