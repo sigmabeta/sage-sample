@@ -7,8 +7,9 @@ name: Build the distributions
 #
 # The files are renamed from what the tools write because jpackage names installers by the numeric
 # package version (`sage-sample_26.12.10-1_amd64.deb`), not by the build's identity. The APKs keep
-# `collectReleaseApks`' names, `sage-sample-<versionName>-<abi>.apk`: that name already carries the
-# identity, which is the tag in a release and the date in a nightly.
+# `collectReleaseApks`' names, `sage-sample-<versionName>-<abi>.apk` (`sage-sample-nightly-<date>-<abi>.apk`
+# for a nightly): that name already carries the identity, which is the tag in a release and
+# `nightly-<date>` in a nightly.
 #
 # The versioning switch comes from `mode`, not from the caller's env: a called workflow does not
 # inherit it. `SAGE_RELEASE` is on only when it is exactly `true`, and a blank `SAGE_NIGHTLY_DATE`
@@ -55,7 +56,7 @@ jobs:
       SAMPLE_KEYSTORE_PASSWORD: ${{ secrets.keystore-password }}
       SAMPLE_KEY_PASSWORD: ${{ secrets.key-password }}
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -74,7 +75,7 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -97,7 +98,7 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -146,7 +147,7 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v14
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}

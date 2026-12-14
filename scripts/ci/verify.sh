@@ -56,7 +56,7 @@ VERIFY_TASKS=(
   # A user-facing SAGE event must take its text from a string resource, never a Kotlin literal
   # (sage/scripts/check-user-facing-strings.md). Cheapest check there is, so it goes first.
   "strings|shell|sage/scripts/check-user-facing-strings.sh --string-id-type SampleStringId"
-  "static-analysis|gradle|ktlintCheck detekt --continue"
+  "static-analysis|gradle|ktlintCheck detekt androidApiCheck --continue"
   # Compiling the test APK is the only CI-sized check the benchmark module has; it is not run on a
   # device here (that is the opt-in device-* tasks below).
   "benchmark|gradle|:benchmark:compileBenchmarkKotlin"
