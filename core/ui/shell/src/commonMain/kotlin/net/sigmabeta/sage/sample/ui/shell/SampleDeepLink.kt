@@ -19,8 +19,8 @@ interface SampleDeepLinkSource {
     val pending: StateFlow<SampleRoute?>
 
     /**
-     * Called by the shell after [pending] has been applied. A recreated host (rotation, a reopened
-     * window) must not replay a link the user already followed.
+     * Called by the shell after [pending] has been applied. A recreated host (process restore or
+     * other recreation, a reopened window) must not replay a link the user already followed.
      */
     fun consume()
 }

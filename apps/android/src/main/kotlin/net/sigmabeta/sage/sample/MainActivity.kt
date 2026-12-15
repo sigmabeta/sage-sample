@@ -62,8 +62,10 @@ class MainActivity : ComponentActivity() {
         val launchHook = BenchmarkLaunchHook(graph.identityRepository, lifecycleScope)
         this.launchHook = launchHook
 
-        // Only a fresh launch applies the intent's link. A recreated activity (rotation, process
-        // restore) keeps the shell state it saved instead of replaying the link on top of it.
+        // Only a fresh launch applies the intent's link. A recreated activity (process restore, or
+        // an explicit `recreate()`) keeps the shell state it saved instead of replaying the link on
+        // top of it; rotation and other known configuration changes stay in this Activity because
+        // the manifest opts into `allKnown`.
         if (savedInstanceState == null) {
             launchHook.onIntent(intent)
             offerDeepLink(intent)

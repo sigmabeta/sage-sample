@@ -22,12 +22,13 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
  * Holds the app's [SampleSignInGate] and feeds it from the identity seam.
  *
  * The gate starts on [identity]'s current state rather than [SampleSignInGate]'s `Checking`
- * default: a recreated host (rotation, process restore) that is already Signed in must compose the
- * tab shell in its first frame, or the shell would leave composition and drop its tab stacks.
+ * default: a recreated host (process restore or other recreation) that is already Signed in must
+ * compose the tab shell in its first frame, or the shell would leave composition and drop its tab
+ * stacks.
  *
  * [observeIdentityAndGatedDeepLinks] runs for as long as the gate is on screen. While no shell is open it also takes native
  * deep links off the [SampleDeepLinkSource] and holds them as the route to restore, so a link that
- * arrives on Login survives until Sign in (and, through [saver], a rotation of the Login screen).
+ * arrives on Login survives until Sign in (and, through [saver], a recreated Login screen).
  * Once the shell is open, links are left in the source for the shell to apply.
  */
 @Stable

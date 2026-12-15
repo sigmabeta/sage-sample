@@ -45,7 +45,7 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 
@@ -68,9 +68,11 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 Deep links: the manifest claims the `sagesample` scheme (`singleTop`, so a link tapped while the
 shell is on top arrives in `onNewIntent`). `MainActivity` decodes `intent.dataString` with
 `:core:nav`'s `SampleDeepLink` and offers it to the app-scoped `MutableSampleDeepLinkSource`; the
-shell applies it through the same external-navigation path as a browser URL and consumes it. A
-recreated activity only re-offers the link when `savedInstanceState` is null, so rotation does not
-reset the stack.
+shell applies it through the same external-navigation path as a browser URL and consumes it. Only a
+fresh Activity re-offers the link (`savedInstanceState` is null), so a process restore or other
+recreation does not reset the stack. Rotation and other known configuration changes stay in the same
+Activity because the manifest declares `android:configChanges="allKnown"` on `.MainActivity`, and the
+UI recomposes in place.
 
 ```sh
 adb shell am start -a android.intent.action.VIEW \
@@ -105,11 +107,11 @@ Coil core.
 
 ## Tests
 
-The Android module has no unit tests of its own: the shared chrome and tab tests moved to
-`:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
-`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in
-`:core:nav`.
+The Android module's own unit tests cover the build-type hook checks and
+`MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
+shared chrome and tab tests live in `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests
+(`SampleDestinationTest`, `SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
+`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in `:core:nav`.
 
 ## Verify
 
