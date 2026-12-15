@@ -363,8 +363,9 @@ the tabbed shell; each app supplies only its platform seams:
   `SampleDeepLinkSource`, held (the latest one wins) and consumed; the shell opens on it after
   Sign in, Home otherwise. While open, the shell reports its active route to the gate, so a 401
   restores the screen the user was on. A deliberate sign-out (`SampleSignInGateHolder.signOut`)
-  restores Home instead. The held route survives rotation as its `SampleRouteUrl` string, and the
-  holder is built from the current state, so a Signed-in rotation never flashes the blank surface.
+  restores Home instead. The held route survives process restore as its `SampleRouteUrl` string, and
+  the holder is built from the current state, so a recreated Signed-in shell never flashes the blank
+  surface; known configuration changes recompose the same Activity in place.
 - **On the web the URL is the request.** While gated, the history bridge is detached
   (`onShellDisposed`) and the URL is never rewritten, so `/browse/list-items` opened Signed out is
   still in the address bar at Login and is applied by `onShellReady` after Sign in. The shell
@@ -406,9 +407,9 @@ the tabbed shell; each app supplies only its platform seams:
   the scheme, `MainActivity` offers the intent URI from `onCreate`/`onNewIntent`, and desktop offers
   its first parseable argument; each feeds a `MutableSampleDeepLinkSource` in `:core:ui:shell`.
   `SampleNavHost` applies the pending route through `SampleShellNavigation.navigateTo` — the same
-  path a browser URL takes — and then consumes it, so rotation or a reopened window cannot replay
-  the link. While Signed out the gate takes the link instead and the shell opens on it after Sign
-  in.
+  path a browser URL takes — and then consumes it, so a process restore or other recreation, or a
+  reopened window, cannot replay the link. While Signed out the gate takes the link instead and the
+  shell opens on it after Sign in.
 - **The top bar comes from the active route.** The screen reports its SAGE
   `ListStateActual.title` through `LocalSampleTitleBarSink`; `topBarState` uses the reported
   `title` and `shouldShowBack` (falling back to the destination label and `isTopLevel` until

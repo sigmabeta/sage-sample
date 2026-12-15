@@ -264,8 +264,9 @@ class SampleActiveTabNavigator(
 
     companion object {
         /**
-         * Saves the tabs waiting to reopen at their root, so a rotation or process restore keeps
-         * the same policy. The navigator registration is rebuilt by composition and is not saved.
+         * Saves the tabs waiting to reopen at their root, so a process restore or other recreation
+         * keeps the same policy. The navigator registration is rebuilt by composition and is not
+         * saved.
          */
         val Saver: Saver<SampleActiveTabNavigator, List<String>> = Saver(
             save = { it.rootResetsOnEntry.toList() },
