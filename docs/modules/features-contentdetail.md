@@ -45,8 +45,8 @@ Each section maps the same `LCE` through its own loading shape:
 | Section | Loading type / content |
 |---|---|
 | Hero | `BIG_IMAGE`; `HeroImageListModel` |
-| CTAs | no placeholder; a leading favorite toggle (`ToggleFavorite`), then a `CtaListModel` per generated action |
-| Details | no placeholder; header + `LabelValueListModel` rows (blank fields omitted) |
+| CTAs | `CTA`, 5 rows; a leading favorite toggle (`ToggleFavorite`), then a `CtaListModel` per generated action |
+| Details | `LABEL_VALUE`, header + 4 rows; header + `LabelValueListModel` rows (blank fields omitted) |
 | Related | `WIDE_ITEM`, horizontally scrollable; header + `HorizontalScrollerListModel` of `WideItemListModel` |
 | Items | `TEXT_CAPTION_IMAGE`; header + `ImageNameCaptionListModel` rows |
 

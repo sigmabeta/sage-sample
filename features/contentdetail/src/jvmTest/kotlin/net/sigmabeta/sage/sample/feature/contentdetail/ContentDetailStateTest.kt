@@ -38,8 +38,19 @@ class ContentDetailStateTest {
         val hero = sections[0].sectionItems.single() as LoadingItemListModel
         assertEquals(LoadingType.BIG_IMAGE, hero.loadingType)
 
-        assertTrue(sections[1].sectionItems.isEmpty())
-        assertTrue(sections[2].sectionItems.isEmpty())
+        val cta = sections[1].sectionItems.filterIsInstance<LoadingItemListModel>()
+        assertEquals(5, cta.size)
+        assertTrue(cta.all { it.loadingType == LoadingType.CTA })
+
+        val details = sections[2].sectionItems.filterIsInstance<LoadingItemListModel>()
+        assertEquals(
+            LoadingType.SECTION_HEADER,
+            details.first().loadingType,
+        )
+        assertEquals(
+            4,
+            details.count { it.loadingType == LoadingType.LABEL_VALUE },
+        )
 
         val related = sections[3].sectionItems
         val relatedScroller = related.filterIsInstance<HorizontalScrollerListModel>().single()
