@@ -12,5 +12,5 @@ import net.sigmabeta.sage.list.DelayManager
 interface SampleDelayManager : DelayManager {
     override fun shouldDelay(): Boolean = delayMillis() > 0L
 
-    fun delayMillis(): Long
+    override fun delayMillis(): Long
 }

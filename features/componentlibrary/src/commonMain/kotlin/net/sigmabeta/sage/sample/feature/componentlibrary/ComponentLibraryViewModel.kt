@@ -32,8 +32,8 @@ import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryViewModel as SageC
 class ComponentLibraryViewModel(
     stringProvider: StringProvider,
     override val analytics: Analytics,
-    private val dispatchers: SageDispatchers,
-    private val delayManager: SampleDelayManager,
+    override val dispatchers: SageDispatchers,
+    override val delayManager: SampleDelayManager,
 ) : SageComponentLibraryViewModel(stringProvider, sampleComponentLibraryState()) {
     override val screenIdentifier = AnalyticsScreen.NONE
 
