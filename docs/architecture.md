@@ -275,7 +275,7 @@ Content Detail is a generic detail layout driven entirely by generated content. 
 renders a hero image, a column of CTA rows whose text and icons both come from the seed, a block
 of generated label/value rows, a horizontally scrolling "Related" row of `WideItemListModel`s, and
 an "Items" list of `ImageNameCaptionListModel` rows. One `LCE<ContentDetail>` drives every section
-through its own loading shape (`BIG_IMAGE`, no placeholder for the CTAs/details, `WIDE_ITEM` in a
+through its own loading shape (`BIG_IMAGE`, `CTA` for the CTAs, `LABEL_VALUE` under a header for the details, `WIDE_ITEM` in a
 scroller, `TEXT_CAPTION_IMAGE` for the items), and an error replaces the screen with a single
 error row. The demo `ContentDetailRepository` (`:core:repository:demo`) builds the item from a
 seed derived from the ID, so the content is random-looking but identical on every visit — the
