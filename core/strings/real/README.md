@@ -37,13 +37,14 @@ complexity without changing what the goldens pin.
 | `sage.common.logging` (`implementation`) | `Hatchet`, passed to `NoopAnalytics` |
 | `sage.common.ui.strings` (through `api`) | `MapStringProvider`, `SageComponentStrings`, `StringProvider`, `SageStringId` |
 
-Test-only: JUnit 4.
+Test-only: JUnit 4, SAGE's `:testing:test-support` (`libs.sage.testing.testSupport`).
 
 ## Tests
 
-`SampleStringProviderTest` (in `src/jvmTest`) asserts every `SampleStringId` and every
-`SageComponentStringId` has non-empty text, exercises the positional-int, positional-string and
-plain-specifier formatters, and checks that an unknown id throws `IllegalStateException`.
+`SampleStringProviderTest` (in `src/jvmTest`) uses SAGE's `assertStringTableCovers` to assert every
+`SampleStringId` and every `SageComponentStringId` has non-blank text, exercises the positional-int,
+positional-string and plain-specifier formatters, and checks that an unknown id throws
+`IllegalStateException`.
 
 ## Module facts
 

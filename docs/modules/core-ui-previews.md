@@ -31,7 +31,7 @@ Both install:
 - `:core:ui:theme:api`'s `SampleTheme` (light/dark schemes + `sampleTypography`),
 - `LocalInspectionMode = true`, so `CrossfadeImage` renders the shared `:common:images-coil` (SAGE) generated
   art instead of trying (and failing) to fetch through Coil,
-- `LocalSampleStringProvider` backed by `:core:strings:real`'s `SampleStringProvider`, so the
+- SAGE's `LocalSageStringProvider` backed by `:core:strings:real`'s `SampleStringProvider`, so the
   preview and the running app resolve identical text.
 
 `ListScreenPreview` also wraps the content in the harness's VM-free `TopBarChrome`: a Material 3 top bar

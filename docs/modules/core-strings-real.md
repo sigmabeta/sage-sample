@@ -28,13 +28,15 @@ Paparazzi classpath workaround) would add build complexity without changing what
 
 ## Tests
 
-`SampleStringProviderTest` (in `src/jvmTest`) asserts every `SampleStringId` has text, exercises the
-positional/plain formatters, and checks that an unknown id throws.
+`SampleStringProviderTest` (in `src/jvmTest`) uses SAGE's `assertStringTableCovers` to assert every
+`SampleStringId` and `SageComponentStringId` has non-blank text, exercises the positional/plain
+formatters, and checks that an unknown id throws.
 
 ## Module facts
 
 - **Plugins:** `sage.kmp`, Metro
 - **Source set:** `src/commonMain` (+ `src/jvmTest`)
-- **Dependencies:** `projects.core.strings.api` (`api`); SAGE `di`, `analytics` and `logging`
+- **Dependencies:** `projects.core.strings.api` (`api`); SAGE `di`, `analytics` and `logging`;
+  test-only `libs.sage.testing.testSupport`
 - **Consumers:** `:apps:android`, `:apps:jvm`, `:core:ui:previews`, `:core:ui:components:api`'s
   Android preview harness.

@@ -34,7 +34,7 @@ import net.sigmabeta.sage.sample.feature.login.LoginViewModel
 import net.sigmabeta.sage.sample.feature.search.SearchViewModel
 import net.sigmabeta.sage.sample.feature.settings.SettingsViewModel
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
 import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen

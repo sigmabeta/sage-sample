@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.sample.nav.SampleNavAction
 import net.sigmabeta.sage.sample.nav.navActionFor
-import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass

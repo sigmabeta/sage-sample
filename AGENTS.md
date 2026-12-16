@@ -73,13 +73,15 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   send `Resume` on title change, coalesced by SAGE's `ListViewModel.sendAction` (the base of `SampleListViewModel`).
 - **Text lives in `:core:strings:real`.** Every UI-bearing module emits a `SampleStringId`
   (`:core:strings:api`); `SampleStringProvider` is the single id → text table. Demo/repository
-  content included. The apps bind it into their graph and install it through `ProvideSampleText`;
-  they own no text table (Android keeps only `app_name` for the manifest). The renderer suite's
-  accessibility labels are SAGE's eight `SageComponentStringId`s, mapped in the same table.
+  content included. The apps bind it into their graph and install it through `ProvideSampleText`
+  over SAGE's `ProvideSageRenderers`; they own no text table (Android keeps only `app_name` for
+  the manifest). The renderer suite's accessibility labels are SAGE's eight
+  `SageComponentStringId`s, mapped in the same table.
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
   `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
-  `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
-  `LocalSampleStringProvider`) plus `SampleRenderers`, whose
+  `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`)
+  plus `SampleRenderers` (with `ProvideSampleText` as a thin wrapper over SAGE's
+  `ProvideSageRenderers`), whose
   `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
   art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
   app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.

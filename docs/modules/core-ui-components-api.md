@@ -49,9 +49,9 @@ val SampleRenderers = SageRenderers(
 rest. `previewImage` plugs SAGE's `:common:images-coil` generated art back into SAGE's inspection-mode stand-in
 (`FakeImage`), keeping the Paparazzi goldens byte-identical.
 
-The apps install this config with `ProvideSampleText` (in `LocalSampleStringProvider.kt`), which
-wraps both the sample's `LocalSampleStringProvider` and SAGE's `ProvideSageRenderers` around the same
-content, so the two locals cannot drift apart.
+The apps install this config with `ProvideSampleText` (in `ProvideSampleText.kt`), a thin wrapper
+over SAGE's `ProvideSageRenderers` with `SampleRenderers`, which installs SAGE's
+`LocalSageStringProvider` and `LocalSageRenderers` together.
 
 ## Sample-owned surface
 
@@ -59,15 +59,15 @@ content, so the two locals cannot drift apart.
 |---|---|
 | `SampleRenderers.kt` | `SampleRenderers`: `contentFor` (form rows) + `previewImage` (SAGE's `:common:images-coil` art) |
 | `FormListItems.kt` | `TextFieldListItem`, `ButtonListItem`, `FormMessageListItem` for the Compose-free form models in `:core:ui:components:models` |
-| `LocalSampleStringProvider.kt` | `LocalSampleStringProvider` + `SampleStringId.text(...)` helpers, plus `ProvideSampleText`, the one shared installer for both string locals. |
+| `ProvideSampleText.kt` | `ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`. |
 | `previews/ComponentsTheme.kt` (android) | `ComponentsPreview`: the preview wrapper for the sample's form rows. |
 
 ## Design choices
 
 - Domain-specific models and their domain types are not part of the shared suite; an app adds its
   own alongside this module.
-- Accessibility text uses `SampleStringId` + `LocalSampleStringProvider`, and SAGE's renderers read
-  their eight `SageComponentStringId`s from the same provider through `ProvideSageRenderers`.
+- Accessibility text uses `SampleStringId` + SAGE's `LocalSageStringProvider`, and SAGE's renderers
+  read their eight `SageComponentStringId`s from the same provider through `ProvideSageRenderers`.
 - The module has no tests: it is exercised through the app modules' render tests and previews.
 
 ## Module facts
