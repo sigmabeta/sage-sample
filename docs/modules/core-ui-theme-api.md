@@ -13,7 +13,7 @@ plugins {
 
 | Piece | Role |
 |---|---|
-| `SampleTheme(darkTheme, fontFamily, content)` | Wraps `MaterialTheme` with the light/dark schemes and `sampleTypography(fontFamily)`. |
+| `SampleTheme(darkTheme, fontFamily, content)` | Delegates to SAGE's `SageTheme` with the light/dark schemes, `sampleTypography(fontFamily)` and an explicit `darkTheme`. |
 | `sampleTypography(fontFamily)` | The Material 3 type scale rendered in the chosen family; `FontFamily.Default` reproduces the Material defaults. |
 
 Every app uses it, and so does `:core:ui:previews`, so the theme cannot drift between an app and a

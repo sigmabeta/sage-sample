@@ -12,7 +12,7 @@ kotlin {
     sourceSets {
         named("commonMain") {
             dependencies {
-                implementation(libs.sage.common.ui.typography)
+                implementation(libs.sage.common.ui.theme)
             }
         }
     }
