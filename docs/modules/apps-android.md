@@ -110,9 +110,9 @@ Coil core.
 
 The Android module's own unit tests cover the build-type hook checks and
 `MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
-shared chrome and tab tests live in `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests
-(`SampleDestinationTest`, `SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in `:core:nav`.
+shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
+(`SampleDestinationTest`, `SampleNavActionTest`, `SampleContentDetailScreenKeyTest`,
+`SampleRouteUrlTest`, `SampleDeepLinkTest`, `SampleSignInGateTest`) live once in `:core:nav`.
 
 ## Verify
 

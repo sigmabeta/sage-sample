@@ -51,8 +51,45 @@ class SampleShellRouteTest {
     }
 
     @Test
+    fun `every destination maps between a sample route and a shell target`() {
+        val expected = listOf(
+            SampleDestination.HOME to
+                ShellTarget(SampleDestination.HOME.destName, screen = null),
+            SampleDestination.BROWSE to
+                ShellTarget(SampleDestination.BROWSE.destName, screen = null),
+            SampleDestination.SEARCH to
+                ShellTarget(SampleDestination.SEARCH.destName, screen = null),
+            SampleDestination.LIST_ITEMS to
+                ShellTarget(SampleDestination.HOME.destName, ListItemsScreen),
+            SampleDestination.LIST_ITEMS_WITH_IMAGES to
+                ShellTarget(SampleDestination.HOME.destName, ListItemsWithImagesScreen),
+            SampleDestination.GRID_OF_IMAGES to
+                ShellTarget(SampleDestination.HOME.destName, GridOfImagesScreen),
+            SampleDestination.CONTENT_DETAIL to
+                ShellTarget(SampleDestination.HOME.destName, ContentDetailScreen()),
+            SampleDestination.SETTINGS to
+                ShellTarget(SampleDestination.HOME.destName, SettingsScreen),
+            SampleDestination.COMPONENT_LIBRARY to
+                ShellTarget(SampleDestination.HOME.destName, ComponentLibraryScreen),
+        )
+
+        assertEquals(SampleDestination.entries.toSet(), expected.map { it.first }.toSet())
+        expected.forEach { (destination, target) ->
+            val route = if (destination.isTopLevel) {
+                SampleRoute(destination, destination)
+            } else {
+                SampleRoute(SampleDestination.HOME, destination)
+            }
+
+            assertEquals(target, route.toShellTarget())
+            assertEquals(route, target.toSampleRoute())
+        }
+    }
+
+    @Test
     fun `unknown tab keys or screens do not map to a route`() {
         assertNull(ShellTarget("nope").toSampleRoute())
+        assertNull(ShellTarget(SampleDestination.HOME.destName, LoginScreen).toSampleRoute())
     }
 
     @Test

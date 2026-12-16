@@ -87,8 +87,9 @@ private const val ARTWORK_PARAMETER = "artwork"
  *
  * [artwork] is the pixel size the originating row requested its own artwork at. It is a cache
  * hint, not content: the detail's hero is seeded by [id], so the same seed at the row's size is
- * exactly the row's image request, and the engine can serve it from memory while the hero's own
- * (larger) request is in flight. Routes without it decode to `null` and simply miss that shortcut.
+ * exactly the row's image request. It is carried for the planned shared-element rollout, when the
+ * detail can serve that cached bitmap while its own (larger) request is in flight; routes without
+ * it decode to `null`.
  */
 fun contentDetailRoute(id: ContentId, artwork: ContentArtworkSize? = null): String {
     val path = "$CONTENT_DETAIL_ROUTE/${id.value}"

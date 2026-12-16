@@ -22,13 +22,11 @@ apps/android/               Android application
   di/SampleBindings.kt      app-side implementations of SAGE seams
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
-  ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
-  ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
@@ -450,9 +448,10 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
-- **Back and lifecycle:** `DesktopPlatformBack` feeds window Escape/Backspace and the mouse back
-  button into the shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into
-  the `Resume`/`Pause` pair screens expect.
+- **Back and lifecycle:** SAGE's `DesktopShellPlatformBack`, provided through
+  `LocalShellPlatformBack`, feeds window Escape/Backspace and the mouse back button into the
+  shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into the
+  `Resume`/`Pause` pair screens expect.
 - **Window size:** `rememberPersistedWindowState` restores the size the app was closed with
   through the same `Storage` seam, before the platform window exists, and saves it back while the
   window is floating. The position stays the platform's business.

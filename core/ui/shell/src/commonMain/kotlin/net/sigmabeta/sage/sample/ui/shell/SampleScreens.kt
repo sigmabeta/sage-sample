@@ -142,7 +142,8 @@ data object GridOfImagesScreen : SampleScreen {
  * a graph binding, because the ViewModel itself is graph-constructed.
  *
  * [artworkSize] is the size the tapped row rendered its artwork at. It is not content, so it does
- * not go to the ViewModel; it stays on the screen for route serialization.
+ * not go to the ViewModel; the screen keeps it for the planned shared-element rollout, when the
+ * detail can reuse the row's cached bitmap.
  *
  * The constructor stores the ID and artwork size as their wire strings, not as [ContentId] /
  * [ContentArtworkSize]: Voyager writes the Screen into the Activity's saved state as a

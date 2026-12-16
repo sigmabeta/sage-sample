@@ -11,7 +11,7 @@ import net.sigmabeta.sage.appcomm.SageAction
  * [SageAction.SearchClearClicked]. A result tap is feature
  * vocabulary, so the sample defines it here; [ResultClicked.contentId] is the stable address of
  * the detail screen the row opens, and [ResultClicked.artwork] is the size of the thumbnail the
- * row showed, so the detail can start from that cached bitmap.
+ * row showed, carried for the planned shared-element rollout.
  */
 sealed class SearchAction : SageAction() {
     data class ResultClicked(
