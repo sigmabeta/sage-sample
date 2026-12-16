@@ -57,14 +57,16 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `SampleRoute`/`SampleRouteUrl`, so URLs are derived from one pure codec.
 - **Features emit `SageEvent`s; the app owns navigation.** The pure policy lives in `:core:nav`:
   `navActionFor` decides `ShowTopLevel` (select that tab),
-  `Push` (onto the active tab), or `Pop` (the shared Back policy). Don't navigate from a feature
+  `Push` (onto the active tab), or `Pop` (the shell's Back policy). Don't navigate from a feature
   module.
-- **Back is one policy:** `backActionFor(tab, canPop)` is shared by the top-bar arrow, platform
-  Back, and `SageEvent.NavigateBack`. A pushed screen pops inside the active tab; Search root
-  returns Home; Home/Browse roots fall through to the host.
+- **Back is one policy** in SAGE's tab shell: a pushed screen pops inside the active tab, a
+  non-home tab root selects Home, and the home root falls through to the host (Android system
+  Back finishes the activity). The top-bar arrow, platform Back and `SageEvent.NavigateBack` all
+  run it.
 - **Chrome comes from the active screen's `ListStateActual.title`** (`title` +
-  `shouldShowBack`), with the destination as the pre-report fallback. Navigation-tab labels and
-  icons stay app-owned.
+  `shouldShowBack`) reported with SAGE's `ReportShellTitle`, with the tab label as the
+  pre-report fallback. Screens hide parts of the chrome by implementing SAGE's `ShellChromeScreen`.
+  Navigation-tab labels and icons stay app-owned.
 - **Layout is derived:** SAGE's `AdaptiveListScreen` (`adaptiveLayoutFor(columnType, widthClass)`) keeps `ListScreen` at one or
   zero columns and uses `GridScreen` (staggered when the column type asks) above that.
 - **One foreground pair:** the shared screen sends `Resume`/`Pause`; SAGE's list screens also
@@ -81,12 +83,11 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
   art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
   app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.
-- **The composition root and Compose/Voyager shell live in `:core:ui:shell`.** That module owns
-  `SampleApp`, the tabs, screens, nav host/scaffold/top bar, chrome and screen lifecycle. An app
-  keeps only its entry point, Metro graph/bindings, storage, and platform seams: a
-  `SamplePlatformBack`, a
-  screen lifecycle owner, and its Inter family. Don't re-add a navigation host or a
-  destination-to-screen mapping to an app.
+- **The composition root and navigation wiring live in `:core:ui:shell`.** That module owns
+  `SampleApp`, the tabs, screens, route mapping and screen lifecycle over SAGE's `SageTabShell`. An
+  app keeps only its entry point, Metro graph/bindings, storage, and platform seams: its
+  `LocalShellPlatformBack` where needed, a screen lifecycle owner, and its Inter family. Don't
+  re-add a navigation host or a destination-to-screen mapping to an app.
 - **Component Library is the reference integration of `:common:ui:component-library`.** `:features:componentlibrary`
   holds the gallery config in its state and forwards `ComponentLibraryAction`s to SAGE's reducer; the shell wraps its
   screen in `ComponentLibraryHost`. Settings' Developer row reaches it by emitting a `NavigateTo`.
@@ -124,8 +125,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `:core:database` round-trips its DAOs over an in-memory bundled-SQLite database in `src/jvmTest`;
   `:core:identity` tests its Room-backed rules and the limiter in `src/jvmTest` with an injected
   clock and a low PBKDF2 iteration count; `:core:identity:fake` uses `src/test`;
-  `:core:nav` owns the pure shell policy tests and `:core:ui:shell` owns the tab/chrome tests in
-  its `jvmTest` source set; the apps keep only host-local tests; `:features:*:screenshot` uses
+  `:core:nav` owns the pure destination/route policy tests and `:core:ui:shell` owns the
+  route-mapping, gate and screen tests in its `jvmTest` source set; SAGE's tab shell owns the
+  navigation/chrome policy tests; the apps keep only host-local tests; `:features:*:screenshot` uses
   Paparazzi over committed LFS goldens; `:uitest` runs Compose specs over the real shell and a fake
   graph, headless on the desktop in `unit-test` and on a device as a manual gate. No emulator or
   native code.

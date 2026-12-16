@@ -33,10 +33,10 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 
 | File | Role |
 |---|---|
-| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
+| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener` plus `WebPlatformBack` provided through `LocalShellPlatformBack`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
 | `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). |
-| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `ConsoleHatchet`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge` (state tag `sagesample`) over `SampleRouteUrl`: `pushState`/`replaceState`, `popstate` → `SampleShellNavigation.navigateTo`, Back delegation when an app entry exists behind the current URL. |
-| `ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
+| `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `ConsoleHatchet`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge<ShellTarget>` (state tag `sagesample`) over `encodeShellTarget`/`decodeShellTarget` (the `SampleRouteUrl` codec mapped to `ShellTarget`): `pushState`/`replaceState`, `popstate` drives the shell navigator, Back delegation when an app entry exists behind the current URL. |
+| `ui/WebPlatformBack.kt` | Escape (outside text fields) → SAGE's `ShellPlatformBack`, which runs the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; loads `build-info.js` before the bundle. |
 
 `generateWebBuildInfo` (from `sage.js.app`) writes the build identity (the build's version — a release's tag, a nightly's
