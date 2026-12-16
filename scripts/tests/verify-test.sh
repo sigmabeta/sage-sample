@@ -19,8 +19,12 @@ app_test_init "$REPO"
 # two device axes. Everything else goes through the harness's stub ./gradlew.
 scratch_app() { # scratch_app <case>
   app_test_new_app "$1"
-  # daemon-args reads the app's gradle.properties against SAGE's; give the scratch app the real file.
-  cp "$REPO/gradle.properties" "$APP/gradle.properties"
+  # daemon-args reads the app's gradle.properties against SAGE's; give the scratch app SAGE's two lines
+  # so it matches by construction. Drift is the gate's job, not this test's.
+  {
+    grep '^org.gradle.jvmargs=' "$REPO/sage/gradle.properties"
+    grep '^kotlin.daemon.jvmargs=' "$REPO/sage/gradle.properties"
+  } > "$APP/gradle.properties"
   git -C "$APP" add -A
   git -C "$APP" commit -q -m properties
   app_test_stub scripts/tests/verify-test.sh
