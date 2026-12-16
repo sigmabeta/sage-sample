@@ -23,11 +23,13 @@ fun ShellTarget.toSampleRoute(): SampleRoute? {
     val sampleScreen = screen as? SampleScreen
     return when {
         screen == null -> SampleRoute(tab, tab)
+
         sampleScreen != null -> SampleRoute(
             tab = tab,
             screen = sampleScreen.destination,
             contentId = (sampleScreen as? ContentDetailScreen)?.contentId,
         )
+
         else -> null
     }
 }
