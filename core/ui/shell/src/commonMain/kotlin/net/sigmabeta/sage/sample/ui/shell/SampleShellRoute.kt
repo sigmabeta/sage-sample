@@ -20,13 +20,16 @@ fun SampleRoute.toShellTarget(): ShellTarget = ShellTarget(
  */
 fun ShellTarget.toSampleRoute(): SampleRoute? {
     val tab = SampleDestination.topLevel.firstOrNull { it.destName == tabKey } ?: return null
-    val top = screen ?: return SampleRoute(tab, tab)
-    val screen = top as? SampleScreen ?: return null
-    return SampleRoute(
-        tab = tab,
-        screen = screen.destination,
-        contentId = (screen as? ContentDetailScreen)?.contentId,
-    )
+    val sampleScreen = screen as? SampleScreen
+    return when {
+        screen == null -> SampleRoute(tab, tab)
+        sampleScreen != null -> SampleRoute(
+            tab = tab,
+            screen = sampleScreen.destination,
+            contentId = (sampleScreen as? ContentDetailScreen)?.contentId,
+        )
+        else -> null
+    }
 }
 
 /** Encodes a shell target through the sample's URL codec. */
