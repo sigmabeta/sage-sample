@@ -172,7 +172,8 @@ data class ContentDetailState(
     ): ListModel =
         content.sectionWithStandardErrorAndLoading(
             sectionName = SECTION_NAME_CTA,
-            loadingItemCount = 0,
+            loadingType = LoadingType.CTA,
+            loadingItemCount = CTA_LOADING_COUNT,
             loadingWithHeader = false,
         ) {
             listOf(favoriteToggle(stringProvider)) + data.actions.map { action ->
@@ -206,8 +207,9 @@ data class ContentDetailState(
         stringProvider: StringProvider,
     ): ListModel = content.sectionWithStandardErrorAndLoading(
         sectionName = SECTION_NAME_DETAILS,
-        loadingItemCount = 0,
-        loadingWithHeader = false,
+        loadingType = LoadingType.LABEL_VALUE,
+        loadingItemCount = DETAILS_LOADING_COUNT,
+        loadingWithHeader = true,
     ) {
         val rows = data.details.mapIndexedNotNull { index, field ->
             field.toLabelValueRow(index.toLong())
@@ -313,6 +315,12 @@ data class ContentDetailState(
         const val SECTION_NAME_ITEMS = "content-detail.items"
 
         const val CONTENT_DETAIL_COLUMN_WIDTH_DP = 320
+
+        /** The leading favorite toggle plus the demo browser's typical four action rows. */
+        const val CTA_LOADING_COUNT = 5
+
+        /** The header's rows: the detail's typical four generated label/value fields. */
+        const val DETAILS_LOADING_COUNT = 4
         const val ITEMS_LOADING_COUNT = 8
 
         /** `WideItem`'s corner radius, so the detail it opens starts from the row's shape. */
