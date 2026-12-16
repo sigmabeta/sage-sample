@@ -61,12 +61,12 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 - **Window focus lifecycle.** SAGE's `rememberWindowFocusLifecycleOwner()` builds a `LifecycleOwner` from window
   focus and `Main` passes it as `screenLifecycleOwner`, so the foreground `Resume`/`Pause` pair follows
   focus exactly as Android follows the activity.
-- **Back keys.** `ui/DesktopPlatformBack.kt` feeds Escape/Backspace (SAGE's `BackKeyHandler`) and
-  mouse Back (`backMouseButton`) into the same `SamplePlatformBack` seam as Android's `BackHandler`.
-- **Chrome and layout.** `:core:ui:shell` hosts the Compose/Voyager shell; its policy comes from the
-  shared `:core:nav` (`SampleDestination`, `navActionFor`, `backActionFor`, `topBarState`,
-  route/screen keys); top bar vs. rail and list vs. grid use the same width
-  classes.
+- **Back keys.** `Main` feeds Escape/Backspace (SAGE's `BackKeyHandler`) into SAGE's
+  `DesktopShellPlatformBack` and provides it through `LocalShellPlatformBack`. That seam supplies the
+  mouse back button and the shared Back policy for both the shell and the Sign-in gate.
+- **Chrome and layout.** `:core:ui:shell` hosts SAGE's `SageTabShell`; its policy comes from SAGE's
+  tab shell and the shared `:core:nav` (`SampleDestination`, `navActionFor`, routes, screen keys);
+  top bar vs. rail and list vs. grid use the same width classes.
 - **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`; this app passes
   Inter loaded from the classpath (`resources/fonts/`) rather than `res/font`.
 

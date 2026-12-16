@@ -26,8 +26,8 @@ kotlin {
                 api(projects.core.ui.theme.api)
                 // Serves the generated-bitmap preview harness that now lives here.
                 api(libs.sage.common.images.coil)
-                // The browser history contract the shell's SampleBrowserNavigation aliases.
-                api(libs.sage.common.web.shell)
+                // SAGE's tab shell, its route type and the browser history contract apps provide.
+                api(libs.sage.common.ui.tabShell)
 
                 // The shell is the one module that maps destinations to feature view models.
                 api(projects.features.browse)
@@ -56,8 +56,6 @@ kotlin {
 
                 implementation(libs.voyager.navigator)
                 implementation(libs.voyager.screenmodel)
-                implementation(libs.voyager.tab.navigator)
-                implementation(libs.voyager.transitions)
 
                 implementation(libs.kotlinx.coroutines.core)
             }

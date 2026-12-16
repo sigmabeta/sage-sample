@@ -179,13 +179,13 @@ class SampleSignInGateTest {
     @Test
     fun `back while gated falls through to the host and the shell keeps its own policy`() {
         val expected = mapOf(
-            SampleGateSurface.Blank to SampleBackAction.Outer,
-            SampleGateSurface.Login to SampleBackAction.Outer,
-            SampleGateSurface.Shell(ada) to null,
+            SampleGateSurface.Blank to true,
+            SampleGateSurface.Login to true,
+            SampleGateSurface.Shell(ada) to false,
         )
 
-        expected.forEach { (surface, action) ->
-            assertEquals("back on $surface", action, gateBackActionFor(surface))
+        expected.forEach { (surface, fallsThrough) ->
+            assertEquals("back on $surface", fallsThrough, gateBackFallsThroughToHost(surface))
         }
     }
 }

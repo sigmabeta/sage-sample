@@ -2,16 +2,13 @@ package net.sigmabeta.sage.sample.ui.shell
 
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
 import net.sigmabeta.sage.sample.models.ContentId
-import net.sigmabeta.sage.sample.models.contentHeroImageSeed
 import net.sigmabeta.sage.sample.models.contentIdOrNull
 import net.sigmabeta.sage.sample.nav.SampleDestination
-import net.sigmabeta.sage.sample.nav.SampleScreenChrome
 import net.sigmabeta.sage.sample.nav.contentDetailScreenKey
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,33 +22,30 @@ import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.ListModel
 import net.sigmabeta.sage.list.ListStateActual
+import net.sigmabeta.sage.list.ListViewModel
 import net.sigmabeta.sage.sample.feature.browse.BrowseViewModel
+import net.sigmabeta.sage.sample.feature.componentlibrary.ComponentLibraryViewModel
 import net.sigmabeta.sage.sample.feature.contentdetail.ContentDetailViewModel
 import net.sigmabeta.sage.sample.feature.home.HomeViewModel
-import net.sigmabeta.sage.sample.feature.login.LoginViewModel
 import net.sigmabeta.sage.sample.feature.listitems.GridOfImagesViewModel
 import net.sigmabeta.sage.sample.feature.listitems.ListItemsViewModel
 import net.sigmabeta.sage.sample.feature.listitems.ListItemsWithImagesViewModel
+import net.sigmabeta.sage.sample.feature.login.LoginViewModel
 import net.sigmabeta.sage.sample.feature.search.SearchViewModel
 import net.sigmabeta.sage.sample.feature.settings.SettingsViewModel
-import net.sigmabeta.sage.sample.feature.componentlibrary.ComponentLibraryViewModel
-import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
-import net.sigmabeta.sage.images.coil.GeneratedImageFetcher
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.ui.composables.ArtworkHandoff
-import net.sigmabeta.sage.ui.composables.Content
-import net.sigmabeta.sage.ui.composables.LocalArtworkHandoff
-import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
 import net.sigmabeta.sage.sample.ui.components.api.text
-import net.sigmabeta.sage.list.ListViewModel
+import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
+import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen
+import net.sigmabeta.sage.ui.navscaffold.ShellChrome
+import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
+import net.sigmabeta.sage.ui.tabshell.ShellChromeScreen
 import net.sigmabeta.sage.ui.voyager.ScreenLifecycleEffect
 
 /**
- * A Voyager [Screen] that knows which app destination it renders. The scaffold reads
- * [destination] to select the navigation item and to supply the top bar's pre-report fallback
- * (destination label and top-level flag); the top bar itself is driven by the screen's SAGE title
- * state.
+ * A Voyager [Screen] that knows which app destination it renders. The shell reads the screen's
+ * reported SAGE title state; the destination identifies the screen in routes and URLs.
  */
 sealed interface SampleScreen : Screen {
     val destination: SampleDestination
@@ -75,8 +69,14 @@ data object BrowseScreen : SampleScreen {
     }
 }
 
-data object SearchScreen : SampleScreen {
+/**
+ * Search hides the shell's top bar because the in-screen field replaces it; the shell resets chrome
+ * to its default on every route change, so leaving and returning to Search restores it here.
+ */
+data object SearchScreen : SampleScreen, ShellChromeScreen {
     override val destination = SampleDestination.SEARCH
+
+    override val shellChrome: ShellChrome = ShellChrome(showTopBar = false)
 
     @Composable
     override fun Content() {
@@ -86,13 +86,6 @@ data object SearchScreen : SampleScreen {
         // while this value catches up, and follows history refills and clears from the view model.
         val fieldText by viewModel.query.collectAsStateWithLifecycle()
         val navEffects = LocalSampleNavEffects.current
-        val chromeController = LocalSampleChromeController.current
-
-        // The search chrome: the in-screen field replaces the app top bar. The next
-        // destination resets the controller, so there is nothing to restore on disposal.
-        LaunchedEffect(Unit) {
-            chromeController.set(SampleScreenChrome(showTopBar = false))
-        }
 
         SampleListScreen(viewModel) { state ->
             SageSearchScreen(
@@ -148,9 +141,9 @@ data object GridOfImagesScreen : SampleScreen {
  * state with the previously opened item. The ID reaches the ViewModel through an init action, not
  * a graph binding, because the ViewModel itself is graph-constructed.
  *
- * [artworkSize] is the size the tapped row rendered its artwork at. It does not go to the
- * ViewModel — it is not content — it is published as [LocalArtworkHandoff] so the hero can put the
- * row's already-cached bitmap on screen while its own, larger request loads.
+ * [artworkSize] is the size the tapped row rendered its artwork at. It is not content, so it does
+ * not go to the ViewModel; the screen keeps it for the planned shared-element rollout, when the
+ * detail can reuse the row's cached bitmap.
  *
  * The constructor stores the ID and artwork size as their wire strings, not as [ContentId] /
  * [ContentArtworkSize]: Voyager writes the Screen into the Activity's saved state as a
@@ -177,28 +170,7 @@ data class ContentDetailScreen(
             viewModel.sendAction(SageAction.InitWithString(contentId?.value.orEmpty()))
         }
 
-        CompositionLocalProvider(LocalArtworkHandoff provides artworkHandoff()) {
-            SampleListScreen(viewModel)
-        }
-    }
-
-    /**
-     * The row's image request, rebuilt from the same seed the detail's hero uses. Same seed and
-     * same size means the same `generated://` URL, and therefore the same memory-cache entry the
-     * row populated.
-     */
-    private fun artworkHandoff(): ArtworkHandoff? {
-        val id = contentId ?: return null
-        val size = artworkSize ?: return null
-
-        return ArtworkHandoff(
-            url = GeneratedImageFetcher.urlFor(
-                seed = contentHeroImageSeed(id),
-                width = size.width,
-                height = size.height,
-            ),
-            corner = size.corner,
-        )
+        SampleListScreen(viewModel)
     }
 }
 
@@ -251,7 +223,7 @@ data object LoginScreen : Screen {
  *
  * The shared path owns three cross-cutting behaviours:
  * - **Chrome:** the screen's [net.sigmabeta.sage.list.ListStateActual.title] is reported through
- *   [LocalSampleTitleBarSink], so a dynamic title updates the shared top bar.
+ *   [SampleScreenTitle], so a dynamic title updates the shell's top bar.
  * - **Layout:** SAGE's `AdaptiveListScreen` picks `ListScreen` or `GridScreen` (staggered when the
  *   state asks for it) from the state's [net.sigmabeta.sage.list.ColumnType] and the window's
  *   [net.sigmabeta.sage.list.WidthClass]. A state that fits at most one column keeps the existing
@@ -269,7 +241,6 @@ private fun SampleListScreen(
 ) {
     val state by viewModel.uiStateActual.collectAsStateWithLifecycle()
     val navEffects = LocalSampleNavEffects.current
-    val titleBarSink = LocalSampleTitleBarSink.current
     val widthClass = LocalSampleWidthClass.current
 
     // One-shot effects are forwarded, never stored: the flow has replay = 0, so recomposition or
@@ -278,9 +249,7 @@ private fun SampleListScreen(
         viewModel.uiEvents.collect { event -> navEffects.onEvent(event) }
     }
 
-    LaunchedEffect(state.title) {
-        titleBarSink.onTitleBar(state.title)
-    }
+    SampleScreenTitle(state.title)
 
     ScreenLifecycleEffect(viewModel)
 

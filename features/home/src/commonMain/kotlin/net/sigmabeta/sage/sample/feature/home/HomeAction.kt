@@ -14,7 +14,7 @@ import net.sigmabeta.sage.appcomm.SageAction
 sealed class HomeAction : SageAction() {
     /**
      * A module's image was tapped; [contentId] names the detail screen it opens, and [artwork] is
-     * the size of the image the module rendered, so the detail can start from that cached bitmap.
+     * the size of the image the module rendered, carried for the planned shared-element rollout.
      */
     data class ItemClicked(
         val contentId: ContentId,

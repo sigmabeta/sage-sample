@@ -59,10 +59,10 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 
 | Seam | Android value |
 |---|---|
-| `platformBack` | `AndroidPlatformBack` (`ui/AndroidPlatformBack.kt`), an `androidx.activity.compose.BackHandler`. |
+| `LocalShellPlatformBack` (SAGE) | not provided: SAGE's Android default is an `androidx.activity.compose.BackHandler`. |
 | `interFontFamily` | the three Inter OTF weights from `res/font`. |
 | `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
-| `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents — a per-Activity source stops an outgoing shell consuming the next launch's route. |
+| `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents (mapped to a `ShellTarget`) — a per-Activity source stops an outgoing shell consuming the next launch's route. |
 | `onOuterBack` | `finish()`. |
 
 Deep links: the manifest claims the `sagesample` scheme (`singleTop`, so a link tapped while the
@@ -85,9 +85,10 @@ navigation code of its own.
 
 Navigation facts worth knowing:
 
-- Popping the tab root pops the shell (Android finishes the activity).
-- Search hides the top bar; `SampleNavHost` resets chrome on every route change, so Search does not
-  restore it on disposal.
+- Back at the home tab root is left to the system, which finishes the activity; a non-home tab
+  root selects Home, and a pushed screen pops inside its tab.
+- Search hides the top bar by declaring `ShellChromeScreen`; SAGE's shell resets chrome on every
+  route change, so Search does not restore it on disposal.
 - `ContentDetailScreen` keys its Voyager screen with `:core:nav`'s `contentDetailScreenKey`, so each
   ID gets its own view model and load.
 - Layout is derived by SAGE's `AdaptiveListScreen`: `ColumnType.One` or at most one computed column renders
@@ -109,9 +110,9 @@ Coil core.
 
 The Android module's own unit tests cover the build-type hook checks and
 `MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
-shared chrome and tab tests live in `:core:ui:shell`'s `jvmTest`, and the pure shell policy tests
-(`SampleDestinationTest`, `SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in `:core:nav`.
+shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
+(`SampleDestinationTest`, `SampleNavActionTest`, `SampleContentDetailScreenKeyTest`,
+`SampleRouteUrlTest`, `SampleDeepLinkTest`, `SampleSignInGateTest`) live once in `:core:nav`.
 
 ## Verify
 

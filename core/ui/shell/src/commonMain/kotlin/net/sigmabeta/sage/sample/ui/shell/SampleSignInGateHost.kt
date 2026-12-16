@@ -25,14 +25,14 @@ import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.navigator.Navigator
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.components.TitleBarModel
-import net.sigmabeta.sage.sample.nav.SampleBackAction
 import net.sigmabeta.sage.sample.nav.SampleGateSurface
-import net.sigmabeta.sage.sample.nav.gateBackActionFor
-import net.sigmabeta.sage.sample.nav.topBarState
+import net.sigmabeta.sage.sample.nav.gateBackFallsThroughToHost
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.text
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
+import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
+import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
 import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
 
 /**
@@ -44,7 +44,8 @@ import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
  * 401) disposes every tab's inner navigator together with the screens and view models in it, and
  * the next Sign in opens fresh tab stacks.
  *
- * Back on Blank or Login falls through to the host ([gateBackActionFor]), like Back at Home's root.
+ * Back on Blank or Login falls through to the host ([gateBackFallsThroughToHost]), like Back at the
+ * shell's home root.
  */
 @Composable
 internal fun SampleSignInGateHost(identityRepository: IdentityRepository, onOuterBack: () -> Unit) {
@@ -64,7 +65,7 @@ internal fun SampleSignInGateHost(identityRepository: IdentityRepository, onOute
     // A deliberate Sign out runs in the gate's scope: it ends the Session, which takes the shell
     // (and every scope inside it) out of composition before the request may have finished.
     val signOutScope = rememberCoroutineScope()
-    val browserNavigation = LocalSampleBrowserNavigation.current
+    val browserNavigation = LocalShellBrowserNavigation.current
 
     when (val surface = gate.surface) {
         is SampleGateSurface.Shell -> key(surface.user.id) {
@@ -82,14 +83,14 @@ internal fun SampleSignInGateHost(identityRepository: IdentityRepository, onOute
 }
 
 private fun gatedBack(surface: SampleGateSurface, onOuterBack: () -> Unit) {
-    if (gateBackActionFor(surface) == SampleBackAction.Outer) onOuterBack()
+    if (gateBackFallsThroughToHost(surface)) onOuterBack()
 }
 
 /** Shown while the startup check runs: the theme's background and nothing else. */
 @Composable
 private fun SampleBlankSurface(onBack: () -> Unit) {
-    val platformBack = LocalSamplePlatformBack.current
-    SampleSystemBack(enabled = true, onBack = onBack)
+    val platformBack = LocalShellPlatformBack.current
+    platformBack.Handler(enabled = true, onBack = onBack)
     Box(
         modifier = platformBack.wrap(Modifier.fillMaxSize(), onBack)
             .background(MaterialTheme.colorScheme.background),
@@ -97,7 +98,7 @@ private fun SampleBlankSurface(onBack: () -> Unit) {
 }
 
 /**
- * Login on its own: a title bar with no hamburger or back arrow, and no navigation bar or rail.
+ * Login on its own: a title bar with no menu or back arrow, and no navigation bar or rail.
  *
  * [LoginScreen] gets its own root Voyager [Navigator], so its view model lives in a per-screen
  * store (SAGE's `WithPerScreenViewModelStore`) that is cleared when
@@ -110,19 +111,15 @@ private fun SampleLoginSurface(onBack: () -> Unit) {
     var titleBar by remember { mutableStateOf<TitleBarModel?>(null) }
     val titleBarSink = remember { SampleTitleBarSink { reported -> titleBar = reported } }
     val navEffects = remember { SampleNavEffects { } }
-    val platformBack = LocalSamplePlatformBack.current
-    val title = topBarState(
-        titleBar = titleBar,
-        destinationLabel = SampleStringId.LOGIN_TITLE.text(),
-        isTopLevel = true,
-    ).title
+    val platformBack = LocalShellPlatformBack.current
+    val title = titleBar?.title ?: SampleStringId.LOGIN_TITLE.text()
 
     CompositionLocalProvider(
         LocalSampleNavEffects provides navEffects,
         LocalSampleTitleBarSink provides titleBarSink,
         LocalSampleWidthClass provides currentWindowWidthClass(),
     ) {
-        SampleSystemBack(enabled = true, onBack = onBack)
+        platformBack.Handler(enabled = true, onBack = onBack)
 
         Scaffold(
             modifier = platformBack.wrap(Modifier.fillMaxSize(), onBack),

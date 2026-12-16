@@ -22,13 +22,11 @@ apps/android/               Android application
   di/SampleBindings.kt      app-side implementations of SAGE seams
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
-  ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
-  ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
@@ -63,18 +61,15 @@ core/ui/components/api/     sample-owned rows + the renderer config for SAGE's s
   (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
    :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
-core/ui/shell/              KMP Compose app shell shared by every app
+core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
-  SampleNavHost.kt          TabNavigator shell: tab switch, pushed screens, Back application
+  SampleNavHost.kt          SAGE SageTabShell: tabs, top bar, route reports, gate restore, deep links
   SampleScreens.kt          one Voyager Screen per destination
-  SampleTabs.kt             per-tab retained Navigator, active-tab holder, shared Back local
+  SampleTabs.kt             ShellTab definitions, roots, navigator holder, screenFor
+  SampleShellRoute.kt       SampleRoute <-> ShellTarget mapping and browser URL codec
   SampleNavEffects.kt       one-shot SageEvent -> app navigation seam (CompositionLocal)
-  SampleNavScaffold.kt      SAGE top bar (title/back from the active screen) + bottom bar/rail by WidthClass
-  SampleChrome.kt           Compose chrome controller + locals (policy is in :core:nav)
-  SamplePlatformBack.kt     platform Back seam (Android BackHandler, desktop keys/mouse)
-  SampleBrowserNavigation.kt  browser history seam (null on Android/desktop)
+  SampleTitleBarSink.kt     width/in-shell/title locals; ReportShellTitle or Login's title sink
   SampleDeepLink.kt         native one-shot deep-link seam + the shared host-side source
-  SampleNavHost.kt          also reports routes and applies browser-driven navigation
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
   fake/FakeModelGenerator.kt  deterministic domain models for fixtures
@@ -224,7 +219,7 @@ SAGE splits a screen in two:
    or shell is needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
-   `LocalSampleTitleBarSink`, and passes the state to SAGE's `ListScreen` — or to `GridScreen`
+   `SampleScreenTitle` (SAGE's `ReportShellTitle` inside the shell), and passes the state to SAGE's `ListScreen` — or to `GridScreen`
    when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
    renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
    through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
@@ -291,10 +286,10 @@ over the User-keyed `CachedFavoritesRepository` in `:core:repository:cache`.
 
 Search keeps the same feature-state / app-rendering split, with a search shell: the
 SAGE's `SearchScreen` (`:common:ui:search-screen`) overlays its `SearchField` on an adaptive results grid, with a status-bar scrim
-and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen` sets
-`SampleScreenChrome(showTopBar = false)` on the app-owned `SampleChromeController`; the scaffold
-animates the top bar away, and `SampleNavHost` resets the chrome to `Default` on every destination
-change, so Search does not restore it on disposal. The field sends SAGE's `SearchQueryEntered` and
+and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen`
+implements SAGE's `ShellChromeScreen` with `ShellChrome(showTopBar = false)`; the shell resets
+chrome to its default on every route change, so Search does not restore it on disposal. The field
+sends SAGE's `SearchQueryEntered` and
 `SearchClearClicked`; `SearchViewModel` feeds them to SAGE's `SearchPipeline` (`:common:search`), which waits 300 ms
 after typing and ignores queries shorter than three characters.
 A settled query then runs two independent repository calls. The demo `SearchRepository` seeds
@@ -323,17 +318,19 @@ shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address a
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. SAGE's `BrowserHistoryBridge` (configured in `WebSampleBindings`) mirrors forward navigation with
-`pushState`, applies `popstate` through `SampleShellNavigation.navigateTo`, and lets Back use
-`history.back()` whenever an app entry exists behind the current URL. Android and desktop pass no
-browser bridge, so their navigation behaviour is unchanged.
+land on Home and are canonicalised. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
+`WebSampleBindings` over `encodeShellTarget`/`decodeShellTarget`, provided as
+`LocalShellBrowserNavigation`) mirrors the shell's routes with `pushState`, applies `popstate` by
+driving the shell's navigator, and lets Back use `history.back()` whenever an app entry exists
+behind the current URL. Android and desktop pass no browser bridge.
 
 The same route model carries native deep links. `SampleDeepLink` decodes
 `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
 the web path) and also accepts a bare path for desktop launch arguments. Android claims the scheme
 in its manifest and offers the intent URI from `onCreate`/`onNewIntent`; desktop offers its first
-parseable argument. Both use the shared `MutableSampleDeepLinkSource` from `:core:ui:shell`, and
-`SampleNavHost` applies the pending route through the same `navigateTo` a browser URL uses.
+parseable argument. Both map the route to a `ShellTarget` and offer it to the shared
+`MutableSampleDeepLinkSource` from `:core:ui:shell`; `SampleNavHost` applies the pending target
+through the shell navigator.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
 the sample uses plus the shared-element and animation-scale plumbing. The sample contributes only
@@ -345,8 +342,8 @@ locals, so the renderers never touch `R.string`.
 
 ### Navigation
 
-Navigation uses Voyager's `TabNavigator` (from SAGE's catalog). The shared `:core:ui:shell` owns
-the tabbed shell; each app supplies only its platform seams:
+Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned SAGE). The shared
+`:core:ui:shell` declares the app's tabs and screens; each app supplies only its platform seams:
 
 - **The Sign-in gate sits above the tabs.** `SampleApp` takes the graph's `IdentityRepository`, and
   `SampleSignInGateHost` follows its `state` through `SampleSignInGateHolder` (pure policy:
@@ -354,7 +351,8 @@ the tabbed shell; each app supplies only its platform seams:
   surface; while Signed out it shows only Login: a centred title bar, no tabs, no hamburger, no
   back arrow. Login is a plain Voyager `Screen` in its own root `Navigator`, not a
   `SampleDestination`, so no route, URL or deep link names it, and its `LoginEvent`s are not
-  navigation. Platform Back on either surface falls through to the host (`gateBackActionFor`).
+  navigation. Platform Back on either surface falls through to the host
+  (`gateBackFallsThroughToHost`).
 - **Signed in, the shell is keyed on the User.** It is composed only while Signed in, inside
   `key(user.id)`. A Sign out or a Session lost to a 401 removes it from composition, and Voyager
   then disposes every tab's inner navigator with its screens and view models; the next Sign in
@@ -371,20 +369,20 @@ the tabbed shell; each app supplies only its platform seams:
   still in the address bar at Login and is applied by `onShellReady` after Sign in. The shell
   skips the gate's restore route when a browser bridge is present.
 - **Destinations** are in `SampleDestination`, which implements SAGE's `RouteDescriptor`.
-- **Home, Browse and Search are tabs** (`SampleTabs.kt`), each owning a retained inner
-  `Navigator` and a stable root screen. The `NavigationBar` on compact windows and the
-  `NavigationRail` at 600 dp and wider highlight `tabNavigator.current`, so a pushed screen
-  keeps its owning tab selected. Switching tabs leaves the outgoing tab's stack alone, so the
-  tab-switch slide moves out exactly the screen the user was on; that tab is marked to reopen at
-  its root the next time it is shown, and the reset is applied when it is composed again rather
-  than on screen. Re-tapping the active tab returns it to its root in place. The tab you return to
-  keeps its root view model and UI state (including the Search query and scroll position).
-- **Back is one policy** (`backActionFor`): a pushed screen pops inside the active tab, Search
-  at its root returns Home, and Home/Browse roots fall through to the host (Android finishes
-  the activity; desktop has nothing above the shell). The top-bar arrow, platform Back, and
-  `SageEvent.NavigateBack` all run it. Each app supplies a `SamplePlatformBack`: Android maps it
-  to `BackHandler`, desktop to window Escape/Backspace plus the mouse back button.
-- **Settings** is pushed from the hamburger onto the active tab.
+- **Home, Browse and Search are tabs** (`SampleTabs.kt`), each a SAGE `ShellTab` owning a retained
+  inner `Navigator` and a stable root screen, keyed by the destination's `destName`. SAGE's
+  `SageTabShell` draws the bottom bar on compact windows and the rail from 600 dp, animates tab
+  switches and pushes, leaves a switched-away tab at its root on the next entry, re-taps to pop
+  the selected tab to its root, and keeps each tab's root view model and UI state (including the
+  Search query and scroll position).
+- **Back is SAGE's one policy**: a pushed screen pops inside the active tab, a non-home tab root
+  selects Home, and the home root falls through to the host (Android's system Back finishes the
+  activity; desktop/web call `onOuterBack`). The top-bar arrow, platform Back and
+  `SageEvent.NavigateBack` all run it. Platform Back enters through SAGE's
+  `LocalShellPlatformBack`: Android uses its default `BackHandler`, desktop provides
+  `DesktopShellPlatformBack` (Escape/Backspace plus the mouse back button) and the web host
+  provides `WebPlatformBack` (Escape).
+- **Settings** is pushed from the top bar's menu onto the active tab.
 - **Component Library** is pushed from Settings' Developer section onto the active tab
   (`component-library`, non-top-level). It is a debug gallery with no debug gate in the sample.
 - **List Items, List Items with Images, Grid of Images, and Content Detail** are pushed from
@@ -399,26 +397,23 @@ the tabbed shell; each app supplies only its platform seams:
   `SampleNavEffects`; `SampleNavAction`/`navActionFor` map a known top-level route to
   `ShowTopLevel` (select that tab) and any other route to
   `Push` onto the active tab (Settings and Component Library included), so a feature can reach Settings the same way
-  the hamburger does. `NavigateBack` runs the shared Back policy, and unknown routes or event
-  types are ignored.
+  the top-bar menu does. `NavigateBack` runs the shell's Back policy (`ShellNavigator.back`), and
+  unknown routes or event types are ignored.
 - **Deep links share the browser's route model.** `:core:nav`'s `SampleDeepLink` decodes
   `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
   the web path) and accepts a bare path for desktop launch arguments. Android's manifest claims
   the scheme, `MainActivity` offers the intent URI from `onCreate`/`onNewIntent`, and desktop offers
-  its first parseable argument; each feeds a `MutableSampleDeepLinkSource` in `:core:ui:shell`.
-  `SampleNavHost` applies the pending route through `SampleShellNavigation.navigateTo` — the same
-  path a browser URL takes — and then consumes it, so a process restore or other recreation, or a
+  its first parseable argument; each maps the result to a `ShellTarget` and feeds a
+  `MutableSampleDeepLinkSource` in `:core:ui:shell`. `SampleNavHost` applies the pending target
+  through the shell navigator and then consumes it, so a process restore or other recreation, or a
   reopened window, cannot replay the link. While Signed out the gate takes the link instead and the
   shell opens on it after Sign in.
-- **The top bar comes from the active route.** The screen reports its SAGE
-  `ListStateActual.title` through `LocalSampleTitleBarSink`; `topBarState` uses the reported
-  `title` and `shouldShowBack` (falling back to the destination label and `isTopLevel` until
-  the screen reports). `shouldShowBack = false` renders the hamburger (opens Settings);
-  otherwise the back arrow pops. Screens may hide the bar with the app-owned
-  `SampleChromeController` (Search does, from a `LaunchedEffect`); the scaffold animates it away,
-  and `SampleNavHost` resets `SampleScreenChrome.Default` whenever the active route (tab plus the
-  active tab's top screen) changes. Navigation-tab labels and icons stay app-owned in
-  `SampleDestination`.
+- **The top bar comes from the active route.** Screens report their SAGE
+  `ListStateActual.title` through `SampleScreenTitle`, which calls SAGE's `ReportShellTitle`
+  inside the shell. The shell shows the reported title and `shouldShowBack` choice (back arrow
+  or the menu that opens Settings), falls back to the tab label, hides the bar when a screen
+  declares `ShellChromeScreen` (Search does), and resets chrome and title on every route change.
+  Navigation-tab labels and icons stay app-owned in `SampleDestination`.
 - **Width classes** are SAGE's: 600 dp (compact → medium) and 840 dp (medium → expanded).
   `SampleNavHost` computes the window's class once and provides it via `LocalSampleWidthClass`,
   so the nav suite (bottom bar vs rail) and list/grid layout agree. A screen's
@@ -429,7 +424,7 @@ the tabbed shell; each app supplies only its platform seams:
 - **Each screen resolves its own view model** with `metroViewModel<...>()`. Voyager gives every
   screen its own `ViewModelStoreOwner`, so a view model is retained while its screen stays in the
   back stack (even while another screen covers it) and is cleared when the screen is popped or
-  removed; popping and re-pushing a screen builds a fresh one. `TabNavigator` keeps each tab's
+  removed; popping and re-pushing a screen builds a fresh one. SAGE's tab shell keeps each tab's
   inner navigator, so a tab root additionally survives switching away and back. Metro contributes
   only the factory (`@ContributesIntoMap` + `@ViewModelKey`); the instance lives in the Voyager
   store, which is why screen view models are not `@SingleIn`.
@@ -453,9 +448,10 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
-- **Back and lifecycle:** `DesktopPlatformBack` feeds window Escape/Backspace and the mouse back
-  button into the shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into
-  the `Resume`/`Pause` pair screens expect.
+- **Back and lifecycle:** SAGE's `DesktopShellPlatformBack`, provided through
+  `LocalShellPlatformBack`, feeds window Escape/Backspace and the mouse back button into the
+  shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into the
+  `Resume`/`Pause` pair screens expect.
 - **Window size:** `rememberPersistedWindowState` restores the size the app was closed with
   through the same `Storage` seam, before the platform window exists, and saves it back while the
   window is floating. The position stays the platform's business.

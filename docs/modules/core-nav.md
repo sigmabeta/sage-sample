@@ -18,40 +18,39 @@ decisions live here now; the Compose/Voyager host stays app-side.
 | File | Contents |
 |---|---|
 | `SampleDestination.kt` | Every destination: `destName`, `SampleStringId` label, icon, top-level flag, `fromRoute`, `topLevel`. |
-| `SampleNavAction.kt` | `SampleNavAction` (`ShowTopLevel` / `Push` / `Pop`) and `navActionFor(SageEvent)`. |
-| `SampleBackAction.kt` | `SampleBackAction` (`Pop` / `ShowTab` / `Outer`) and `backActionFor(tab, canPop)`. |
-| `SampleChrome.kt` | `SampleScreenChrome`, `SampleTopBarLeading`, `SampleTopBarState`, `topBarState`, `routeKeyFor`, generic `activeScreenFor`. |
+| `SampleNavAction.kt` | `SampleNavAction` (`ShowTopLevel` / `Push` / `Pop` / `SignOut`) and `navActionFor(SageEvent)`. |
 | `SampleScreenKeys.kt` | `contentDetailScreenKey(contentId)`. |
 | `SampleRoute.kt` | `SampleRoute` (tab + screen + optional content id) and `SampleRouteUrl` encode/decode. |
 | `SampleDeepLink.kt` | `SampleDeepLink.routeFor(value)`: `sagesample://` links (authority = first route segment) and bare paths, decoded by `SampleRouteUrl`. |
-| `SampleSignInGate.kt` | The Sign-in gate: `SampleGateSurface` (`Blank` / `Login` / `Shell(user)`) and the immutable `SampleSignInGate` (`onIdentity`, `onRouteRequested`, `onShellRoute`, `onSignOutRequested`, `onRouteRestored`, `routeToRestore`), plus `gateBackActionFor`. |
+| `SampleSignInGate.kt` | The Sign-in gate: `SampleGateSurface` (`Blank` / `Login` / `Shell(user)`) and the immutable `SampleSignInGate` (`onIdentity`, `onRouteRequested`, `onShellRoute`, `onSignOutRequested`, `onRouteRestored`, `routeToRestore`), plus `gateBackFallsThroughToHost`. |
 
 ## What stays out of `:core:nav`
 
 Compose and Voyager specifics that are genuinely host code now live in `:core:ui:shell`, shared by
-every app:
+every app, on SAGE's `:common:ui:tab-shell` and `:common:ui:nav-scaffold`:
 
-- `SampleChromeController`, the composition locals and `SampleTitleBarSink` (Compose state).
-- `SampleTab`/`sampleTabs` (Voyager `Tab`, per-screen ViewModel stores).
-- `SampleNavHost`, `SampleNavScaffold` (with SAGE's `SageTopBar`), `SampleScreens`, `SampleNavEffects`.
-- Platform Back (Android `BackHandler`, desktop key handling) enters through
-  `SamplePlatformBack`; the app supplies the implementation.
+- `SampleTabs` (`ShellTab` definitions, roots, navigator holder), `SampleShellRoute` (`SampleRoute`
+  ↔ `ShellTarget` mapping and browser URL codec).
+- `SampleNavHost` (SAGE's `SageTabShell`), `SampleScreens`, `SampleNavEffects`,
+  `SampleTitleBarSink` (Compose state).
+- Platform Back (Android `BackHandler`, desktop key handling) enters SAGE's
+  `LocalShellPlatformBack`; the app supplies the implementation.
 
 Navigation labels are **not** host code: `SampleDestination.label` is a `SampleStringId`, and each
 app resolves it through the shared `StringProvider`.
 
 ## Tests
 
-The six duplicated policy test classes moved here once: `SampleDestinationTest`,
-`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest` — plus
-`SampleRouteUrlTest`, which pins `/home`, `/browse/list-items`, `/home/content-detail/{id}`,
-tab-less short links, canonical round trips, and malformed paths, and `SampleDeepLinkTest`, which
-pins the native `sagesample://` form, bare launch-argument paths, rejected schemes/routes and a
-canonical round trip. `SampleSignInGateTest` pins one surface per identity state, the route kept
-while gated (latest wins), the route a lost Session restores, Home after a deliberate sign-out or
-a different User, and Back falling through while gated. The shared `SampleChromeTest`/`SampleTabsTest` live in `:core:ui:shell`; the
-apps keep only their platform tests.
+`SampleDestinationTest`, `SampleNavActionTest`, and `SampleContentDetailScreenKeyTest` pin the
+app's destination and navigation-intent policy, plus `SampleRouteUrlTest`, which pins `/home`,
+`/browse/list-items`, `/home/content-detail/{id}`, tab-less short links, canonical round trips,
+and malformed paths, and `SampleDeepLinkTest`, which pins the native `sagesample://` form, bare
+launch-argument paths, rejected schemes/routes and a canonical round trip. `SampleSignInGateTest`
+pins one surface per identity state, the route kept while gated (latest wins), the route a lost
+Session restores, Home after a deliberate sign-out or a different User, and Back falling through
+while gated. The shell's own Back, chrome, tab-reentry and route policy is tested in SAGE's
+`:common:ui:tab-shell`; the app-side `SampleShellRouteTest`/`SampleTabsTest` live in
+`:core:ui:shell`, and the apps keep only their platform tests.
 
 ## Module facts
 

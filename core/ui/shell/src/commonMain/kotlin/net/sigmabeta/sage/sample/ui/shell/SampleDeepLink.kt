@@ -4,19 +4,19 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.sigmabeta.sage.sample.nav.SampleRoute
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
 
 /**
  * A native route waiting to open the app, supplied by an app entry point.
  *
  * Android offers the intent's URI from `onCreate`/`onNewIntent`; desktop offers its launch argument
- * before the window opens. Unlike [SampleBrowserNavigation] this seam has no reverse direction: the
+ * before the window opens. Unlike SAGE's browser bridge this seam has no reverse direction: the
  * browser owns its URL, but an intent or a launch argument is a one-shot request, so the shell
- * simply applies it and calls [consume].
+ * simply applies it to its navigator and calls [consume].
  */
 interface SampleDeepLinkSource {
-    /** The route to apply, or null when there is nothing to do. */
-    val pending: StateFlow<SampleRoute?>
+    /** The target to apply, or null when there is nothing to do. */
+    val pending: StateFlow<ShellTarget?>
 
     /**
      * Called by the shell after [pending] has been applied. A recreated host (process restore or
@@ -26,20 +26,20 @@ interface SampleDeepLinkSource {
 }
 
 /**
- * [SampleDeepLinkSource] whose route is set by the host and cleared by the shell.
+ * [SampleDeepLinkSource] whose target is set by the host and cleared by the shell.
  *
  * Android keeps one per Activity, so an outgoing shell cannot consume the next launch's link;
  * desktop creates one from the process arguments. [offer] ignores null because a plain launcher
  * intent (`intent.data == null`) must not clear an unconsumed link.
  */
-class MutableSampleDeepLinkSource(initial: SampleRoute? = null) : SampleDeepLinkSource {
+class MutableSampleDeepLinkSource(initial: ShellTarget? = null) : SampleDeepLinkSource {
     private val mutablePending = MutableStateFlow(initial)
 
-    override val pending: StateFlow<SampleRoute?> = mutablePending.asStateFlow()
+    override val pending: StateFlow<ShellTarget?> = mutablePending.asStateFlow()
 
-    /** Offers [route]; a null route (an ordinary launch) leaves any pending link alone. */
-    fun offer(route: SampleRoute?) {
-        if (route != null) mutablePending.value = route
+    /** Offers [target]; a null target (an ordinary launch) leaves any pending link alone. */
+    fun offer(target: ShellTarget?) {
+        if (target != null) mutablePending.value = target
     }
 
     override fun consume() {

@@ -16,7 +16,6 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import net.sigmabeta.sage.images.coil.generatedImageLoader
 import net.sigmabeta.sage.sample.jvm.di.JvmSampleAppGraph
-import net.sigmabeta.sage.sample.jvm.ui.DesktopPlatformBack
 import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_KEYS
 import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_SIZE
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
@@ -25,10 +24,13 @@ import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
+import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.ui.desktopwindow.BackKeyHandler
 import net.sigmabeta.sage.ui.desktopwindow.rememberPersistedWindowState
 import net.sigmabeta.sage.ui.desktopwindow.rememberWindowFocusLifecycleOwner
 import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
+import net.sigmabeta.sage.ui.tabshell.DesktopShellPlatformBack
+import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
 
 /**
  * Desktop entry point: builds the app-scoped Metro graph once and opens the Compose window.
@@ -51,7 +53,7 @@ import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
 fun main(args: Array<String>) {
     val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create()
     val deepLinks = MutableSampleDeepLinkSource(
-        args.firstNotNullOfOrNull(SampleDeepLink::routeFor),
+        args.firstNotNullOfOrNull(SampleDeepLink::routeFor)?.toShellTarget(),
     )
 
     // Register before any composable resolves the singleton, so AsyncImage requests for
@@ -61,7 +63,7 @@ fun main(args: Array<String>) {
     application {
         val backKeyEvents = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
         val backKeyHandler = remember(backKeyEvents) { BackKeyHandler { backKeyEvents.tryEmit(Unit) } }
-        val platformBack = remember(backKeyEvents) { DesktopPlatformBack(backKeyEvents) }
+        val platformBack = remember(backKeyEvents) { DesktopShellPlatformBack(backKeyEvents) }
 
         Window(
             onCloseRequest = ::exitApplication,
@@ -81,6 +83,7 @@ fun main(args: Array<String>) {
 
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
+                LocalShellPlatformBack provides platformBack,
             ) {
                 ProvideSampleText(stringProvider = graph.stringProvider) {
                     Box(Modifier.fillMaxSize().arrowKeyFocus()) {
@@ -88,7 +91,6 @@ fun main(args: Array<String>) {
                             identityRepository = graph.identityRepository,
                             settingsManager = graph.settingsManager,
                             interFontFamily = InterFontFamily,
-                            platformBack = platformBack,
                             screenLifecycleOwner = screenLifecycleOwner,
                             deepLinkSource = deepLinks,
                         )

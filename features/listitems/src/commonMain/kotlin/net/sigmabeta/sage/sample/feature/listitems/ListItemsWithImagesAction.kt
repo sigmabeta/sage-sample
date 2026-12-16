@@ -11,7 +11,7 @@ import net.sigmabeta.sage.appcomm.SageAction
  * destinations: the app forwards the same tap, but each view model decides what it means.
  */
 sealed class ListItemsWithImagesAction : SageAction() {
-    /** [artwork] is the row's own image size, carried so the detail can reuse its cached bitmap. */
+    /** [artwork] is the row's own image size, carried for the planned shared-element rollout. */
     data class ItemClicked(
         val item: SampleItem,
         val artwork: ContentArtworkSize? = null,

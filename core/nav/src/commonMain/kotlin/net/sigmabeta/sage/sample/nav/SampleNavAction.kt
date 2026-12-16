@@ -31,7 +31,7 @@ sealed interface SampleNavAction {
         val artworkSize: ContentArtworkSize? = null,
     ) : SampleNavAction
 
-    /** Back: apply the shared [backActionFor] policy rather than popping a navigator directly. */
+    /** Back: run the shell's Back policy through its navigator rather than popping directly. */
     data object Pop : SampleNavAction
 
     /**

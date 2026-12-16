@@ -10,8 +10,8 @@ import net.sigmabeta.sage.appcomm.SageAction
  * It is a separate vocabulary from the List Items actions because the screens are separate
  * destinations: the app forwards the same tap, but each view model decides what it means.
  * [ItemClicked.contentId] is the stable detail address the cell opens, and
- * [ItemClicked.artwork] is the cell's own image size, so the detail can reuse the cached bitmap
- * it was showing.
+ * [ItemClicked.artwork] is the cell's own image size, carried for the planned shared-element
+ * rollout.
  */
 sealed class GridOfImagesAction : SageAction() {
     data class ItemClicked(

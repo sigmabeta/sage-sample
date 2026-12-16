@@ -16,13 +16,16 @@ import net.sigmabeta.sage.logging.ConsoleHatchet
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.nav.SampleRoute
-import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
-import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
+import net.sigmabeta.sage.sample.ui.shell.decodeShellTarget
+import net.sigmabeta.sage.sample.ui.shell.encodeShellTarget
+import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.storage.common.LocalStorageStorage
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.webshell.BrowserHistoryBridge
+import net.sigmabeta.sage.webshell.BrowserNavigation
 import net.sigmabeta.sage.webshell.WindowHistory
 
 /**
@@ -76,11 +79,11 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryBridge(
+    fun provideBrowserNavigation(): BrowserNavigation<ShellTarget> = BrowserHistoryBridge(
         history = WindowHistory(),
         stateTag = "sagesample",
-        encode = SampleRouteUrl::encode,
-        decode = SampleRouteUrl::decode,
-        fallback = SampleRoute.HOME,
+        encode = ::encodeShellTarget,
+        decode = ::decodeShellTarget,
+        fallback = SampleRoute.HOME.toShellTarget(),
     )
 }

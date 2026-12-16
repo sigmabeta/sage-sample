@@ -13,10 +13,10 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.android.firstcontent.firstContentReporter
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
-import net.sigmabeta.sage.sample.ui.AndroidPlatformBack
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
+import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.ui.composables.subs.LocalFirstContentReporter
 import net.sigmabeta.sage.ui.themes.ThemedSystemBars
 
@@ -76,14 +76,13 @@ class MainActivity : ComponentActivity() {
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalFirstContentReporter provides firstContentReporter,
             ) {
-                // Back at a tab root leaves the tabbed shell: finish the activity, which is the
-                // platform's default Back behaviour.
+                // Back at the home tab root is left to the system, which finishes the activity;
+                // an explicit back at the root reaches the host through onOuterBack.
                 ProvideSampleText(stringProvider = graph.stringProvider) {
                     SampleApp(
                         identityRepository = launchHook.gatedIdentity,
                         settingsManager = graph.settingsManager,
                         interFontFamily = InterFontFamily,
-                        platformBack = AndroidPlatformBack,
                         deepLinkSource = deepLinks,
                         onOuterBack = { finish() },
                     )
@@ -105,7 +104,7 @@ class MainActivity : ComponentActivity() {
 
     /** Offers the intent's deep link to the shell; a plain launcher intent has none. */
     private fun offerDeepLink(intent: Intent?) {
-        deepLinks.offer(intent?.dataString?.let(SampleDeepLink::routeFor))
+        deepLinks.offer(intent?.dataString?.let(SampleDeepLink::routeFor)?.toShellTarget())
     }
 }
 
