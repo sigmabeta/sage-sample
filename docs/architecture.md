@@ -318,7 +318,9 @@ shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address a
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
+land on Home and are canonicalised. `SampleRouteUrl` is a facade over SAGE's `:common:route-url`
+`RouteUrlCodec<SampleRoute>` (one rule per destination plus a Home canonicalisation hook), and
+`SampleDeepLink` is a `DeepLinkParser` over the same codec. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
 `WebSampleBindings` over `encodeShellTarget`/`decodeShellTarget`, provided as
 `LocalShellBrowserNavigation`) mirrors the shell's routes with `pushState`, applies `popstate` by
 driving the shell's navigator, and lets Back use `history.back()` whenever an app entry exists
@@ -326,7 +328,8 @@ behind the current URL. Android and desktop pass no browser bridge.
 
 The same route model carries native deep links. `SampleDeepLink` decodes
 `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
-the web path) and also accepts a bare path for desktop launch arguments. Android claims the scheme
+the web path) and also accepts a bare path for desktop launch arguments, both through SAGE's
+`DeepLinkParser`. Android claims the scheme
 in its manifest and offers the intent URI from `onCreate`/`onNewIntent`; desktop offers its first
 parseable argument. Both map the route to a `ShellTarget` and offer it to the shared
 `MutableSampleDeepLinkSource` from `:core:ui:shell`; `SampleNavHost` applies the pending target
