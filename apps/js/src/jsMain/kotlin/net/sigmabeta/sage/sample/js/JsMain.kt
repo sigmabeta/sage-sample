@@ -17,6 +17,7 @@ import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.ui.composables.subs.LocalForceFakeImages
 import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
+import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
 import net.sigmabeta.sage.webshell.installEscapeListener
 import net.sigmabeta.sage.webshell.removeSplashElement
 
@@ -34,12 +35,14 @@ fun main() {
     val backKeys = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     // Escape is Back, except while typing in an input or textarea.
     installEscapeListener { backKeys.tryEmit(Unit) }
+    val platformBack = WebPlatformBack(backKeys)
 
     removeSplashElement()
 
     ComposeViewport(document.body!!) {
         CompositionLocalProvider(
             LocalMetroViewModelFactory provides graph.metroViewModelFactory,
+            LocalShellPlatformBack provides platformBack,
             // The sample's images are generated gradients. Drawing them directly is the same path
             // previews use, and it avoids needing a Coil fetcher for `generated://` on the web.
             LocalForceFakeImages provides true,
@@ -51,7 +54,6 @@ fun main() {
                     SampleApp(
                         identityRepository = graph.identityRepository,
                         settingsManager = graph.settingsManager,
-                        platformBack = WebPlatformBack(backKeys),
                         browserNavigation = graph.browserNavigation,
                     )
                 }

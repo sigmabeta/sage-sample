@@ -8,9 +8,10 @@ import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
 import net.sigmabeta.sage.ui.StringProvider
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
+import net.sigmabeta.sage.webshell.BrowserNavigation
 
 /**
  * The browser app's dependency graph — the JS twin of `JvmSampleAppGraph` / `SampleAppGraph`.
@@ -37,7 +38,7 @@ interface WebSampleAppGraph : ViewModelGraph {
     val stringProvider: StringProvider
 
     /** Mirrors routes into the URL bar and drives the shell from Back/Forward. */
-    val browserNavigation: SampleBrowserNavigation
+    val browserNavigation: BrowserNavigation<ShellTarget>
 
     /** The client's Session; the Sign-in gate in the shell follows its state. */
     val identityRepository: IdentityRepository

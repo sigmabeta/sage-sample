@@ -17,6 +17,8 @@ import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.nav.SampleSignInGate
 import net.sigmabeta.sage.sample.repository.IdentityRepository
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
+import net.sigmabeta.sage.webshell.BrowserNavigation
 
 /**
  * Holds the app's [SampleSignInGate] and feeds it from the identity seam.
@@ -55,9 +57,12 @@ class SampleSignInGateHolder(
                     // shell may have opened since `open` was computed, and a link taken then would
                     // be lost: the gate ignores it and the shell no longer finds it pending.
                     val shellOpen = mutableGate.map { it.isShellOpen }.distinctUntilChanged()
-                    combine(shellOpen, deepLinks.pending) { open, route -> route.takeUnless { open } }
+                    combine(shellOpen, deepLinks.pending) { open, target -> target.takeUnless { open } }
                         .filterNotNull()
-                        .collect { route -> if (holdWhileGated(route)) deepLinks.consume() }
+                        .collect { target ->
+                            val route = target.toSampleRoute() ?: return@collect
+                            if (holdWhileGated(route)) deepLinks.consume()
+                        }
                 }
             }
         }
@@ -92,8 +97,8 @@ class SampleSignInGateHolder(
      * With a [browser] bridge the URL is the route the next Sign in opens, so it is first replaced
      * with Home's, while the shell is still open and the bridge still attached.
      */
-    suspend fun signOut(browser: SampleBrowserNavigation? = null) {
-        browser?.onRouteChanged(SampleRoute.HOME, push = false)
+    suspend fun signOut(browser: BrowserNavigation<ShellTarget>? = null) {
+        browser?.onRouteChanged(SampleRoute.HOME.toShellTarget(), push = false)
         mutableGate.update { it.onSignOutRequested() }
         identity.signOut()
     }

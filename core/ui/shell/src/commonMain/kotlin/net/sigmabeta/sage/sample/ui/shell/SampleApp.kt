@@ -12,9 +12,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.ui.composables.LocalAnimationScale
-import net.sigmabeta.sage.ui.voyager.LocalScreenLifecycleOwner
 import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
+import net.sigmabeta.sage.ui.composables.LocalAnimationScale
+import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
+import net.sigmabeta.sage.ui.voyager.LocalScreenLifecycleOwner
+import net.sigmabeta.sage.webshell.BrowserNavigation
 
 /**
  * Composition root shared by both apps. The theme wraps the navigation host; everything below it is
@@ -29,7 +32,8 @@ import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
  * no bundled weights.
  *
  * Platform seams keep this class platform-neutral:
- * - [platformBack] supplies Back input and any window-level gesture.
+ * - `LocalShellPlatformBack` (provided by the host where needed) supplies Back input and any
+ *   window-level gesture; Android and the JVM/JS defaults come from SAGE's tab shell.
  * - [screenLifecycleOwner] is the foreground signal (activity lifecycle, or window focus on
  *   desktop); `null` falls back to the composition's `LocalLifecycleOwner`. It is provided as SAGE's
  *   `LocalScreenLifecycleOwner`, which `ScreenLifecycleEffect` observes.
@@ -37,8 +41,9 @@ import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
  * [onOuterBack] is what the shell does when Back reaches past the tab roots or Login; Android supplies
  * `finish()` and desktop leaves it empty.
  *
- * [browserNavigation] is the browser's history bridge (null on Android/desktop). The shell reports
- * its active route to it and lets it handle Back when an app entry exists behind the current URL.
+ * [browserNavigation] is the browser's history bridge (null on Android/desktop), provided to SAGE's
+ * shell through `LocalShellBrowserNavigation`. The shell reports its route as a [ShellTarget] and
+ * lets the bridge handle Back when an app entry exists behind the current URL.
  *
  * [deepLinkSource] carries a native one-shot route (an Android intent, a desktop launch argument),
  * or null when the host has none. The shell applies it once and consumes it; while gated, the
@@ -49,9 +54,8 @@ fun SampleApp(
     identityRepository: IdentityRepository,
     settingsManager: SampleSettingsManager,
     interFontFamily: FontFamily = FontFamily.Default,
-    platformBack: SamplePlatformBack = NoopSamplePlatformBack,
     screenLifecycleOwner: LifecycleOwner? = null,
-    browserNavigation: SampleBrowserNavigation? = null,
+    browserNavigation: BrowserNavigation<ShellTarget>? = null,
     deepLinkSource: SampleDeepLinkSource? = null,
     onOuterBack: () -> Unit = {},
 ) {
@@ -65,8 +69,7 @@ fun SampleApp(
 
     CompositionLocalProvider(
         LocalAnimationScale provides animationScale.multiplier,
-        LocalSamplePlatformBack provides platformBack,
-        LocalSampleBrowserNavigation provides browserNavigation,
+        LocalShellBrowserNavigation provides browserNavigation,
         LocalSampleDeepLinkSource provides deepLinkSource,
         LocalScreenLifecycleOwner provides lifecycleOwner,
     ) {
