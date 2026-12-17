@@ -53,13 +53,11 @@ core/nav/                   KMP destinations, route/Back/layout/chrome policy, U
                             screen keys
 core/strings/api/           SampleStringId: the one id vocabulary for all user-visible text
 core/strings/real/          SampleStringProvider: the single id -> English table
-core/ui/components/models/  Compose-free form models (text field, button, message) features build
-core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
-  SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
-  FormListItems.kt          text field, button and inline message rows for forms
+core/ui/components/api/     the renderer config for SAGE's shared suite
+  SampleRenderers.kt        previewImage (:common:images-coil art)
   ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with SampleRenderers
-  (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
-   :common:ui:composables)
+  (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
+   SAGE's :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
 core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
@@ -105,7 +103,7 @@ features/search/            query + two deterministic generated result sets (lis
 features/search/screenshot/ Paparazzi goldens for Search
 features/settings/          theme, font, simulate-delay and same-content rows, app version and build date
 features/settings/screenshot/  Paparazzi goldens for Settings
-features/componentlibrary/  SAGE component gallery (debug tool) plus the sample's form rows as extras
+features/componentlibrary/  SAGE component gallery (debug tool) plus the shared form rows as extras
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
@@ -222,9 +220,8 @@ SAGE splits a screen in two:
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `SampleScreenTitle` (SAGE's `ReportShellTitle` inside the shell), and passes the state to SAGE's `ListScreen` — or to `GridScreen`
    when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
-   renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
-   through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
-   through to a spacer, so features can add their own models without breaking either app.
+   renderer (`:common:ui:composables`) to draw each model, SAGE's form rows included. Unknown model
+   types fall through to a spacer, so features can add their own models without breaking either app.
 3. The shared screen owns the foreground pair: `Resume` when it enters composition,
    `Pause` when it leaves. SAGE's `ListViewModel.sendAction` coalesces those transitions,
    so SAGE's extra title-change `Resume` does not run feature side effects twice.
@@ -337,8 +334,8 @@ parseable argument. Both map the route to a `ShellTarget` and offer it to the sh
 through the shell navigator.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
-the sample uses plus the shared-element and animation-scale plumbing. The sample contributes only
-its own form rows and the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
+the sample uses (form rows included) plus the shared-element and animation-scale plumbing. The
+sample contributes only the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
 Accessibility labels are `SampleStringId`s (plus SAGE's eight `SageComponentStringId`s) from the
 shared strings modules; each composition root installs the graph's `StringProvider` through
 `ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`, so

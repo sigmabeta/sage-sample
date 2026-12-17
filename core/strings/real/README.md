@@ -12,8 +12,8 @@ plugins {
 ```
 
 Every app binds it into its Metro graph and installs it at the composition root; the screenshot
-harness and `ComponentsPreview` use it directly. There is no Android `R.string` map and no desktop
-copy; the only app-owned string resource is `app_name` for the manifest label.
+harness uses it directly. There is no Android `R.string` map and no desktop copy; the only
+app-owned string resource is `app_name` for the manifest label.
 
 ## What it contains
 
@@ -51,5 +51,4 @@ positional-string and plain-specifier formatters, and checks that an unknown id 
 - **Plugins:** `sage.kmp` + `sage.kmp.js` + Metro
 - **Targets:** Android + JVM, plus JS under `-Psage.js`
 - **Source sets:** `src/commonMain/kotlin`, tests in `src/jvmTest/kotlin`
-- **Consumers:** every app graph, `:core:ui:previews`, `:core:ui:components:api`'s Android preview
-  harness, the feature screenshot fixtures and `:uitest`
+- **Consumers:** every app graph, `:core:ui:previews`, the feature screenshot fixtures and `:uitest`

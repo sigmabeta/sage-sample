@@ -48,4 +48,4 @@ Text(text = SampleStringId.NAV_HOME.text())
 - **Plugin:** `sage.kmp`
 - **Source set:** `src/commonMain`
 - **Dependencies:** `sage.common.ui.strings` (`api`)
-- **Consumers:** every feature, `:core:nav`, `:core:ui:components:api`, every app.
+- **Consumers:** every feature, `:core:nav`, every app.

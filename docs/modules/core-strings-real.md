@@ -11,8 +11,8 @@ plugins {
 ```
 
 Every app binds it into its Metro graph and installs it at the composition root; the screenshot
-harness and `ComponentsPreview` use it directly. There is no Android `R.string` map and no desktop
-copy any more — the only app-owned string resource is `app_name` for the manifest label.
+harness uses it directly. There is no Android `R.string` map and no desktop copy any more — the
+only app-owned string resource is `app_name` for the manifest label.
 
 ## What it contains
 
@@ -38,5 +38,4 @@ formatters, and checks that an unknown id throws.
 - **Source set:** `src/commonMain` (+ `src/jvmTest`)
 - **Dependencies:** `projects.core.strings.api` (`api`); SAGE `di`, `analytics` and `logging`;
   test-only `libs.sage.testing.testSupport`
-- **Consumers:** `:apps:android`, `:apps:jvm`, `:core:ui:previews`, `:core:ui:components:api`'s
-  Android preview harness.
+- **Consumers:** `:apps:android`, `:apps:jvm`, `:core:ui:previews`.

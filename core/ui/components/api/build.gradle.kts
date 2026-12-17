@@ -16,8 +16,6 @@ kotlin {
                 // shared renderer suite (`ListModel.Content`, `SageRenderers`, shared-element locals)
                 // from one dependency.
                 api(libs.sage.common.ui.composables)
-                // The sample-owned rows (form fields, buttons, messages) these renderers draw.
-                api(projects.core.ui.components.models)
                 api(projects.core.strings.api)
 
                 // `SampleRenderers.previewImage` renders the shared preview art instead of a Coil
@@ -26,13 +24,4 @@ kotlin {
             }
         }
     }
-}
-
-dependencies {
-    // @Preview harnesses for the sample's own form rows. Declared through the top-level handler so
-    // the AndroidX BOM uses Gradle's `platform()`, not the KMP source-set DSL's deprecated one.
-    add("androidMainImplementation", platform(libs.androidx.compose.bom))
-    add("androidMainImplementation", libs.androidx.compose.ui.tooling.preview)
-    add("androidMainImplementation", projects.core.strings.real)
-    add("androidMainImplementation", libs.androidx.compose.ui.tooling)
 }
