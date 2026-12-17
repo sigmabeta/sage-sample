@@ -71,7 +71,7 @@ class LoginViewModel(
             // rather than crashing the screen.
             .catch { emit(SignInOutcome.Unreachable) }
             .onEach(::onOutcome)
-            .runInBackground(scheduler.dispatchers.network)
+            .runInBackground(dispatchers.network)
     }
 
     private fun onOutcome(outcome: SignInOutcome) {

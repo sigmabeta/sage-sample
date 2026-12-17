@@ -31,9 +31,10 @@ existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, whi
 
 `ComponentLibraryViewModel` extends SAGE's `ComponentLibraryViewModel(stringProvider, opening)`, which
 forwards every `ComponentLibraryAction` to `ComponentLibraryConfig.reduce` and ignores everything else.
-The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and the dispatcher and
-simulated-delay wiring that `SampleListViewModel` gives the other screens (repeated here, since SAGE's
-view model is the base class). It exposes no style flow: the live style rides in the list as SAGE's
+The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and overrides SAGE's
+`dispatchers` and `delayManager` with the sample's injected values, the same seams
+`SampleListViewModel` supplies; SAGE's base does the scheduler, derivation and delay wiring. It
+exposes no style flow: the live style rides in the list as SAGE's
 invisible `ComponentLibraryStyleListModel` carrier row, which the screen's host reads back from
 `uiStateActual.listItems`.
 
