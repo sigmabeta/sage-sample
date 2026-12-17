@@ -3,6 +3,7 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
+import net.sigmabeta.sage.components.ButtonListModel
 import net.sigmabeta.sage.components.CtaListModel
 import net.sigmabeta.sage.components.DropdownSettingListModel
 import net.sigmabeta.sage.components.LabelValueListModel
@@ -14,7 +15,6 @@ import net.sigmabeta.sage.components.NameCaptionListModel
 import net.sigmabeta.sage.components.SectionHeaderListModel
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.list.ListState
-import net.sigmabeta.sage.sample.ui.components.models.ButtonListModel
 import net.sigmabeta.sage.sample.repository.User
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DEFAULT_HOME_SHOWS_SAME_CONTENT

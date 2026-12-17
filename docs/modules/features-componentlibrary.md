@@ -22,10 +22,10 @@ The state is SAGE's `ComponentLibraryState(config, titleOf, extraRowsOf)`; the s
   in one property and every state shares it.
 - SAGE's state reports the layout's column type and returns `componentLibraryItems(config, extras)`.
 
-`sampleFormRows` adds one of each sample-owned form row from `:core:ui:components:models`
+`sampleFormRows` adds one of each shared SAGE form row from `:common:ui:components`
 (`TextFieldListModel`, `ButtonListModel`, and `FormMessageListModel` in both tones), with text from
-existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide with the catalog's. They render through
-`SampleRenderers.contentFor`, which `ComponentLibraryHost` preserves.
+existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide
+with the catalog's. They render through SAGE's built-in renderers.
 
 ## View model
 

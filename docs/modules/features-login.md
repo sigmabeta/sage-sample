@@ -22,7 +22,7 @@ plugins {
 4. Sign in — `ButtonListModel`; it reads "Signing in…" while an attempt is in flight
 5. The demo-account hint — `FormMessageListModel` with `FormMessageTone.INFO`
 
-The form models come from `:core:ui:components:models`. Sign in is enabled only when both fields
+The form models come from SAGE's `:common:ui:components`. Sign in is enabled only when both fields
 are non-empty and no attempt is in flight. Credentials are sent exactly as typed, without trimming.
 
 ## View model
@@ -31,9 +31,10 @@ are non-empty and no attempt is in flight. Credentials are sent exactly as typed
 `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey`, and
 resolved with `metroViewModel<LoginViewModel>()`. The title is "Sign in" and it has no back.
 
-- `TextFieldChanged` updates the matching field. Editing after a failure clears the message.
-- `ButtonListModel` clicks and `TextFieldDone` on the password field submit. If an attempt is
-  already in flight, a new submit does nothing.
+- `SageAction.TextFieldChanged` updates the matching field. Editing after a failure clears the
+  message.
+- `ButtonListModel` clicks and `SageAction.TextFieldDone` on the password field submit. If an
+  attempt is already in flight, a new submit does nothing.
 - The attempt runs on the network dispatcher, so the Settings simulated delay applies.
   - `Accepted` emits `LoginEvent.SignedIn(user)` and resets the form. A new `formKey` clears
     both fields.
@@ -51,10 +52,9 @@ failure messages, and the demo-account hint.
 |---|---|
 | `:core:viewmodel` (`api`) | Base class, scheduler |
 | `:core:repository:api` (`api`) | `IdentityRepository`, `SignInOutcome`, `User` |
-| `:core:ui:components:models` (`api`) | Text field, button and message rows |
 | `:core:strings:api` | `SampleStringId` |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
-| SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions/events, analytics |
+| SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models (including the shared form rows), actions/events, analytics |
 
 ## Tests
 
