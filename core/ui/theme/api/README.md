@@ -14,7 +14,7 @@ plugins {
 
 | Piece | Role |
 |---|---|
-| `SampleTheme(darkTheme, fontFamily = FontFamily.Default, content)` | Wraps `MaterialTheme` with `lightColorScheme()`/`darkColorScheme()` and `sampleTypography(fontFamily)`. |
+| `SampleTheme(darkTheme, fontFamily = FontFamily.Default, content)` | Delegates to SAGE's `SageTheme` with `lightColorScheme()`/`darkColorScheme()`, `sampleTypography(fontFamily)` and an explicit `darkTheme`. |
 | `sampleTypography(fontFamily = FontFamily.Default)` | SAGE's `sageTypography(brand = fontFamily, plain = fontFamily, base = Typography())`. The slots start from Material 3's own defaults (`base = Typography()`) so the sample's look stays Material-default; SAGE's builder applies the chosen family to the brand and plain slots. `FontFamily.Default` reproduces the Material defaults. |
 
 Every app and `:core:ui:previews` use it, so the theme cannot drift between an app and a golden.
@@ -34,8 +34,7 @@ platform resources or `:core:settings`.
 
 | Dependency | Why |
 |---|---|
-| `sage.common.ui.typography` (`implementation`) | `sageTypography` builder |
-| Compose Multiplatform + Material 3 (via `sage.compose.kmp`) | `MaterialTheme`, `ColorScheme`, `Typography`, `FontFamily` |
+| `sage.common.ui.theme` (`implementation`) | `SageTheme` wrapper; its `api` dependencies also expose `sageTypography` and Material 3 / Compose UI types (`ColorScheme`, `Typography`, `FontFamily`) |
 
 ## Tests
 
