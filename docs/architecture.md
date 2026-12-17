@@ -78,9 +78,9 @@ core/settings/              KMP preference vocabulary shared by every app
   FontChoice.kt             standard platform family or bundled Inter
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
   SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam
-  SampleDelayManager.kt     duration-aware extension of SAGE's DelayManager
+  SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
 core/viewmodel/             KMP ViewModel base shared by every feature
-  SampleListViewModel.kt    ListState -> ListStateActual, ActionSink, delayed background seam
+  SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
   HomeState.kt             ListState: one section slot per home module
   HomeViewModel.kt         Metro-contributed ViewModel: fans module flows into their slots
@@ -214,9 +214,10 @@ SAGE splits a screen in two:
 1. The feature owns the state machine. `HomeState : ListState` declares a title and a list of
    `ListModel`s; `HomeViewModel : SampleListViewModel<HomeState>` owns actions and analytics.
    `SampleListViewModel` (`:core:viewmodel`) is a thin subclass of SAGE's `ListViewModel`
-   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that wires in
-   the sample's dispatchers and simulated delay; Metro resolves it per screen, so no graph accessor
-   or shell is needed.
+   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that supplies
+   the sample's dispatchers and simulated delay; SAGE's base builds the scheduler, derivation and
+   background delay from them. Metro resolves it per screen, so no graph accessor or shell is
+   needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `SampleScreenTitle` (SAGE's `ReportShellTitle` inside the shell), and passes the state to SAGE's `ListScreen` — or to `GridScreen`
