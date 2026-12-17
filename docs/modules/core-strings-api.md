@@ -1,8 +1,8 @@
 # `:core:strings:api`
 
-The sample's string **vocabulary**: one `SampleStringId` enum for feature text, navigation labels and
-app chrome. (The shared renderer suite's own accessibility labels are SAGE's `SageComponentStringId`s,
-mapped in the same `:core:strings:real` table.)
+The sample's string **vocabulary**: one `SampleStringId` enum for feature text, navigation labels
+and app chrome. The shared renderer suite's own accessibility labels are SAGE's
+`SageComponentStringId`s, mapped in the same `:core:strings:real` table.
 
 ```kotlin
 plugins {
@@ -11,9 +11,9 @@ plugins {
 }
 ```
 
-It is multiplatform but deliberately Compose-free, so the feature modules can depend on it
-without pulling Compose onto their classpath. `SageStringId` (and nothing else) comes from SAGE's
-string module.
+It is multiplatform but deliberately Compose-free, so feature modules can depend on it without
+pulling Compose onto their classpath. `SageStringId` (and nothing else) comes from SAGE's string
+module (`sage.common.ui.strings`).
 
 ## Why one enum
 
@@ -23,8 +23,10 @@ One `SampleStringId` enum is the whole vocabulary:
 - lets `:core:nav` name navigation labels as ids instead of Android resources,
 - lets a feature declare text without owning a per-module key type.
 
-The constant names are stable and grouped by surface: `NAV_*`, `HOME_*`, `BROWSE_*`,
-`CONTENT_DETAIL_*`, `LIST_ITEMS_*`, `GRID_OF_IMAGES_*`, `SEARCH_*`, `SETTINGS_*`.
+The constant names are stable and grouped by surface: `APP_NAME`, `NAV_*`, `HOME_*`, `BROWSE_*`,
+`CONTENT_DETAIL_*` (including favorite labels and the failure message), `LIST_ITEMS_*`,
+`GRID_OF_IMAGES_*`, `LOGIN_*`, `SEARCH_*`, `SETTINGS_*` (including Account and Developer
+sections).
 
 ## Where the composition local lives
 
@@ -39,13 +41,25 @@ of Compose.
 // Feature state / action code: emit an id, never text.
 TitleBarModel(title = stringProvider.getString(SampleStringId.HOME_TITLE))
 
-// Compose code: resolve through SAGE's shared string local.
+// Compose code: resolve through the shared local.
 Text(text = SampleStringId.NAV_HOME.text())
 ```
 
+## Dependencies
+
+| Dependency | Why |
+|---|---|
+| `sage.common.ui.strings` (`api`) | `SageStringId`, the only type the id vocabulary needs |
+
+## Tests
+
+This module has no tests of its own: it is a plain enum. Completeness of the vocabulary is pinned
+by `:core:strings:real`'s `SampleStringProviderTest`, which asserts every `SampleStringId` (and
+every `SageComponentStringId`) has text.
+
 ## Module facts
 
-- **Plugin:** `sage.kmp`
-- **Source set:** `src/commonMain`
-- **Dependencies:** `sage.common.ui.strings` (`api`)
-- **Consumers:** every feature, `:core:nav`, every app.
+- **Plugins:** `sage.kmp` + `sage.kmp.js`
+- **Targets:** Android + JVM, plus JS under `-Psage.js`
+- **Source sets:** `src/commonMain/kotlin`
+- **Consumers:** every feature, `:core:nav`, `:core:ui:previews`, every app

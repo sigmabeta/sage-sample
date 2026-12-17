@@ -63,7 +63,6 @@ over SAGE's `ProvideSageRenderers` with `SampleRenderers`, which installs SAGE's
 | Dependency | Why |
 |---|---|
 | `sage.common.ui.composables` (`api`) | SAGE's shared renderer suite — `ListModel.Content`, `SageRenderers`, `ProvideSageRenderers`, the shared form rows, and (transitively) the `ListModel` vocabulary, `StringProvider`/`SageStringId`, `ActionSink`, `SourceInfo`/`ArtworkCorner` |
-| `:core:strings:api` (`api`) | The shared `SampleStringId` vocabulary |
 | `:common:images-coil` (SAGE) | `SampleRenderers.previewImage` draws generated art in previews |
 
 ## Conventions

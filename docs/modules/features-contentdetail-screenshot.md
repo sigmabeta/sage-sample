@@ -1,44 +1,57 @@
 # `:features:contentdetail:screenshot`
 
-Paparazzi visual-regression companion for Content detail. The fixture is a hand-built
-`ContentDetail`, so the golden does not depend on the generated repository or a particular ID's
-seed.
+Paparazzi visual-regression companion for Content detail. The content fixtures are hand-built
+`ContentDetail` values from `FakeModelGenerator`, so the goldens do not depend on the generated
+repository or a particular ID's seed.
 
 ```kotlin
 plugins {
-    id("sage.screenshot")
+    alias(libs.plugins.sage.screenshot)
 }
 
-dependencies {
-    implementation(projects.features.contentdetail)
+sageScreenshot {
+    previews(projects.core.ui.previews)
+    // Fixtures resolve any literal text through the shared provider rather than an app-side map.
+    implementation(
+        projects.core.strings.real,
+        projects.features.contentdetail,
+    )
 }
 ```
+
+`previews(...)` adds `:core:ui:previews` as an `implementation` dependency; the `implementation(...)`
+block adds the shared string table and the feature under test. The `sage.screenshot` convention
+applies `sage.android`, `sage.compose.android` and Paparazzi, derives the namespace from the module
+path, contributes SAGE's `appcomm` and `list`, and turns off Paparazzi's HTML/JUnit XML reports for
+Gradle 9. Nothing depends on this module.
 
 ## States
 
 | Preview | Fixture |
 |---|---|
-| `ContentDetailLoaded` | `FakeModelGenerator().randomContentDetail()`: hero, CTAs, metadata, a five-item related scroller, and six image/name/caption part rows. |
-| `ContentDetailLoading` | `LCE.Loading`, so each section renders its own loading shape. |
+| `ContentDetailLoaded` | `ContentDetailState(content = LCE.Content(FakeModelGenerator().randomContentDetail()))`: hero, CTAs, metadata, a five-item related scroller, and six image/name/caption part rows. |
+| `ContentDetailFavorited` | The same loaded detail with `isFavorite = true`, showing the active favorite toggle. |
+| `ContentDetailLoading` | `LCE.Loading("content-detail")`, so each section renders its own loading shape. |
 | `ContentDetailNotFound` | `LCE.Content(null)` — the explicit not-found explanation with the Back affordance. |
-| `ContentDetailError` | `LCE.Error`, rendering the standard error row. |
+| `ContentDetailError` | `LCE.Error("content-detail", IllegalStateException("Screenshot fixture"))`, rendering the standard error row. |
 
-The state declares `ColumnType.Staggered(320, false)`, so compact windows snapshot the single-column
-list and wider devices snapshot the staggered grid — the same split SAGE's `adaptiveLayoutFor` makes in the
+The state declares `ColumnType.Staggered`, so compact windows snapshot the single-column list and
+wider devices snapshot the staggered grid — the same split SAGE's `adaptiveLayoutFor` makes in the
 app.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `src/main/java/.../ContentDetail.kt` | The four `@DevicePreviews` composables and the `ContentDetail` fixture. |
-| `src/test/java/.../ContentDetailScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: every `@Test` runs over the harness device matrix. |
-| `src/test/snapshots/images/` | The LFS goldens (4 states × 12 device/theme configs). |
+| `src/main/java/.../ContentDetail.kt` | The five `@DevicePreviews` composables wrapping `ContentDetailState` fixtures in `ListScreenPreview`. |
+| `src/test/java/.../ContentDetailScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: one `@Test` per state, repeated over the harness device matrix. |
+| `src/test/snapshots/images/` | The LFS goldens (5 states × 6 devices × 2 themes = 60 PNGs). |
 
 ## Module facts
 
-- **Plugin:** `sage.screenshot` (sage.android + sage.compose.android + Paparazzi).
-- **Targets:** Android only. **Source sets:** `src/main/java` (fixtures) + `src/test/java` (tests).
-- **Dependencies:** `:features:contentdetail`; the convention adds `:core:ui:previews`,
-  `:core:strings:real`, SAGE `appcomm`/`list`.
-- **Text/theme:** both come from the shared modules — `SampleStringProvider` and `SampleTheme`.
+- **Plugin:** `sage.screenshot` (`sage.android` + `sage.compose.android` + Paparazzi)
+- **Targets:** Android only
+- **Source sets:** `src/main/java` (fixtures) and `src/test/java` (tests)
+- **Dependencies:** `:features:contentdetail`, `:core:strings:real`, `:core:ui:previews`; SAGE
+  `appcomm`/`list` from the convention. Text and theme come from the shared `SampleStringProvider`
+  and `SampleTheme`, so the app and the golden cannot drift.

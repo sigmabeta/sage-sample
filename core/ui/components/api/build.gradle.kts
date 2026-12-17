@@ -16,7 +16,6 @@ kotlin {
                 // shared renderer suite (`ListModel.Content`, `SageRenderers`, shared-element locals)
                 // from one dependency.
                 api(libs.sage.common.ui.composables)
-                api(projects.core.strings.api)
 
                 // `SampleRenderers.previewImage` renders the shared preview art instead of a Coil
                 // placeholder, keeping the Paparazzi goldens byte-identical.
