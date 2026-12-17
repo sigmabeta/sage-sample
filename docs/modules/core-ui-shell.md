@@ -70,11 +70,10 @@ preview harness; the Android target uses the AndroidX BOM + preview artifact.
 `jvmTest` holds the shared `SampleTabsTest` (every destination mapped to a screen, top-level roots
 distinct and stable), `SampleShellRouteTest` (the `SampleRoute` ↔ `ShellTarget` mapping and URL
 codec round trip), `SampleDeepLinkSourceTest` (a pending native target is consumed once and a
-plain launch leaves it alone), `SnackbarDurationTest` (a plain snackbar is short, one with an
-action indefinite), `SampleSignInGateHolderTest` (the surface follows identity, gated deep links
-are held and consumed — including one racing the startup check to Signed in, which is left for the
-shell rather than dropped — a 401 restores the shell's route, `signOut` restores Home, the saver
-round trip), `AnimationScaleDefaultsTest`, and `ContentDetailScreenSerializationTest` (the Content
-detail Screen survives Voyager's `java.io.Serializable` saved-state round trip). The pure policy
-tests stay in `:core:nav`; the shell's own policy and Compose UI tests live in SAGE's
+plain launch leaves it alone), `SampleSignInGateHolderTest` (the surface follows identity, gated
+deep links are held and consumed — including one racing the startup check to Signed in, which is
+left for the shell rather than dropped — a 401 restores the shell's route, `signOut` restores Home,
+the saver round trip), `AnimationScaleDefaultsTest`, and `ContentDetailScreenSerializationTest`
+(the Content detail Screen survives Voyager's `java.io.Serializable` saved-state round trip). The
+pure policy tests stay in `:core:nav`; the shell's own policy and Compose UI tests live in SAGE's
 `:common:ui:tab-shell` and `:common:ui:nav-scaffold`.
