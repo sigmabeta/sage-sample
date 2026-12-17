@@ -53,7 +53,7 @@ class RepositoryWireTest {
             Icon.Menu, Icon.Minus, Icon.MusicNote, Icon.OfflineFilled, Icon.OfflineOutline,
             Icon.Overflow, Icon.Pause, Icon.Person, Icon.Play, Icon.Plus, Icon.QueueMusic,
             Icon.Refresh, Icon.Repeat, Icon.RepeatOne, Icon.Save, Icon.Search,
-            Icon.SearchYoutube, Icon.Shuffle, Icon.SkipNext, Icon.SkipPrevious, Icon.Tag,
+            Icon.SearchYoutube, Icon.Settings, Icon.Shuffle, Icon.SkipNext, Icon.SkipPrevious, Icon.Tag,
             Icon.Visibility, Icon.VisibilityOff, Icon.Warning,
         )
 

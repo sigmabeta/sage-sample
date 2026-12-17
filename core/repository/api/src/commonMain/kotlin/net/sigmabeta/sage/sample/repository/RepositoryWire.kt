@@ -276,6 +276,7 @@ fun Icon.wireName(): String = when (this) {
     Icon.Save -> "save"
     Icon.Search -> "search"
     Icon.SearchYoutube -> "search-youtube"
+    Icon.Settings -> "settings"
     Icon.Shuffle -> "shuffle"
     Icon.SkipNext -> "skip-next"
     Icon.SkipPrevious -> "skip-previous"
@@ -324,6 +325,7 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "save" -> Icon.Save
     "search" -> Icon.Search
     "search-youtube" -> Icon.SearchYoutube
+    "settings" -> Icon.Settings
     "shuffle" -> Icon.Shuffle
     "skip-next" -> Icon.SkipNext
     "skip-previous" -> Icon.SkipPrevious
