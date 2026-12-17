@@ -78,7 +78,6 @@ Test-only: JUnit 4 and `kotlinx-coroutines-test`.
   unknown keys/screens) and URL codec round trip through shell targets.
 - `SampleDeepLinkSourceTest` — a pending native target is consumed once, a plain launch leaves it
   alone, a later link replaces it, and a consumed target can be offered again.
-- `SnackbarDurationTest` — a plain snackbar is short, one with an action indefinite.
 - `SampleSignInGateHolderTest` — the surface follows identity without a blank frame; gated deep
   links are held and consumed, including one racing the startup check to Signed in; losing the
   Session restores the shell's route; `signOut` restores Home (and rewrites the web URL first); the
