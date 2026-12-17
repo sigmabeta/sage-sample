@@ -20,8 +20,8 @@ decisions live here now; the Compose/Voyager host stays app-side.
 | `SampleDestination.kt` | Every destination: `destName`, `SampleStringId` label, icon, top-level flag, `fromRoute`, `topLevel`. |
 | `SampleNavAction.kt` | `SampleNavAction` (`ShowTopLevel` / `Push` / `Pop` / `SignOut`) and `navActionFor(SageEvent)`. |
 | `SampleScreenKeys.kt` | `contentDetailScreenKey(contentId)`. |
-| `SampleRoute.kt` | `SampleRoute` (tab + screen + optional content id) and `SampleRouteUrl` encode/decode. |
-| `SampleDeepLink.kt` | `SampleDeepLink.routeFor(value)`: `sagesample://` links (authority = first route segment) and bare paths, decoded by `SampleRouteUrl`. |
+| `SampleRoute.kt` | `SampleRoute` (tab + screen + optional content id) and `SampleRouteUrl` encode/decode over SAGE's `RouteUrlCodec<SampleRoute>`, with one rule per destination and a Home canonicalisation hook for tab-less links. |
+| `SampleDeepLink.kt` | `SampleDeepLink.routeFor(value)`: `sagesample://` links (authority = first route segment) and bare paths, through SAGE's `DeepLinkParser` over the same codec. |
 | `SampleSignInGate.kt` | The Sign-in gate: `SampleGateSurface` (`Blank` / `Login` / `Shell(user)`) and the immutable `SampleSignInGate` (`onIdentity`, `onRouteRequested`, `onShellRoute`, `onSignOutRequested`, `onRouteRestored`, `routeToRestore`), plus `gateBackFallsThroughToHost`. |
 
 ## What stays out of `:core:nav`
@@ -43,9 +43,11 @@ app resolves it through the shared `StringProvider`.
 
 `SampleDestinationTest`, `SampleNavActionTest`, and `SampleContentDetailScreenKeyTest` pin the
 app's destination and navigation-intent policy, plus `SampleRouteUrlTest`, which pins `/home`,
-`/browse/list-items`, `/home/content-detail/{id}`, tab-less short links, canonical round trips,
-and malformed paths, and `SampleDeepLinkTest`, which pins the native `sagesample://` form, bare
-launch-argument paths, rejected schemes/routes and a canonical round trip. `SampleSignInGateTest`
+`/browse/list-items`, `/home/content-detail/{id}`, tab-less short links, trailing slashes, empty
+segments, query/fragment ignoring, invalid IDs, canonical round trips, and malformed paths, and
+`SampleDeepLinkTest`, which pins the native `sagesample://` form, case-insensitive schemes, trimmed
+whitespace, bare launch-argument paths, rejected schemes/routes, invalid IDs and a canonical round
+trip. `SampleSignInGateTest`
 pins one surface per identity state, the route kept while gated (latest wins), the route a lost
 Session restores, Home after a deliberate sign-out or a different User, and Back falling through
 while gated. The shell's own Back, chrome, tab-reentry and route policy is tested in SAGE's
@@ -57,6 +59,6 @@ while gated. The shell's own Back, chrome, tab-reentry and route policy is teste
 - **Plugin:** `sage.kmp` + `sage.kmp.js` (pure Kotlin, no Compose)
 - **Source sets:** `src/commonMain/kotlin`, tests in `src/jvmTest/kotlin`
 - **Dependencies:** `:core:models:api`, `:core:strings:api`, `:core:repository:api` (`IdentityState`,
-  `User`), SAGE `nav`, `appcomm`, `list`,
+  `User`), SAGE `nav`, `route-url`, `appcomm`, `list`,
   `ui.components` and `ui.iconsApi` (all `api`).
 - **Consumers:** `:apps:android`, `:apps:jvm`, `:apps:js` (the server does not navigate).

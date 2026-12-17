@@ -85,12 +85,41 @@ class SampleDeepLinkTest {
     }
 
     @Test
+    fun `the scheme is case-insensitive and surrounding whitespace is trimmed`() {
+        assertEquals(
+            SampleRoute(SampleDestination.BROWSE, SampleDestination.LIST_ITEMS),
+            SampleDeepLink.routeFor("  SageSample://browse/list-items  "),
+        )
+    }
+
+    @Test
+    fun `trailing slashes and repeated separators are tolerated`() {
+        assertEquals(
+            SampleRoute(SampleDestination.BROWSE, SampleDestination.BROWSE),
+            SampleDeepLink.routeFor("sagesample://browse/"),
+        )
+        assertEquals(
+            SampleRoute(SampleDestination.BROWSE, SampleDestination.LIST_ITEMS),
+            SampleDeepLink.routeFor("sagesample://browse//list-items/"),
+        )
+    }
+
+    @Test
     fun `other schemes and unknown destinations are ignored`() {
         assertNull(SampleDeepLink.routeFor("https://example.com/browse/list-items"))
         assertNull(SampleDeepLink.routeFor("otherapp://browse"))
         assertNull(SampleDeepLink.routeFor("sagesample://nope"))
         assertNull(SampleDeepLink.routeFor("sagesample://browse/search"))
         assertNull(SampleDeepLink.routeFor(""))
+        assertNull(SampleDeepLink.routeFor("   "))
+    }
+
+    @Test
+    fun `a content-detail link without a valid id opens the not-found state`() {
+        assertEquals(
+            SampleRoute(SampleDestination.HOME, SampleDestination.CONTENT_DETAIL),
+            SampleDeepLink.routeFor("sagesample://content-detail/bad id"),
+        )
     }
 
     @Test

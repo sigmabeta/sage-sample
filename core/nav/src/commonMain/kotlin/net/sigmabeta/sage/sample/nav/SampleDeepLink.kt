@@ -1,5 +1,13 @@
 package net.sigmabeta.sage.sample.nav
 
+import net.sigmabeta.sage.common.routeurl.DeepLinkParser
+import net.sigmabeta.sage.common.routeurl.DeepLinkPolicy
+import net.sigmabeta.sage.common.routeurl.EmptySegmentPolicy
+import net.sigmabeta.sage.common.routeurl.FragmentPolicy
+import net.sigmabeta.sage.common.routeurl.QueryPolicy
+import net.sigmabeta.sage.common.routeurl.TrailingSlashPolicy
+import net.sigmabeta.sage.common.routeurl.WhitespacePolicy
+
 /**
  * Parses a native deep link into the same [SampleRoute] the browser uses.
  *
@@ -23,24 +31,19 @@ object SampleDeepLink {
     /** The custom scheme the Android manifest claims and desktop launch arguments may carry. */
     const val SCHEME = "sagesample"
 
-    private const val SCHEME_PREFIX = "$SCHEME://"
+    private val parser = DeepLinkParser(
+        codec = sampleRouteCodec,
+        policy = DeepLinkPolicy(
+            scheme = SCHEME,
+            allowBarePath = true,
+            query = QueryPolicy.Ignore,
+            fragment = FragmentPolicy.Ignore,
+            trailingSlash = TrailingSlashPolicy.Accept,
+            emptySegments = EmptySegmentPolicy.Ignore,
+            whitespace = WhitespacePolicy.Trim,
+        ),
+    )
 
     /** Decodes [value] to a route, or null when it is not an app deep link. */
-    fun routeFor(value: String): SampleRoute? {
-        val trimmed = value.trim()
-        if (trimmed.isEmpty()) return null
-
-        val path = when {
-            trimmed.startsWith(SCHEME_PREFIX, ignoreCase = true) ->
-                "/" + trimmed.substring(SCHEME_PREFIX.length)
-
-            trimmed.startsWith("/") -> trimmed
-
-            // Anything else carrying a scheme belongs to another app.
-            trimmed.contains("://") -> return null
-
-            else -> "/$trimmed"
-        }
-        return SampleRouteUrl.decode(path)
-    }
+    fun routeFor(value: String): SampleRoute? = parser.parse(value)
 }
