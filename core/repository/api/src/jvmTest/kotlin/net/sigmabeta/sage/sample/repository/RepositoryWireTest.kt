@@ -46,15 +46,16 @@ class RepositoryWireTest {
     @Test
     fun `every icon has a stable wire name and round trips`() {
         val icons = listOf(
-            Icon.Album, Icon.Android, Icon.Back, Icon.Browse, Icon.Calendar, Icon.Caret, Icon.Chip,
-            Icon.Clear, Icon.Computer, Icon.Delete, Icon.CrossOut, Icon.CrossOutError,
-            Icon.CrossOutMenu, Icon.Description, Icon.Difficulty, Icon.Edit,
+            Icon.Album, Icon.Android, Icon.Back, Icon.Bedtime, Icon.Browse, Icon.Calendar,
+            Icon.Caret, Icon.CheckCircle, Icon.CheckCircleOutline, Icon.Chip, Icon.Clear,
+            Icon.CloudOff, Icon.Computer, Icon.Delete, Icon.CrossOut, Icon.CrossOutError,
+            Icon.CrossOutMenu, Icon.Description, Icon.Difficulty, Icon.Edit, Icon.Error,
             Icon.FavoriteEmpty, Icon.FavoriteFilled, Icon.Forward, Icon.Home, Icon.Library,
-            Icon.Menu, Icon.Minus, Icon.MusicNote, Icon.OfflineFilled, Icon.OfflineOutline,
-            Icon.Overflow, Icon.Pause, Icon.Person, Icon.Play, Icon.Plus, Icon.QueueMusic,
-            Icon.Refresh, Icon.Repeat, Icon.RepeatOne, Icon.Save, Icon.Search,
-            Icon.SearchYoutube, Icon.Settings, Icon.Shuffle, Icon.SkipNext, Icon.SkipPrevious, Icon.Tag,
-            Icon.Visibility, Icon.VisibilityOff, Icon.Warning,
+            Icon.Lock, Icon.Menu, Icon.Minus, Icon.MusicNote, Icon.OfflineFilled,
+            Icon.OfflineOutline, Icon.Overflow, Icon.Pause, Icon.Person, Icon.Play, Icon.Plus,
+            Icon.QueueMusic, Icon.Refresh, Icon.Repeat, Icon.RepeatOne, Icon.Save, Icon.Search,
+            Icon.SearchYoutube, Icon.Settings, Icon.Shuffle, Icon.SkipNext, Icon.SkipPrevious,
+            Icon.Tag, Icon.Visibility, Icon.VisibilityOff, Icon.Warning,
         )
 
         icons.forEach { icon ->
