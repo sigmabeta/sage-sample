@@ -240,6 +240,7 @@ fun ContentItemDto.toDomain(): ContentItem = ContentItem(id = id, name = name, c
 /** The stable wire name for an icon; the reverse mapping is [iconFromWireName]. */
 fun Icon.wireName(): String = when (this) {
     Icon.Album -> "album"
+    Icon.Android -> "android"
     Icon.Back -> "back"
     Icon.Browse -> "browse"
     Icon.Calendar -> "calendar"
@@ -289,6 +290,7 @@ fun Icon.wireName(): String = when (this) {
 /** Resolves a wire icon name, or `null` when a newer server sent one this client lacks. */
 fun iconFromWireName(name: String): Icon? = when (name) {
     "album" -> Icon.Album
+    "android" -> Icon.Android
     "back" -> Icon.Back
     "browse" -> Icon.Browse
     "calendar" -> Icon.Calendar

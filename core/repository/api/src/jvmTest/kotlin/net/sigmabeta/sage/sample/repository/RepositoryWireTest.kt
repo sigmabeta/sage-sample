@@ -46,7 +46,7 @@ class RepositoryWireTest {
     @Test
     fun `every icon has a stable wire name and round trips`() {
         val icons = listOf(
-            Icon.Album, Icon.Back, Icon.Browse, Icon.Calendar, Icon.Caret, Icon.Chip,
+            Icon.Album, Icon.Android, Icon.Back, Icon.Browse, Icon.Calendar, Icon.Caret, Icon.Chip,
             Icon.Clear, Icon.Computer, Icon.Delete, Icon.CrossOut, Icon.CrossOutError,
             Icon.CrossOutMenu, Icon.Description, Icon.Difficulty, Icon.Edit,
             Icon.FavoriteEmpty, Icon.FavoriteFilled, Icon.Forward, Icon.Home, Icon.Library,
