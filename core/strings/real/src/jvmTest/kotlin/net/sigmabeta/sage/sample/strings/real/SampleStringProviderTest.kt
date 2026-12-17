@@ -1,10 +1,10 @@
 package net.sigmabeta.sage.sample.strings.real
 
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.testing.assertStringTableCovers
 import net.sigmabeta.sage.ui.SageComponentStringId
 import net.sigmabeta.sage.ui.SageStringId
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -14,12 +14,10 @@ import org.junit.Test
 class SampleStringProviderTest {
     @Test
     fun `every id has text`() {
-        SampleStringId.entries.forEach { id ->
-            assertTrue("no text for $id", SampleStringProvider.getString(id).isNotEmpty())
-        }
-        SageComponentStringId.entries.forEach { id ->
-            assertTrue("no text for $id", SampleStringProvider.getString(id).isNotEmpty())
-        }
+        assertStringTableCovers(
+            SampleStringProvider,
+            SampleStringId.entries + SageComponentStringId.entries,
+        )
     }
 
     @Test

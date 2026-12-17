@@ -28,9 +28,9 @@ The constant names are stable and grouped by surface: `NAV_*`, `HOME_*`, `BROWSE
 
 ## Where the composition local lives
 
-`LocalSampleStringProvider` plus the `SampleStringId.text(...)` helpers live in
-`:core:ui:components:api`, not here. The ids are platform-neutral; the `@Composable` helpers are UI
-and belong with the sample's Compose code. Keeping them there also keeps this module free
+SAGE's `LocalSageStringProvider` and the `SageStringId.text(...)` composable helpers live in
+`:common:ui:composables`, not here. The sample installs its provider there through
+`ProvideSampleText` in `:core:ui:components:api`. Keeping the ids in this module also keeps it free
 of Compose.
 
 ## Using it
@@ -39,7 +39,7 @@ of Compose.
 // Feature state / action code: emit an id, never text.
 TitleBarModel(title = stringProvider.getString(SampleStringId.HOME_TITLE))
 
-// Compose code: resolve through the shared local.
+// Compose code: resolve through SAGE's shared string local.
 Text(text = SampleStringId.NAV_HOME.text())
 ```
 

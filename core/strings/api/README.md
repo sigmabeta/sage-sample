@@ -30,10 +30,10 @@ sections).
 
 ## Where the composition local lives
 
-`LocalSampleStringProvider` plus the `SampleStringId.text(...)` helpers live in
-`:core:ui:components:api`, not here. The ids are platform-neutral; the `@Composable` helpers are UI
-and belong with the sample's Compose code. Keeping them there also keeps this module free of
-Compose.
+SAGE's `LocalSageStringProvider` and the `SageStringId.text(...)` composable helpers live in
+`:common:ui:composables`, not here. The sample installs its provider there through
+`ProvideSampleText` in `:core:ui:components:api`. Keeping the ids in this module also keeps it free
+of Compose.
 
 ## Using it
 

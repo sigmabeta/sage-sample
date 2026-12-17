@@ -11,8 +11,8 @@ import net.sigmabeta.sage.ui.StringProvider
  *
  * Every value the app can render lives here — feature text, navigation labels, accessibility
  * labels and app chrome. Features emit [SampleStringId]s; the shared renderer suite resolves its
- * labels through `LocalSampleStringProvider`; the two apps bind this provider into their graph and
- * install it at the composition root. Neither app owns a text table any more.
+ * labels through SAGE's `LocalSageStringProvider`; the apps bind this provider into their graph
+ * and install it at the composition root. Neither app owns a text table any more.
  *
  * The map is a table rather than a `when`, so an unmapped id is one obvious failure point: the
  * unit test in `jvmTest` asserts every enum entry is present.

@@ -57,7 +57,7 @@ core/ui/components/models/  Compose-free form models (text field, button, messag
 core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
   SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
   FormListItems.kt          text field, button and inline message rows for forms
-  LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
+  ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with SampleRenderers
   (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
    :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
@@ -338,8 +338,8 @@ the sample uses plus the shared-element and animation-scale plumbing. The sample
 its own form rows and the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
 Accessibility labels are `SampleStringId`s (plus SAGE's eight `SageComponentStringId`s) from the
 shared strings modules; each composition root installs the graph's `StringProvider` through
-`ProvideSampleText`, which wires both the sample's `LocalSampleStringProvider` and SAGE's renderer
-locals, so the renderers never touch `R.string`.
+`ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`, so
+the renderers never touch `R.string`.
 
 ### Navigation
 

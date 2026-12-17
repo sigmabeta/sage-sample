@@ -14,7 +14,7 @@ import net.sigmabeta.sage.ui.Icon
  * `shouldShowBack` decides between the menu and the back arrow.
  *
  * The label is a [SampleStringId], not an Android resource: the shared strings module owns the
- * text and both apps resolve it through `SampleStringId.text()`.
+ * text and both apps resolve it through SAGE's `SageStringId.text()` helper.
  */
 enum class SampleDestination(
     override val destName: String,
