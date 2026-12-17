@@ -38,7 +38,7 @@ jobs:
       # The site needs no submodules or LFS objects: its screenshot is a plain copy in docs/assets.
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
