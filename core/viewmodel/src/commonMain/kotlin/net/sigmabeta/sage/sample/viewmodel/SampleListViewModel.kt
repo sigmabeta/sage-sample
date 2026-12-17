@@ -38,8 +38,8 @@ import net.sigmabeta.sage.sample.settings.SampleDelayManager
  * effects run once per foreground entry no matter how many title changes SAGE reports.
  */
 abstract class SampleListViewModel<StateType : ListState> : ListViewModel<StateType>() {
-    protected abstract val dispatchers: SageDispatchers
-    protected abstract val delayManager: SampleDelayManager
+    protected abstract override val dispatchers: SageDispatchers
+    protected abstract override val delayManager: SampleDelayManager
 
     private val wiring by lazy { SampleSchedulerWiring(dispatchers, delayManager, viewModelScope) }
 
