@@ -22,18 +22,19 @@ The state is SAGE's `ComponentLibraryState(config, titleOf, extraRowsOf)`; the s
   in one property and every state shares it.
 - SAGE's state reports the layout's column type and returns `componentLibraryItems(config, extras)`.
 
-`sampleFormRows` adds one of each sample-owned form row from `:core:ui:components:models`
+`sampleFormRows` adds one of each shared SAGE form row from `:common:ui:components`
 (`TextFieldListModel`, `ButtonListModel`, and `FormMessageListModel` in both tones), with text from
-existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide with the catalog's. They render through
-`SampleRenderers.contentFor`, which `ComponentLibraryHost` preserves.
+existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide
+with the catalog's. They render through SAGE's built-in renderers.
 
 ## View model
 
 `ComponentLibraryViewModel` extends SAGE's `ComponentLibraryViewModel(stringProvider, opening)`, which
 forwards every `ComponentLibraryAction` to `ComponentLibraryConfig.reduce` and ignores everything else.
-The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and the dispatcher and
-simulated-delay wiring that `SampleListViewModel` gives the other screens (repeated here, since SAGE's
-view model is the base class). It exposes no style flow: the live style rides in the list as SAGE's
+The sample class only adds the Metro key, analytics (`AnalyticsScreen.NONE`), and overrides SAGE's
+`dispatchers` and `delayManager` with the sample's injected values, the same seams
+`SampleListViewModel` supplies; SAGE's base does the scheduler, derivation and delay wiring. It
+exposes no style flow: the live style rides in the list as SAGE's
 invisible `ComponentLibraryStyleListModel` carrier row, which the screen's host reads back from
 `uiStateActual.listItems`.
 

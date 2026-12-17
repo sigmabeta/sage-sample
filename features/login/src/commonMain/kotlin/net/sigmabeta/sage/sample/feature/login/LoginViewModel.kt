@@ -17,8 +17,6 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldChanged
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldDone
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
 import net.sigmabeta.sage.ui.StringProvider
 
@@ -46,8 +44,8 @@ class LoginViewModel(
 
     override fun handleAction(action: SageAction) {
         when (action) {
-            is TextFieldChanged -> onFieldChanged(action.id, action.text)
-            is TextFieldDone -> if (action.id == PASSWORD_FIELD_ID) submit()
+            is SageAction.TextFieldChanged -> onFieldChanged(action.id, action.text)
+            is SageAction.TextFieldDone -> if (action.id == PASSWORD_FIELD_ID) submit()
             LoginAction.SubmitClicked -> submit()
             else -> Unit
         }
@@ -71,7 +69,7 @@ class LoginViewModel(
             // rather than crashing the screen.
             .catch { emit(SignInOutcome.Unreachable) }
             .onEach(::onOutcome)
-            .runInBackground(scheduler.dispatchers.network)
+            .runInBackground(dispatchers.network)
     }
 
     private fun onOutcome(outcome: SignInOutcome) {

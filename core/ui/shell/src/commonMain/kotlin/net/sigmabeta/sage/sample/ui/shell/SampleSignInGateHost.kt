@@ -29,7 +29,7 @@ import net.sigmabeta.sage.sample.nav.SampleGateSurface
 import net.sigmabeta.sage.sample.nav.gateBackFallsThroughToHost
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
 import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack

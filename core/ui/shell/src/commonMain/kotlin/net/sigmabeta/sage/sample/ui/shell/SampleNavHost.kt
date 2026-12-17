@@ -1,6 +1,5 @@
 package net.sigmabeta.sage.sample.ui.shell
 
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -14,7 +13,7 @@ import kotlinx.coroutines.launch
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.sample.nav.SampleNavAction
 import net.sigmabeta.sage.sample.nav.navActionFor
-import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
@@ -145,14 +144,6 @@ private fun handleEffect(
     }
 
     scope.launch {
-        snackbarHostState.showSageSnackbar(event, snackbarDurationFor(event))
+        snackbarHostState.showSageSnackbar(event)
     }
 }
-
-/**
- * How long [event] stays up: Material's own `showSnackbar` default, which the shell kept before SAGE
- * made the duration explicit. A plain message is [SnackbarDuration.Short]; one with an action button
- * is [SnackbarDuration.Indefinite], so the user has time to act on it.
- */
-internal fun snackbarDurationFor(event: SageEvent.ShowSnackbar): SnackbarDuration =
-    if (event.actionDetails == null) SnackbarDuration.Short else SnackbarDuration.Indefinite

@@ -1,10 +1,10 @@
 package net.sigmabeta.sage.sample.ui.theme.api
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
+import net.sigmabeta.sage.ui.theme.SageTheme
 
 /**
  * The sample's single Compose theme.
@@ -14,7 +14,8 @@ import androidx.compose.ui.text.font.FontFamily
  * the platform app because Android loads the bundled Inter weights from `R.font` and desktop loads
  * them from the classpath; the shared type scale is [sampleTypography].
  *
- * Both apps and the screenshot harness use this, so a `MaterialTheme` cannot drift between them.
+ * Delegates to SAGE's [SageTheme] with the sample's Material 3 default schemes and type scale.
+ * Both apps and the screenshot harness use this, so the theme cannot drift between them.
  */
 @Composable
 fun SampleTheme(
@@ -22,9 +23,11 @@ fun SampleTheme(
     fontFamily: FontFamily = FontFamily.Default,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme(),
+    SageTheme(
+        lightColors = lightColorScheme(),
+        darkColors = darkColorScheme(),
         typography = sampleTypography(fontFamily),
+        darkTheme = darkTheme,
         content = content,
     )
 }

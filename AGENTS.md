@@ -73,16 +73,17 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   send `Resume` on title change, coalesced by SAGE's `ListViewModel.sendAction` (the base of `SampleListViewModel`).
 - **Text lives in `:core:strings:real`.** Every UI-bearing module emits a `SampleStringId`
   (`:core:strings:api`); `SampleStringProvider` is the single id → text table. Demo/repository
-  content included. The apps bind it into their graph and install it through `ProvideSampleText`;
-  they own no text table (Android keeps only `app_name` for the manifest). The renderer suite's
-  accessibility labels are SAGE's eight `SageComponentStringId`s, mapped in the same table.
+  content included. The apps bind it into their graph and install it through `ProvideSampleText`
+  over SAGE's `ProvideSageRenderers`; they own no text table (Android keeps only `app_name` for
+  the manifest). The renderer suite's accessibility labels are SAGE's eight
+  `SageComponentStringId`s, mapped in the same table.
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
-  `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
-  `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
-  `LocalSampleStringProvider`) plus `SampleRenderers`, whose
-  `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
-  art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
-  app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.
+  `ListModel.Content` dispatches every SAGE model (form rows included) to a renderer, customisable
+  through `SageRenderers`. `:core:ui:components:api` keeps only `SampleRenderers` (with
+  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`), whose `previewImage`
+  draws `:common:images-coil` (SAGE) art. Both apps supply `ListModel.Content` to
+  `ListScreen`/`GridScreen`; don't reintroduce app-local `ListItemContent` — add an app-owned row
+  through `SampleRenderers.contentFor`.
 - **The composition root and navigation wiring live in `:core:ui:shell`.** That module owns
   `SampleApp`, the tabs, screens, route mapping and screen lifecycle over SAGE's `SageTabShell`. An
   app keeps only its entry point, Metro graph/bindings, storage, and platform seams: its
@@ -95,7 +96,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `:core:settings`, `:core:repository:api`, `:core:repository:cache` and `:core:repository:remote` apply `sage.kmp` +
   `sage.kmp.js` (the ones with Metro bindings also apply `metro` directly — `sage.di`'s
   top-level `implementation` does not fit KMP source sets). `:common:images-coil` (SAGE),
-  `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell` and
+  `:core:strings:api`, `:core:strings:real`, `:core:ui:components:api`, `:core:ui:shell` and
   `:core:ui:theme:api` apply `sage.kmp` + `sage.kmp.js` (the UI/renderer modules also
   `sage.compose.kmp`). `:core:repository:demo` is JVM-only (`sage.jvm` + `metro`) because SAGE's
   `StringGenerator` lives in a JVM source set. `:core:database` applies `sage.kmp` + `ksp` (Room's
@@ -247,8 +248,8 @@ Don't `git commit` or `git push` unless explicitly asked.
 
 See [`docs/architecture.md § Layout`](docs/architecture.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
-macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/` (sample-owned
-rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
+macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/`
+(`SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
 and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device
 wrappers), `scripts/ci/verify.sh` (CI mirror), `scripts/dev/` (agent tooling), `docs/agents/` (domain docs), `sage/` (submodule).

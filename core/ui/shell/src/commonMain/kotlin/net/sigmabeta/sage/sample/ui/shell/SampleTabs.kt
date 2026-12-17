@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.nav.SampleDestination
-import net.sigmabeta.sage.sample.ui.components.api.text
+import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.ui.navscaffold.ShellNavItem
 import net.sigmabeta.sage.ui.tabshell.LocalShellNavigator
 import net.sigmabeta.sage.ui.tabshell.ShellNavigator

@@ -34,7 +34,6 @@ include(
     ":core:strings:api",
     ":core:strings:real",
     ":core:ui:components:api",
-    ":core:ui:components:models",
     ":core:ui:previews",
     ":core:ui:shell",
     ":core:ui:theme:api",

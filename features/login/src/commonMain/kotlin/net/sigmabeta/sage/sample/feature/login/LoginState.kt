@@ -1,13 +1,13 @@
 package net.sigmabeta.sage.sample.feature.login
 
+import net.sigmabeta.sage.components.ButtonListModel
+import net.sigmabeta.sage.components.FormMessageListModel
+import net.sigmabeta.sage.components.FormMessageTone
 import net.sigmabeta.sage.components.ListModel
+import net.sigmabeta.sage.components.TextFieldListModel
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.ui.components.models.ButtonListModel
-import net.sigmabeta.sage.sample.ui.components.models.FormMessageListModel
-import net.sigmabeta.sage.sample.ui.components.models.FormMessageTone
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldListModel
 import net.sigmabeta.sage.ui.StringProvider
 
 /** The list id, and the [TextFieldListModel.id], of the username field. */

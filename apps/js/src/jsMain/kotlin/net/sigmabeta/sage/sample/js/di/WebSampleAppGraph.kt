@@ -34,7 +34,7 @@ interface WebSampleAppGraph : ViewModelGraph {
     /** The composition root reads the persisted theme before any screen exists. */
     val settingsManager: SampleSettingsManager
 
-    /** Installed into `LocalSampleStringProvider`; the shared renderers resolve labels through it. */
+    /** Installed into SAGE's `LocalSageStringProvider`; the shared renderers resolve labels through it. */
     val stringProvider: StringProvider
 
     /** Mirrors routes into the URL bar and drives the shell from Back/Forward. */

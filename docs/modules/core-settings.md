@@ -37,9 +37,10 @@ default instead of failing a screen.
 
 ### Delay seam
 
-`SampleDelayManager : DelayManager` adds `delayMillis()`. `SettingsDelayManager` reads the
-persisted `SimulateDelay` **when a load starts**, so a change affects the next load, not one in
-flight. `:core:viewmodel`'s `runInBackground` is the only consumer of the duration.
+`SampleDelayManager : DelayManager` derives `shouldDelay()` from the duration: a positive
+`delayMillis()` delays, zero does not. `SettingsDelayManager` overrides `delayMillis()` and reads
+the persisted `SimulateDelay` **when a load starts**, so a change affects the next load, not one in
+flight. SAGE's `runInBackground` is the consumer of the duration.
 
 ### `SearchHistoryManager`
 

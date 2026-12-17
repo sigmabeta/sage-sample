@@ -23,11 +23,12 @@ each app graph's `bindingContainers`; an app that wants its own factory simply l
 
 `SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and extends
 SAGE's `ListViewModel<StateType>`, which implements `ActionSink` and owns the state, derivation,
-events, background seam and foreground coalescing. The sample adds only `dispatchers` and
-`delayManager`, and overrides `scheduler` (over `viewModelScope`), `loadDelayMillis` (the selected
-simulated delay) and `derivationDispatcher` (the computation dispatcher), all three through
-`SampleSchedulerWiring`. The Component Library's view model, whose base is SAGE's gallery view model,
-uses the same helper.
+events, background seam and foreground coalescing. The sample adds only abstract declarations for
+the two injected seams — non-null `dispatchers` and `delayManager` (`SampleDelayManager`) — that
+override SAGE's optional properties. SAGE's base builds the scheduler over `viewModelScope` from
+them, derives on the computation dispatcher, and reads the selected simulated delay from the delay
+manager. The Component Library's view model, whose base is SAGE's gallery view model, overrides the
+same two SAGE properties directly.
 
 Implementors supply:
 

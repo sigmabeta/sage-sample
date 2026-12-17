@@ -7,8 +7,9 @@ import net.sigmabeta.sage.ui.SageStringId
  *
  * One vocabulary for features, the shared renderer suite and the app shell. Values live in
  * `:core:strings:real`; neither the features nor the renderers know about `R.string`, and the apps
- * are no longer string owners. The two apps install the shared [net.sigmabeta.sage.ui.StringProvider]
- * into `LocalSampleStringProvider`, and the composition roots only load the chosen font.
+ * are no longer string owners. The apps install the shared [net.sigmabeta.sage.ui.StringProvider]
+ * into SAGE's `LocalSageStringProvider` through `ProvideSageRenderers`, and the composition roots
+ * only load the chosen font.
  *
  * The constant names are stable: `:core:strings:real` maps every entry, and a feature emits one of
  * these ids rather than a literal.

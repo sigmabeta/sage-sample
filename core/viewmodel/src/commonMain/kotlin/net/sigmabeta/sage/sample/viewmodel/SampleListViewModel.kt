@@ -1,15 +1,12 @@
 package net.sigmabeta.sage.sample.viewmodel
 
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.list.ListState
 import net.sigmabeta.sage.list.ListViewModel
-import net.sigmabeta.sage.list.SageScheduler
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 
 /**
- * Base class for the sample's list screens: SAGE's [ListViewModel] wired to the sample's dispatchers
+ * Base class for the sample's list screens: SAGE's [ListViewModel] with the sample's dispatchers
  * and its settings-backed simulated delay.
  *
  * Metro lets each screen resolve its own `ViewModel`, so this class *is* the screen's ViewModel:
@@ -23,10 +20,10 @@ import net.sigmabeta.sage.sample.settings.SampleDelayManager
  *   app-scoped, and popping + re-pushing builds a fresh one;
  * - there is no `BrainProvider` shell and no graph accessor per screen.
  *
- * What this class adds to [ListViewModel] is only the wiring: the [scheduler] over [dispatchers]
- * and `viewModelScope`, [loadDelayMillis] from the Settings screen's simulated delay, and
- * [derivationDispatcher] on the computation dispatcher. Everything screen-specific is
- * [initialState] and [handleAction].
+ * What this class adds to [ListViewModel] is only the two injected seams: [dispatchers] and
+ * [delayManager]. SAGE's base builds the default scheduler over `viewModelScope` from them, derives
+ * [uiStateActual] on the computation dispatcher, and reads the selected simulated delay from the
+ * delay manager. Everything screen-specific is [initialState] and [handleAction].
  *
  * ## Foreground resume / pause
  *
@@ -38,15 +35,6 @@ import net.sigmabeta.sage.sample.settings.SampleDelayManager
  * effects run once per foreground entry no matter how many title changes SAGE reports.
  */
 abstract class SampleListViewModel<StateType : ListState> : ListViewModel<StateType>() {
-    protected abstract val dispatchers: SageDispatchers
-    protected abstract val delayManager: SampleDelayManager
-
-    private val wiring by lazy { SampleSchedulerWiring(dispatchers, delayManager, viewModelScope) }
-
-    /** SAGE's coroutine seam, backed by [viewModelScope] instead of an app-wide scope. */
-    override val scheduler: SageScheduler get() = wiring.scheduler
-
-    override val loadDelayMillis: Long get() = wiring.loadDelayMillis
-
-    override val derivationDispatcher: CoroutineDispatcher get() = wiring.derivationDispatcher
+    protected abstract override val dispatchers: SageDispatchers
+    protected abstract override val delayManager: SampleDelayManager
 }

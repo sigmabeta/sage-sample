@@ -8,8 +8,8 @@ android {
 }
 
 dependencies {
-    // Re-exported: screenshot modules get the ListModel vocabulary and the shared renderers (plus
-    // LocalSampleStringProvider) from one dependency.
+    // Re-exported: screenshot modules get the ListModel vocabulary, the shared renderers and
+    // SAGE's string provider local through ProvideSampleText from one dependency.
     api(projects.core.ui.components.api)
 
     // The device matrix, test base class, list-screen previews and @DevicePreviews. Re-exported so

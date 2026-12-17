@@ -53,13 +53,11 @@ core/nav/                   KMP destinations, route/Back/layout/chrome policy, U
                             screen keys
 core/strings/api/           SampleStringId: the one id vocabulary for all user-visible text
 core/strings/real/          SampleStringProvider: the single id -> English table
-core/ui/components/models/  Compose-free form models (text field, button, message) features build
-core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
-  SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
-  FormListItems.kt          text field, button and inline message rows for forms
-  LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
-  (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
-   :common:ui:composables)
+core/ui/components/api/     the renderer config for SAGE's shared suite
+  SampleRenderers.kt        previewImage (:common:images-coil art)
+  ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with SampleRenderers
+  (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
+   SAGE's :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
 core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
@@ -78,9 +76,9 @@ core/settings/              KMP preference vocabulary shared by every app
   FontChoice.kt             standard platform family or bundled Inter
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
   SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam
-  SampleDelayManager.kt     duration-aware extension of SAGE's DelayManager
+  SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
 core/viewmodel/             KMP ViewModel base shared by every feature
-  SampleListViewModel.kt    ListState -> ListStateActual, ActionSink, delayed background seam
+  SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
   HomeState.kt             ListState: one section slot per home module
   HomeViewModel.kt         Metro-contributed ViewModel: fans module flows into their slots
@@ -105,7 +103,7 @@ features/search/            query + two deterministic generated result sets (lis
 features/search/screenshot/ Paparazzi goldens for Search
 features/settings/          theme, font, simulate-delay and same-content rows, app version and build date
 features/settings/screenshot/  Paparazzi goldens for Settings
-features/componentlibrary/  SAGE component gallery (debug tool) plus the sample's form rows as extras
+features/componentlibrary/  SAGE component gallery (debug tool) plus the shared form rows as extras
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
@@ -214,16 +212,16 @@ SAGE splits a screen in two:
 1. The feature owns the state machine. `HomeState : ListState` declares a title and a list of
    `ListModel`s; `HomeViewModel : SampleListViewModel<HomeState>` owns actions and analytics.
    `SampleListViewModel` (`:core:viewmodel`) is a thin subclass of SAGE's `ListViewModel`
-   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that wires in
-   the sample's dispatchers and simulated delay; Metro resolves it per screen, so no graph accessor
-   or shell is needed.
+   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that supplies
+   the sample's dispatchers and simulated delay; SAGE's base builds the scheduler, derivation and
+   background delay from them. Metro resolves it per screen, so no graph accessor or shell is
+   needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
    `SampleScreenTitle` (SAGE's `ReportShellTitle` inside the shell), and passes the state to SAGE's `ListScreen` — or to `GridScreen`
    when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
-   renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
-   through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
-   through to a spacer, so features can add their own models without breaking either app.
+   renderer (`:common:ui:composables`) to draw each model, SAGE's form rows included. Unknown model
+   types fall through to a spacer, so features can add their own models without breaking either app.
 3. The shared screen owns the foreground pair: `Resume` when it enters composition,
    `Pause` when it leaves. SAGE's `ListViewModel.sendAction` coalesces those transitions,
    so SAGE's extra title-change `Resume` does not run feature side effects twice.
@@ -318,7 +316,9 @@ shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address a
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
+land on Home and are canonicalised. `SampleRouteUrl` is a facade over SAGE's `:common:route-url`
+`RouteUrlCodec<SampleRoute>` (one rule per destination plus a Home canonicalisation hook), and
+`SampleDeepLink` is a `DeepLinkParser` over the same codec. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
 `WebSampleBindings` over `encodeShellTarget`/`decodeShellTarget`, provided as
 `LocalShellBrowserNavigation`) mirrors the shell's routes with `pushState`, applies `popstate` by
 driving the shell's navigator, and lets Back use `history.back()` whenever an app entry exists
@@ -326,19 +326,20 @@ behind the current URL. Android and desktop pass no browser bridge.
 
 The same route model carries native deep links. `SampleDeepLink` decodes
 `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
-the web path) and also accepts a bare path for desktop launch arguments. Android claims the scheme
+the web path) and also accepts a bare path for desktop launch arguments, both through SAGE's
+`DeepLinkParser`. Android claims the scheme
 in its manifest and offers the intent URI from `onCreate`/`onNewIntent`; desktop offers its first
 parseable argument. Both map the route to a `ShellTarget` and offer it to the shared
 `MutableSampleDeepLinkSource` from `:core:ui:shell`; `SampleNavHost` applies the pending target
 through the shell navigator.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
-the sample uses plus the shared-element and animation-scale plumbing. The sample contributes only
-its own form rows and the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
+the sample uses (form rows included) plus the shared-element and animation-scale plumbing. The
+sample contributes only the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
 Accessibility labels are `SampleStringId`s (plus SAGE's eight `SageComponentStringId`s) from the
 shared strings modules; each composition root installs the graph's `StringProvider` through
-`ProvideSampleText`, which wires both the sample's `LocalSampleStringProvider` and SAGE's renderer
-locals, so the renderers never touch `R.string`.
+`ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`, so
+the renderers never touch `R.string`.
 
 ### Navigation
 
