@@ -287,6 +287,7 @@ fun Icon.wireName(): String = when (this) {
     Icon.Shuffle -> "shuffle"
     Icon.SkipNext -> "skip-next"
     Icon.SkipPrevious -> "skip-previous"
+    Icon.Smartphone -> "smartphone"
     Icon.Tag -> "tag"
     Icon.Visibility -> "visibility"
     Icon.VisibilityOff -> "visibility-off"
@@ -343,6 +344,7 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "shuffle" -> Icon.Shuffle
     "skip-next" -> Icon.SkipNext
     "skip-previous" -> Icon.SkipPrevious
+    "smartphone" -> Icon.Smartphone
     "tag" -> Icon.Tag
     "visibility" -> Icon.Visibility
     "visibility-off" -> Icon.VisibilityOff
