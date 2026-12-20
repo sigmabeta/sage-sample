@@ -3,6 +3,7 @@ package net.sigmabeta.sage.sample.strings.real
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.MapStringProvider
 import net.sigmabeta.sage.ui.SageComponentStrings
+import net.sigmabeta.sage.ui.SageSettingsStrings
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
 
@@ -18,7 +19,7 @@ import net.sigmabeta.sage.ui.StringProvider
  * unit test in `jvmTest` asserts every enum entry is present.
  */
 object SampleStringProvider : StringProvider by MapStringProvider(
-    strings = sampleStrings + SageComponentStrings.english,
+    strings = sampleStrings + SageComponentStrings.english + SageSettingsStrings.english,
     onMissing = { id -> error("No sample string mapping for $id") },
 ) {
     /** Text for [id], for non-composable call sites such as fixtures and window titles. */
@@ -91,12 +92,6 @@ private val sampleStrings: Map<SageStringId, String> = mapOf(
     SampleStringId.SEARCH_SECTION_LIST to "List results",
     SampleStringId.SEARCH_SECTION_GRID to "Grid results",
 
-    SampleStringId.SETTINGS_TITLE to "Settings",
-    SampleStringId.SETTINGS_SECTION_APPEARANCE to "Appearance",
-    SampleStringId.SETTINGS_LABEL_THEME to "Theme",
-    SampleStringId.SETTINGS_THEME_LIGHT to "Light",
-    SampleStringId.SETTINGS_THEME_DARK to "Dark",
-    SampleStringId.SETTINGS_THEME_SYSTEM to "System",
     SampleStringId.SETTINGS_LABEL_FONT to "Font",
     SampleStringId.SETTINGS_FONT_STANDARD to "Standard",
     SampleStringId.SETTINGS_FONT_INTER to "Inter",
@@ -124,11 +119,6 @@ private val sampleStrings: Map<SageStringId, String> = mapOf(
     SampleStringId.SETTINGS_RESET_DEMO_DATA_SUCCESS to "Demo data reset",
     SampleStringId.SETTINGS_RESET_DEMO_DATA_FAILURE to
         "Couldn\u2019t reset demo data. Try again.",
-    SampleStringId.SETTINGS_SECTION_ABOUT to "About",
-    SampleStringId.SETTINGS_SECTION_DEVELOPER to "Developer",
-    SampleStringId.SETTINGS_OPEN_COMPONENT_LIBRARY to "Component library",
-    SampleStringId.SETTINGS_LABEL_APP_VERSION to "App version",
-    SampleStringId.SETTINGS_LABEL_BUILD_DATE to "Build date",
     SampleStringId.SETTINGS_ACCOUNT_SECTION to "Account",
     SampleStringId.SETTINGS_ACCOUNT_SIGNED_IN_AS to "Signed in as",
     SampleStringId.SETTINGS_ACCOUNT_SIGN_OUT to "Sign out",

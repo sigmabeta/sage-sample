@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
+import net.sigmabeta.sage.debug.ListItemOverlayProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
@@ -24,6 +25,8 @@ import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.testing.FakeStorage
 import net.sigmabeta.sage.ui.StringProvider
@@ -57,6 +60,9 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 )
 interface TestSampleAppGraph : ViewModelGraph {
     val settingsManager: SampleSettingsManager
+    val generalSettingsManager: GeneralSettingsManager
+    val debugSettingsManager: DebugSettingsManager
+    val listItemOverlayProvider: ListItemOverlayProvider
     val stringProvider: StringProvider
     val identityRepository: IdentityRepository
     val hatchet: Hatchet

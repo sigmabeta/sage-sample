@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +57,8 @@ class MainActivity : ComponentActivity() {
         // view models from it with metroViewModel().
         val graph = (application as SampleApplication).appGraph
         lifecycleScope.launch {
-            graph.settingsManager.themeMode.collect { mode -> systemBars.setDarkTheme(mode.darkOverride) }
+            graph.generalSettingsManager.getThemeMode()
+                .collect { mode -> systemBars.setDarkTheme(mode.darkOverride) }
         }
         // Benchmark builds sign a Demo account in from a launch extra before the gate settles; every
         // other build type passes the identity repository straight through.
@@ -72,16 +75,22 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            val showListItemDebugOverlay by
+                graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalFirstContentReporter provides firstContentReporter,
             ) {
                 // Back at the home tab root is left to the system, which finishes the activity;
                 // an explicit back at the root reaches the host through onOuterBack.
-                ProvideSampleText(stringProvider = graph.stringProvider) {
+                ProvideSampleText(
+                    stringProvider = graph.stringProvider,
+                    showListItemDebugOverlay = showListItemDebugOverlay,
+                ) {
                     SampleApp(
                         identityRepository = launchHook.gatedIdentity,
                         settingsManager = graph.settingsManager,
+                        generalSettingsManager = graph.generalSettingsManager,
                         interFontFamily = InterFontFamily,
                         deepLinkSource = deepLinks,
                         onOuterBack = { finish() },

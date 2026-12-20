@@ -1,6 +1,8 @@
 package net.sigmabeta.sage.sample.uitest
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -24,7 +26,9 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.uitest.harness.createTestSampleAppGraph
+import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.testing.uitest.SageUiTest
+import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.testing.uitest.runSageUiTest
 
 /**
@@ -51,12 +55,21 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
     /** The app-scoped settings, for specs that check what a Settings change stored. */
     val settings: SampleSettingsManager get() = graph.settingsManager
 
+    /** The shared settings managers, for specs that check the theme or developer switches. */
+    val generalSettingsManager: GeneralSettingsManager get() = graph.generalSettingsManager
+
     @Composable
     override fun Content() {
-        ProvideSampleText(stringProvider = graph.stringProvider) {
+        val showListItemDebugOverlay by
+            graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
+        ProvideSampleText(
+            stringProvider = graph.stringProvider,
+            showListItemDebugOverlay = showListItemDebugOverlay,
+        ) {
             SampleApp(
                 identityRepository = graph.identityRepository,
                 settingsManager = graph.settingsManager,
+                generalSettingsManager = graph.generalSettingsManager,
                 // The harness's resumed owner stands in for the window's or activity's foreground.
                 screenLifecycleOwner = lifecycleOwner,
             )
@@ -64,7 +77,7 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
     }
 
     /** The text [id] shows, from the same table the apps use. */
-    fun text(id: SampleStringId): String = graph.stringProvider.getString(id)
+    fun text(id: SageStringId): String = graph.stringProvider.getString(id)
 
     // Acting
 
@@ -95,7 +108,7 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
     // Waiting
 
     /** Waits for [id]'s text to show, for content that loads off the Compose clock. */
-    fun waitForContent(id: SampleStringId) = waitForContent(text(id))
+    fun waitForContent(id: SageStringId) = waitForContent(text(id))
 
     // Asserting
 
@@ -103,7 +116,7 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
      * Asserts that the screen's title is [id]'s text. Unlike SAGE's `assertTitle(String)` it skips
      * the navigation tabs, whose labels repeat the tab roots' titles.
      */
-    fun assertTitle(id: SampleStringId) {
+    fun assertTitle(id: SageStringId) {
         compose.onNode(hasText(text(id)) and !isTab).assertIsDisplayed()
     }
 

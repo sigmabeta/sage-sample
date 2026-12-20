@@ -1,6 +1,8 @@
 package net.sigmabeta.sage.sample.jvm
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
@@ -80,16 +82,22 @@ fun main(args: Array<String>) {
             backKeyHandler.TrackWindowFocus()
 
             val screenLifecycleOwner = rememberWindowFocusLifecycleOwner()
+            val showListItemDebugOverlay by
+                graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
 
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalShellPlatformBack provides platformBack,
             ) {
-                ProvideSampleText(stringProvider = graph.stringProvider) {
+                ProvideSampleText(
+                    stringProvider = graph.stringProvider,
+                    showListItemDebugOverlay = showListItemDebugOverlay,
+                ) {
                     Box(Modifier.fillMaxSize().arrowKeyFocus()) {
                         SampleApp(
                             identityRepository = graph.identityRepository,
                             settingsManager = graph.settingsManager,
+                            generalSettingsManager = graph.generalSettingsManager,
                             interFontFamily = InterFontFamily,
                             screenLifecycleOwner = screenLifecycleOwner,
                             deepLinkSource = deepLinks,

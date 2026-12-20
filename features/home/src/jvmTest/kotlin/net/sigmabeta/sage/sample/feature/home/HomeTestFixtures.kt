@@ -18,7 +18,6 @@ import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.ui.StringProvider
 
@@ -99,8 +98,6 @@ internal class FakeHomeSettingsManager(
     private val homeSameContent = MutableStateFlow(initialHomeShowsSameContent)
     private val outcome = MutableStateFlow(DemoOutcome.DEFAULT)
 
-    override val themeMode: StateFlow<ThemeMode> = MutableStateFlow(ThemeMode.DEFAULT).asStateFlow()
-
     override val fontChoice: StateFlow<FontChoice> =
         MutableStateFlow(FontChoice.DEFAULT).asStateFlow()
 
@@ -113,8 +110,6 @@ internal class FakeHomeSettingsManager(
     override val demoOutcome: StateFlow<DemoOutcome> = outcome.asStateFlow()
 
     override val homeShowsSameContent: StateFlow<Boolean> = homeSameContent.asStateFlow()
-
-    override fun setThemeMode(mode: ThemeMode) = Unit
 
     override fun setFontChoice(choice: FontChoice) = Unit
 

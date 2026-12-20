@@ -86,13 +86,7 @@ enum class SampleStringId : SageStringId {
     SEARCH_SECTION_LIST,
     SEARCH_SECTION_GRID,
 
-    // Settings.
-    SETTINGS_TITLE,
-    SETTINGS_SECTION_APPEARANCE,
-    SETTINGS_LABEL_THEME,
-    SETTINGS_THEME_LIGHT,
-    SETTINGS_THEME_DARK,
-    SETTINGS_THEME_SYSTEM,
+    // Settings: app-contributed rows and sections. SAGE owns the shared titles and labels.
     SETTINGS_LABEL_FONT,
     SETTINGS_FONT_STANDARD,
     SETTINGS_FONT_INTER,
@@ -117,13 +111,6 @@ enum class SampleStringId : SageStringId {
     SETTINGS_CAPTION_RESET_DEMO_DATA,
     SETTINGS_RESET_DEMO_DATA_SUCCESS,
     SETTINGS_RESET_DEMO_DATA_FAILURE,
-    SETTINGS_SECTION_ABOUT,
-    SETTINGS_LABEL_APP_VERSION,
-    SETTINGS_LABEL_BUILD_DATE,
-
-    // Settings: Developer section.
-    SETTINGS_SECTION_DEVELOPER,
-    SETTINGS_OPEN_COMPONENT_LIBRARY,
 
     // Settings: Account section (sign-in).
     SETTINGS_ACCOUNT_SECTION,

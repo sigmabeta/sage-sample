@@ -5,9 +5,12 @@ import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
+import net.sigmabeta.sage.debug.ListItemOverlayProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
@@ -38,6 +41,15 @@ interface JvmSampleAppGraph : ViewModelGraph {
      * screen exists, so it is a graph accessor rather than a per-screen view model.
      */
     val settingsManager: SampleSettingsManager
+
+    /** The shared theme mode, collected by the composition root. */
+    val generalSettingsManager: GeneralSettingsManager
+
+    /** SAGE's plain debug-settings manager over the app's storage. */
+    val debugSettingsManager: DebugSettingsManager
+
+    /** The effective list-item debug overlay flag collected by the composition root's renderers. */
+    val listItemOverlayProvider: ListItemOverlayProvider
 
     /**
      * Installed through [net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText] at the

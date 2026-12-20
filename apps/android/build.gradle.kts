@@ -123,6 +123,8 @@ dependencies {
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
+    // ListItemOverlayProvider, read by the composition root for the renderer debug overlay.
+    implementation(libs.sage.common.debug)
 
     // The AppScope marker (net.sigmabeta.sage.di.AppScope) used by the app graph.
     implementation(libs.sage.common.di)

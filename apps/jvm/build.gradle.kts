@@ -40,6 +40,8 @@ dependencies {
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
     implementation(projects.core.ui.components.api)
+    // ListItemOverlayProvider, read by the composition root for the renderer debug overlay.
+    implementation(libs.sage.common.debug)
 
     // Metro's ViewModel map (`ViewModelGraph`) and the factory installed above the window.
     implementation(libs.metrox.viewmodel)

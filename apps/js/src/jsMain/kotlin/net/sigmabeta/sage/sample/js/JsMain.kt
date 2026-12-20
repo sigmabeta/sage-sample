@@ -5,6 +5,8 @@ package net.sigmabeta.sage.sample.js
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeViewport
 import dev.zacsweers.metro.createGraphFactory
@@ -40,6 +42,8 @@ fun main() {
     removeSplashElement()
 
     ComposeViewport(document.body!!) {
+        val showListItemDebugOverlay by
+            graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
         CompositionLocalProvider(
             LocalMetroViewModelFactory provides graph.metroViewModelFactory,
             LocalShellPlatformBack provides platformBack,
@@ -47,13 +51,17 @@ fun main() {
             // previews use, and it avoids needing a Coil fetcher for `generated://` on the web.
             LocalForceFakeImages provides true,
         ) {
-            ProvideSampleText(stringProvider = graph.stringProvider) {
+            ProvideSampleText(
+                stringProvider = graph.stringProvider,
+                showListItemDebugOverlay = showListItemDebugOverlay,
+            ) {
                 // Compose for Web only wires Tab/Shift-Tab; arrow keys move focus like a D-pad, as
                 // the desktop and Android builds do.
                 Box(modifier = Modifier.fillMaxSize().arrowKeyFocus()) {
                     SampleApp(
                         identityRepository = graph.identityRepository,
                         settingsManager = graph.settingsManager,
+                        generalSettingsManager = graph.generalSettingsManager,
                         browserNavigation = graph.browserNavigation,
                     )
                 }

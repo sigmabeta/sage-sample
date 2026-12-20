@@ -3,12 +3,7 @@ package net.sigmabeta.sage.sample.ui.shell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +24,13 @@ import net.sigmabeta.sage.sample.nav.SampleGateSurface
 import net.sigmabeta.sage.sample.nav.gateBackFallsThroughToHost
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.ui.composables.SageTopBar
+import net.sigmabeta.sage.ui.composables.TopBarLeading
+import net.sigmabeta.sage.ui.composables.rememberTopBarScroll
 import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
+import net.sigmabeta.sage.ui.navscaffold.SageNavScaffold
+import net.sigmabeta.sage.ui.navscaffold.ShellChrome
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
 import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
 import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
@@ -98,39 +98,52 @@ private fun SampleBlankSurface(onBack: () -> Unit) {
 }
 
 /**
- * Login on its own: a title bar with no menu or back arrow, and no navigation bar or rail.
+ * Login on its own, on SAGE's scaffold and top bar: a centred title with no leading control, no
+ * menu, no back arrow and no navigation bar or rail.
  *
  * [LoginScreen] gets its own root Voyager [Navigator], so its view model lives in a per-screen
  * store (SAGE's `WithPerScreenViewModelStore`) that is cleared when
  * Login leaves composition. Login's one-shot events are not navigation: the gate follows the
  * identity seam instead, so they are dropped here.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SampleLoginSurface(onBack: () -> Unit) {
     var titleBar by remember { mutableStateOf<TitleBarModel?>(null) }
     val titleBarSink = remember { SampleTitleBarSink { reported -> titleBar = reported } }
     val navEffects = remember { SampleNavEffects { } }
     val platformBack = LocalShellPlatformBack.current
+    val widthClass = currentWindowWidthClass()
     val title = titleBar?.title ?: SampleStringId.LOGIN_TITLE.text()
+    val topBarScroll = rememberTopBarScroll()
 
     CompositionLocalProvider(
         LocalSampleNavEffects provides navEffects,
         LocalSampleTitleBarSink provides titleBarSink,
-        LocalSampleWidthClass provides currentWindowWidthClass(),
+        LocalSampleWidthClass provides widthClass,
     ) {
         platformBack.Handler(enabled = true, onBack = onBack)
 
-        Scaffold(
+        SageNavScaffold(
+            navItems = emptyList(),
+            selectedKey = null,
+            onSelect = {},
+            widthClass = widthClass,
+            chrome = ShellChrome(showNavBar = false),
+            topBarScroll = topBarScroll,
+            topBar = {
+                SageTopBar(
+                    title = title,
+                    scroll = topBarScroll,
+                    leading = TopBarLeading.None,
+                    centered = true,
+                )
+            },
             modifier = platformBack.wrap(Modifier.fillMaxSize(), onBack),
-            topBar = { CenterAlignedTopAppBar(title = { Text(title) }) },
-        ) { innerPadding ->
-            Box(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-                Navigator(screen = LoginScreen, onBackPressed = null) { navigator ->
-                    val screen = navigator.lastItem
-                    navigator.saveableState("login", screen) {
-                        WithPerScreenViewModelStore(screen) { screen.Content() }
-                    }
+        ) {
+            Navigator(screen = LoginScreen, onBackPressed = null) { navigator ->
+                val screen = navigator.lastItem
+                navigator.saveableState("login", screen) {
+                    WithPerScreenViewModelStore(screen) { screen.Content() }
                 }
             }
         }
