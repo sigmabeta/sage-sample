@@ -86,6 +86,10 @@ assert_contains "both: the stable APK is the primary button" "$OUT" \
 assert_contains "both: the .deb is linked" "$OUT" "sage-sample-3.1.0-amd64.deb"
 assert_contains "both: the .msi is linked" "$OUT" "sage-sample-3.1.0-x64.msi"
 assert_contains "both: the unsigned .dmg is linked and said to be unsigned" "$OUT" "Gatekeeper warns"
+assert_contains "both: the desktop wording names the system runtime for Linux" "$OUT" \
+  "Linux packages use Java 17 or newer from the system"
+assert_not_contains "both: the desktop wording no longer says every installer bundles Java" "$OUT" \
+  "Self-contained installers with a bundled Java runtime"
 assert_not_contains "both: the R8 mapping is never a platform link" "$OUT" "mapping.txt.gz"
 assert_contains "both: the nightly section names its tag" "$OUT" "Version **[nightly]($RELEASES/tag/nightly)**"
 assert_contains "both: the nightly's per-ABI APKs are linked" "$OUT" \
