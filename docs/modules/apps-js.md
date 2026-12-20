@@ -33,8 +33,8 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 
 | File | Role |
 |---|---|
-| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener` plus `WebPlatformBack` provided through `LocalShellPlatformBack`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
-| `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). |
+| `JsMain.kt` | Builds `WebSampleAppGraph`, wires Escape→Back (SAGE's `installEscapeListener` plus `WebPlatformBack` provided through `LocalShellPlatformBack`) and arrow-key focus (`arrowKeyFocus`), removes the splash (`removeSplashElement`), collects the graph's `ListItemOverlayProvider.showListItemOverlayFlow` for `ProvideSampleText`, and mounts `SampleApp` in `ComposeViewport`. It provides `LocalForceFakeImages = true`, so generated art renders directly instead of through Coil. |
+| `di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class, bindingContainers = [AllDefaultDispatcherBindings, AppScopeBindings]) : ViewModelGraph` (browser dispatchers and the app scope come from SAGE); exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `browserNavigation` and `identityRepository` (the Sign-in gate's seam). The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
 | `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `ConsoleHatchet`, `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge<ShellTarget>` (state tag `sagesample`) over `encodeShellTarget`/`decodeShellTarget` (the `SampleRouteUrl` codec mapped to `ShellTarget`): `pushState`/`replaceState`, `popstate` drives the shell navigator, Back delegation when an app entry exists behind the current URL. |
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → SAGE's `ShellPlatformBack`, which runs the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; loads `build-info.js` before the bundle. |
@@ -59,7 +59,7 @@ Short links such as `/settings` land on Home and are canonicalised to `/home/set
 | `:core:ui:shell` (`api` graph) | Same composition root, screens and policy |
 | `:core:repository:remote` | HTTP implementations of every repository seam |
 | `:core:repository:api` | Route constants, wire DTOs, search seed contract |
-| `:common:images-coil` (SAGE), `:core:settings`, `:core:strings:*`, `:core:ui:components:api` | Shared art, preferences, text, renderers |
+| `:common:images-coil` (SAGE), `:core:settings`, `:core:strings:*`, `:core:ui:components:api`, `libs.sage.common.debug` | Shared art, preferences, text, renderers, overlay provider type |
 | Metro (`metrox-viewmodel`, `-compose`) + `androidx.lifecycle.viewmodel` | ViewModel map + per-screen stores |
 | Voyager navigator/screenmodel | Same navigation stack as desktop |
 | Ktor client core/js/content-negotiation + serialization | JSON API |

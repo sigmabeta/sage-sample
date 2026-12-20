@@ -6,8 +6,9 @@ Kotlin/JS browser app (`:apps:js`), and one Ktor server (`:apps:server`) that se
 bundle and the sample's JSON API. Eight multiplatform feature modules sit over shared `:core`
 modules (a module-driven Home that shows a stable plan by default and can randomize 2–10 hero and
 generated-image rows, Browse, a Content detail screen over seeded generated content, List Items —
-as text-only, generated-image, and 50-item generated-image grid variants — Search, and a Settings
-screen with persisted preferences, whose Developer section opens SAGE's Component Library gallery). The data seams are split the way a real app would split them:
+as text-only, generated-image, and 50-item generated-image grid variants — Search, and the sample's
+contribution to SAGE's shared Settings screen, whose Developer section opens SAGE's Component
+Library gallery once unlocked). The data seams are split the way a real app would split them:
 interfaces in `:core:repository:api`, deterministic in-process sources in `:core:repository:demo`
 (Android + desktop), and an HTTP client in `:core:repository:remote` (browser, backed by
 `apps:server`). A per-screen Paparazzi screenshot suite covers a phone/tablet device matrix, and
@@ -54,8 +55,8 @@ core/nav/                   KMP destinations, route/Back/layout/chrome policy, U
 core/strings/api/           SampleStringId: the one id vocabulary for all user-visible text
 core/strings/real/          SampleStringProvider: the single id -> English table
 core/ui/components/api/     the renderer config for SAGE's shared suite
-  SampleRenderers.kt        previewImage (:common:images-coil art)
-  ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with SampleRenderers
+  SampleRenderers.kt        sampleRenderers(): previewImage (:common:images-coil art) and overlay flag
+  ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with sampleRenderers
   (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
    SAGE's :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
@@ -72,10 +73,11 @@ core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot 
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
   fake/FakeModelGenerator.kt  deterministic domain models for fixtures
 core/settings/              KMP preference vocabulary shared by every app
-  ThemeMode.kt              light/dark/system, plus the system-dark resolution
   FontChoice.kt             standard platform family or bundled Inter
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
-  SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam
+  SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam (theme excluded)
+  StorageSampleSettingsManager.kt  Storage-backed preferences and one-time legacy theme copy
+  SettingsManagerBindings.kt  graph providers for SAGE's General/Debug managers and overlay provider
   SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
 core/viewmodel/             KMP ViewModel base shared by every feature
   SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
@@ -101,8 +103,8 @@ features/login/             sign-in form over IdentityRepository; emits LoginEve
 features/login/screenshot/  Paparazzi goldens for Login (empty/filled/submitting/refused states)
 features/search/            query + two deterministic generated result sets (list rows, grid)
 features/search/screenshot/ Paparazzi goldens for Search
-features/settings/          theme, font, simulate-delay and same-content rows, app version and build date
-features/settings/screenshot/  Paparazzi goldens for Settings
+features/settings/          contribution to SAGE's shared Settings screen: font, Account and Simulation rows
+features/settings/screenshot/  Paparazzi goldens for the shared Settings screen
 features/componentlibrary/  SAGE component gallery (debug tool) plus the shared form rows as extras
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
@@ -335,11 +337,13 @@ through the shell navigator.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
 the sample uses (form rows included) plus the shared-element and animation-scale plumbing. The
-sample contributes only the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
-Accessibility labels are `SampleStringId`s (plus SAGE's eight `SageComponentStringId`s) from the
-shared strings modules; each composition root installs the graph's `StringProvider` through
-`ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`, so
-the renderers never touch `R.string`.
+sample contributes only the `previewImage` art and the list-item debug overlay flag through
+`:core:ui:components:api`'s `sampleRenderers(showListItemDebugOverlay)`. Accessibility labels are
+`SampleStringId`s (plus SAGE's `SageComponentStringId`s and `SageSettingsStringId`s) from the
+shared strings modules; each composition root collects the graph's `ListItemOverlayProvider` and
+installs the graph's `StringProvider` and effective overlay flag through `ProvideSampleText`, a
+thin wrapper over SAGE's `ProvideSageRenderers` with `sampleRenderers`, so the renderers never
+touch `R.string`.
 
 ### Navigation
 
@@ -349,8 +353,9 @@ Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned S
 - **The Sign-in gate sits above the tabs.** `SampleApp` takes the graph's `IdentityRepository`, and
   `SampleSignInGateHost` follows its `state` through `SampleSignInGateHolder` (pure policy:
   `:core:nav`'s `SampleSignInGate`). While the startup check runs (`Checking`) it shows a blank
-  surface; while Signed out it shows only Login: a centred title bar, no tabs, no hamburger, no
-  back arrow. Login is a plain Voyager `Screen` in its own root `Navigator`, not a
+  surface; while Signed out it shows only Login on SAGE's `SageNavScaffold` and centred
+  `SageTopBar` with `TopBarLeading.None`: no tabs, no menu, no back arrow. Login is a plain
+  Voyager `Screen` in its own root `Navigator`, not a
   `SampleDestination`, so no route, URL or deep link names it, and its `LoginEvent`s are not
   navigation. Platform Back on either surface falls through to the host
   (`gateBackFallsThroughToHost`).
@@ -383,9 +388,13 @@ Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned S
   `LocalShellPlatformBack`: Android uses its default `BackHandler`, desktop provides
   `DesktopShellPlatformBack` (Escape/Backspace plus the mouse back button) and the web host
   provides `WebPlatformBack` (Escape).
-- **Settings** is pushed from the top bar's menu onto the active tab.
-- **Component Library** is pushed from Settings' Developer section onto the active tab
-  (`component-library`, non-top-level). It is a debug gallery with no debug gate in the sample.
+- **Settings** is SAGE's shared settings screen (`:common:ui:settings-screen`), pushed from the
+  top bar's menu onto the active tab as a tabless screen (`SettingsScreen` implements SAGE's
+  `TablessScreen`). `:features:settings` supplies the app's rows through `SageSettingsContribution`.
+- **Component Library** is pushed from the shared Settings screen's Developer section onto the
+  active tab (`component-library`, non-top-level). The Developer section is hidden until the user
+  unlocks it by tapping Build date five times; its Component library row emits
+  `SageSettingsEvent.OpenComponentLibrary`, which the shell maps to the component-library route.
 - **List Items, List Items with Images, Grid of Images, and Content Detail** are pushed from
   Browse onto the active tab. All four are non-top-level routes, so the back arrow returns to the
   screen they came from rather than resetting the stack. Grid of Images declares
@@ -439,11 +448,13 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
 - **Text:** every app binds the shared `SampleStringProvider` from `:core:strings:real`; there is no
   desktop text table and no id → `R.string` map.
 - **Theme and font:** the shared `SampleApp` wraps `:core:ui:theme:api`'s
-  `SampleTheme(darkTheme, fontFamily)`, with `darkTheme` selected by the persisted `ThemeMode`
-  (light, dark, or follow the system). `FontChoice` selects `FontFamily.Default` or Inter; each app
-  loads its own copies of the Inter OTFs (Android `res/font`, desktop classpath `fonts/`) and
-  passes the family in. Both choices live in `SampleSettingsManager`, outside any screen's view
-  model.
+  `SampleTheme(darkTheme, fontFamily)`, with `darkTheme` selected by the shared `ThemeMode` from
+  `GeneralSettingsManager.getThemeMode()` (`setting.general.theme`; Android's system bars read the
+  same flow, and a legacy `setting.appearance.theme` value is copied once when the shared key is
+  unset). `FontChoice` selects `FontFamily.Default` or Inter; each app loads its own copies of the
+  Inter OTFs (Android `res/font`, desktop classpath `fonts/`) and passes the family in.
+  `FontChoice` and `AnimationScale` live in `SampleSettingsManager`, outside any screen's view
+  model; the shared settings managers are bound in `:core:settings`' `SettingsManagerBindings`.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
   The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
   hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.

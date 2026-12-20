@@ -33,6 +33,15 @@ class JvmSampleAppGraphTest {
     }
 
     @Test
+    fun `the desktop graph resolves the shared settings managers and overlay provider`() {
+        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create()
+
+        assertNotNull(graph.generalSettingsManager)
+        assertNotNull(graph.debugSettingsManager)
+        assertNotNull(graph.listItemOverlayProvider)
+    }
+
+    @Test
     fun `the desktop graph's identity source starts signed out and signs a Demo account in`() {
         val directory = Files.createTempDirectory("sage-sample-graph").toFile()
         withSettingsFile(File(directory, "settings.properties")) {

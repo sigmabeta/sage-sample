@@ -28,18 +28,18 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 
 | File | What it is |
 | --- | --- |
-| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `assertTitle(id)`, `assertTabSelected`, and `text(id)` to look text up in the shared table. |
-| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, no-op analytics and fixed app info. The Room-backed identity and favorites contributions are excluded. |
+| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `assertTitle(id)`, `assertTabSelected`, `generalSettingsManager`, and `text(id)` (any `SageStringId`) to look text up in the shared table. |
+| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, no-op analytics, fixed app info, the shared settings managers and `ListItemOverlayProvider`. The Room-backed identity and favorites contributions are excluded. |
 | `harness/InMemoryFavoritesSource.kt` | An in-memory favorites source under the real User-keyed cache. The signed-in identity is the shared `FakeIdentityRepository` from `:core:identity:fake`. |
 | `TabsTest.kt` | Opens on Home; selects each tab. |
 | `DetailNavigationTest.kt` | Pushes content detail from Browse and pops it with the back arrow. |
 | `SearchTest.kt` | Types a query and gets results. |
-| `SettingsTest.kt` | Opens Settings from the menu, picks the Dark theme, and checks the stored setting. |
+| `SettingsTest.kt` | Opens the shared Settings screen from the menu, picks the Dark theme, and checks the value stored in `GeneralSettingsManager`. |
 
 ## Writing a spec
 
-- Look text up with `text(SampleStringId.X)`, never as a literal, so a wording change does not break
-  a spec.
+- Look text up with `text(SampleStringId.X)` or `text(SageSettingsStringId.X)`, never as a literal,
+  so a wording change does not break a spec.
 - Content that loads off the Compose clock (every demo repository load) needs `waitForContent` before
   asserting; `waitForIdle` does not wait for it.
 - A tab root's title reads the same as its tab label; use the app's `assertTitle(id)`, which skips the

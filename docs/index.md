@@ -62,8 +62,8 @@ always shows the same name and artwork, wherever you open it.
 
     ---
 
-    Light, dark or system theme, the system font or Inter, a simulated loading delay, and a
-    gallery of SAGE's UI components.
+    SAGE's shared settings screen: light, dark or system theme, the system font or Inter, a
+    simulated loading delay, the list-item debug overlay and the UI component gallery.
 
 -   :material-devices:{ .lg .middle } &nbsp; __Every window__
 

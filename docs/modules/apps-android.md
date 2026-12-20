@@ -45,8 +45,8 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` (via `ProvideSampleText`) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
-| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); collects the graph's `ListItemOverlayProvider.showListItemOverlayFlow`, installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the overlay flag (via `ProvideSampleText`) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
+| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
@@ -101,7 +101,7 @@ Navigation facts worth knowing:
 `:core:ui:theme:api` and `:common:images-coil` ), plus the in-process data source
 `:core:repository:demo` (its Metro bindings supply every `*Repository`) and the Android seams this
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
-`:common:images-coil` (SAGE),
+`libs.sage.common.debug` (the overlay provider type), `:common:images-coil` (SAGE),
 `metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
 Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.

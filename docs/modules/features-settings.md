@@ -1,8 +1,9 @@
 # `:features:settings`
 
-The settings screen: appearance, demo behaviour, and About. All state lives in
-`:core:settings`' `SampleSettingsManager`; this module only mirrors it into a `ListState` and writes
-selections back.
+The sample's contribution to SAGE's shared settings screen (`:common:ui:settings-screen`). SAGE
+owns the screen title, the shared theme, the About rows, the Developer unlock and the Component
+library row; this module contributes the sample's own rows and sections, mirrors the app's
+preferences and handles its actions.
 
 ```kotlin
 plugins {
@@ -12,66 +13,82 @@ plugins {
 }
 ```
 
-## Rows
+## State and contribution
 
-`SettingsState.toListItems` builds, in order:
+`SettingsState` is the app state behind `SageSettingsState`: `fontChoice`, `simulateDelay`,
+`animationScale`, `demoOutcome`, `homeShowsSameContent`, `resetStatus` (`LCE<Unit>`) and
+`signedInUser`. `sampleSettingsContribution` is one stable top-level function instance (SAGE
+compares `SageSettingsState.contributionOf` by reference) mapping `(SageSettingsContext, SettingsState)`
+to `SageSettingsContribution`.
 
-0. **Account** — only while a User is signed in: a section header, a "Signed in as <username>"
-   `LabelValueListModel`, and a "Sign out" `ButtonListModel` (no confirmation)
-1. **Appearance** — theme dropdown (`ThemeMode`), font dropdown (`FontChoice`)
-2. **Simulation** — simulate-delay dropdown (`SimulateDelay`), animation-scale dropdown
-   (`AnimationScale`), demo-outcome dropdown (`DemoOutcome`), "Home shows same content" checkbox,
-   "Reset demo data" row
-3. **About** — app version, build date (display-only `LabelValueListModel`s)
-4. **Developer** — a "Component library" row that opens `:features:componentlibrary`. The sample
-   has no debug gate, so the row is always visible.
-4. **Developer** — a section header and a "Component library" `CtaListModel`. It dispatches
-   `SettingsAction.OpenComponentLibraryClicked`, which the view model turns into
-   `SageEvent.NavigateTo("component-library")` (the route string is guarded by
-   `SampleDestinationTest`, like Browse's). The sample has no debug gate, so the row is always
-   visible; a real app would hide the section in release builds.
+The shared screen renders, in SAGE's fixed order:
 
-Dropdowns are closed sets: option order mirrors each enum's `entries`, so the selected index maps
-straight back to a value. At most one dropdown is expanded; re-tapping the open one closes it.
+1. **Appearance** — SAGE's Theme dropdown, then the app `appearanceRows`: the Font dropdown
+   (`FontChoice`).
+2. **Account** (app section, only while a User is signed in) — "Signed in as <username>"
+   `LabelValueListModel` and a "Sign out" `ButtonListModel` (no confirmation).
+3. **Simulation** (app section) — simulate-delay dropdown (`SimulateDelay`), animation-scale
+   dropdown (`AnimationScale`), demo-outcome dropdown (`DemoOutcome`), "Home shows same content"
+   checkbox and the "Reset demo data" row.
+4. **About** — SAGE's Version and Build date rows from `AppInfo`; the app contributes no About rows.
+5. **Developer** (hidden until unlocked by tapping Build date five times) — SAGE's list-item debug
+   overlay row, the Component library row (`componentLibrary = true`), then any app developer rows
+   (none today).
+
+App rows and section titles use their own ids outside SAGE's `sage.settings.` namespace and never
+repeat SAGE's reserved visible titles or labels (`Appearance`, `About`, `Developer`, `Version`,
+`Build date`). Dropdowns are closed sets whose option order mirrors each enum's `entries`; app
+dropdown expansion uses `context.expandAction(settingId)`, so all dropdowns share SAGE's
+single-open-dropdown rule and the app collapses it with `collapseExpandedDropdown()` after a
+selection.
 
 ## View model
 
-`SettingsViewModel : SampleListViewModel<SettingsState>`:
+`SettingsViewModel : SageSettingsViewModel<SettingsState>` owns the Metro `@ViewModelKey` and
+passes `GeneralSettingsManager`, `DebugSettingsManager`, `AppInfo`, `sampleSettingsContribution`
+and the initial app state to the base:
 
-- Collects `themeMode`, `fontChoice`, `simulateDelay`, `animationScale`, `demoOutcome` and
-  `homeShowsSameContent` from the app-scoped manager, so changes made elsewhere (or restored from
-  storage) appear here.
-- `DropdownExpandClicked` toggles `expandedDropdownId`; a selection writes to the manager and
-  collapses the dropdown.
+- The base collects the shared theme (`setting.general.theme`), developer visibility and list-item
+  overlay, handles `SageSettingsAction`s (theme, dropdown expansion, build-date taps and the
+  Component library row) and emits the Developer snackbars.
+- This class collects `fontChoice`, `simulateDelay`, `animationScale`, `demoOutcome` and
+  `homeShowsSameContent` from `SampleSettingsManager`, and `IdentityRepository.state` into
+  `signedInUser`.
+- `FontChoiceSelected`, `SimulateDelaySelected`, `AnimationScaleSelected` and
+  `DemoOutcomeSelected` write through `SampleSettingsManager` and collapse the dropdown.
 - `HomeShowsSameContentToggled` writes the inverse of the current value.
-- Collects `IdentityRepository.state` into `signedInUser`. `SignOutClicked` emits
-  `SignOutRequested` (from `:core:repository:api`) and never calls `IdentityRepository.signOut()`:
-  the shell maps it to `SampleSignInGateHolder.signOut`, which marks the sign-out deliberate so the
-  next Sign in opens Home (on the web the URL is first replaced with Home's).
+- `SignOutClicked` emits `SignOutRequested` (from `:core:repository:api`) and never calls
+  `IdentityRepository.signOut()`: the shell maps it to `SampleSignInGateHolder.signOut`, which marks
+  the sign-out deliberate so the next Sign in opens Home (on the web the URL is first replaced
+  with Home's).
 - `ResetDemoDataClicked` runs `DemoDataResetter.reset()` on the disk dispatcher, replaces the row
   with inline progress (`LCE.Loading`), then shows a success/failure snackbar on the main
   dispatcher. The loading guard is set synchronously, so a double tap cannot start a parallel reset.
-- About values come from SAGE's `AppInfo`: version name and a localized build date formatted from
-  `buildTimeMs`.
+- `SageSettingsEvent.OpenComponentLibrary` is passed through `uiEvents` to the shell, which maps it
+  onto the `component-library` route.
 
 ## Strings
 
-`SampleStringId` covers titles, section headers, every dropdown option, the checkbox label and
-caption, reset label/caption/snackbars, and the two About labels.
+`SampleStringId` covers the app's own rows and sections (font, Simulation, Account, reset
+label/caption/snackbars). SAGE's shared settings titles, section headers, Theme options, About
+labels, Developer rows and snackbars use `SageSettingsStringId`, merged into `SampleStringProvider`
+from `SageSettingsStrings.english`.
 
 ## Dependencies
 
 | Dependency | Why |
 |---|---|
-| `:core:viewmodel` (`api`) | Base class |
-| `:core:settings` (`api`) | Preferences, `DemoDataResetter`, delay seam |
+| `:core:settings` (`api`) | Preferences, `DemoDataResetter`, delay seam, shared settings managers |
+| `:core:repository:api` (`api`) | `User`, `IdentityRepository`, `SignOutRequested` |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
-| `kotlinx-datetime` | the system `TimeZone` handed to SAGE's `formatBuildDate` |
-| SAGE `:common:time` | `formatBuildDate`, the shared ISO build-date formatter (also used by the browser) |
+| SAGE `:common:ui:settings-screen` | Shared settings state, contribution API and ViewModel base |
 | SAGE `list`, `appcomm`, `appinfo`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, `AppInfo`, analytics |
 
 ## Tests
 
-`SettingsStateTest` (row order, dropdown labels/selection/expansion, About rows, reset row states)
-and `SettingsViewModelTest` (mirroring, writes, expansion toggling, reset success/failure and the
-double-tap guard). Fixtures live in `SettingsTestFixtures.kt`.
+`SettingsContributionTest` (section order, app rows in their slots, reserved-title discipline,
+dropdown labels/selection/expansion, Account visibility, reset row states, Component library in the
+Developer section, no duplicate ids) and `SettingsViewModelTest` (mirroring, theme flow and write
+through the shared key, app writes, expansion toggling, reset success/failure and the double-tap
+guard, identity/sign-out, Component library event, Developer unlock). Fixtures live in
+`SettingsTestFixtures.kt`.

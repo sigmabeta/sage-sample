@@ -21,29 +21,35 @@ browser.
 SAGE's `ListModel.Content` consults `LocalSageRenderers.current.contentFor` before its built-in
 renderers, and falls through to the built-ins when it returns `null`. Every model the sample uses,
 including the shared form rows, renders through SAGE's built-ins, so `SampleRenderers.kt` sets no
-`contentFor` and only plugs in the preview art:
+`contentFor` and only plugs in the preview art and the list-item debug overlay flag:
 
 ```kotlin
-val SampleRenderers = SageRenderers(
+fun sampleRenderers(showListItemDebugOverlay: Boolean = false): SageRenderers = SageRenderers(
     previewImage = { sourceInfo, modifier ->
         GeneratedBitmap(sourceInfo = sourceInfo.info.toString(), modifier = modifier)
     },
+    showListItemDebugOverlay = showListItemDebugOverlay,
 )
 ```
 
 `previewImage` plugs SAGE's `:common:images-coil` generated art back into SAGE's inspection-mode
-stand-in (`FakeImage`), keeping the Paparazzi goldens byte-identical.
+stand-in (`FakeImage`), keeping the Paparazzi goldens byte-identical. `showListItemDebugOverlay`
+paints SAGE's row-type tint and label when the shared Settings screen's Developer overlay is on and
+developer options are visible.
 
 The apps install this config with `ProvideSampleText` (in `ProvideSampleText.kt`), a thin wrapper
-over SAGE's `ProvideSageRenderers` with `SampleRenderers`, which installs SAGE's
-`LocalSageStringProvider` and `LocalSageRenderers` together.
+over SAGE's `ProvideSageRenderers` with `sampleRenderers`, which installs SAGE's
+`LocalSageStringProvider` and `LocalSageRenderers` together. Each app root collects the graph's
+`ListItemOverlayProvider.showListItemOverlayFlow` and passes the effective flag as
+`showListItemDebugOverlay`; `ProvideSampleText` defaults it to `false`, so previews and fixtures
+stay unchanged.
 
 ## Surface
 
 | Area | Contents |
 |---|---|
-| `SampleRenderers.kt` | `SampleRenderers`: `previewImage` (SAGE's `:common:images-coil` art) |
-| `ProvideSampleText.kt` | `ProvideSampleText`, a thin wrapper over SAGE's `ProvideSageRenderers` with `SampleRenderers`. |
+| `SampleRenderers.kt` | `sampleRenderers(showListItemDebugOverlay)`: `previewImage` (SAGE's `:common:images-coil` art) and the overlay flag |
+| `ProvideSampleText.kt` | `ProvideSampleText(stringProvider, showListItemDebugOverlay = false)`, a thin wrapper over SAGE's `ProvideSageRenderers` with `sampleRenderers` |
 
 ## Design choices
 
@@ -56,14 +62,14 @@ over SAGE's `ProvideSageRenderers` with `SampleRenderers`, which installs SAGE's
 ## Module facts
 
 - **Targets:** Android + JVM; JS (Node) when built with `-Psage.js`
-- **Source sets:** `commonMain` (`SampleRenderers` + `ProvideSampleText`)
+- **Source sets:** `commonMain` (`sampleRenderers` + `ProvideSampleText`)
 
 ## Dependencies
 
 | Dependency | Why |
 |---|---|
 | `sage.common.ui.composables` (`api`) | SAGE's shared renderer suite — `ListModel.Content`, `SageRenderers`, `ProvideSageRenderers`, the shared form rows, and (transitively) the `ListModel` vocabulary, `StringProvider`/`SageStringId`, `ActionSink`, `SourceInfo`/`ArtworkCorner` |
-| `:common:images-coil` (SAGE) | `SampleRenderers.previewImage` draws generated art in previews |
+| `:common:images-coil` (SAGE) | `sampleRenderers().previewImage` draws generated art in previews |
 
 ## Conventions
 

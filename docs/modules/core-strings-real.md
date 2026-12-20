@@ -19,7 +19,7 @@ app-owned string resource is `app_name` for the manifest label.
 
 | Piece | Role |
 |---|---|
-| `SampleStringProvider` | `StringProvider` delegating to SAGE's `MapStringProvider` over the sample's table plus `SageComponentStrings.english`. An unmapped id throws (`No sample string mapping for $id`), so a missing string fails loudly instead of rendering blank. SAGE's formatters handle the `%1$s` / `%1$d` / `%s` / `%d` specifiers. |
+| `SampleStringProvider` | `StringProvider` delegating to SAGE's `MapStringProvider` over the sample's table merged with `SageComponentStrings.english` and `SageSettingsStrings.english`. An unmapped id throws (`No sample string mapping for $id`), so a missing string fails loudly instead of rendering blank. SAGE's formatters handle the `%1$s` / `%1$d` / `%s` / `%d` specifiers. |
 | `SampleStringProvider.string(id)` | Non-composable lookup for fixtures and the desktop window title. |
 | `SharedAppBindings` | `@BindingContainer` `@ContributesTo(AppScope::class)` providing `StringProvider` → `SampleStringProvider` and `Analytics` → `NoopAnalytics(hatchet)`, both `@SingleIn(AppScope)`. Android, desktop, browser and UI-spec graphs share one copy. Each app still binds its own `Hatchet`, `AppInfo` and `Storage`. |
 
@@ -42,9 +42,9 @@ Test-only: JUnit 4, SAGE's `:testing:test-support` (`libs.sage.testing.testSuppo
 ## Tests
 
 `SampleStringProviderTest` (in `src/jvmTest`) uses SAGE's `assertStringTableCovers` to assert every
-`SampleStringId` and every `SageComponentStringId` has non-blank text, exercises the positional-int,
-positional-string and plain-specifier formatters, and checks that an unknown id throws
-`IllegalStateException`.
+`SampleStringId`, every `SageComponentStringId` and every `SageSettingsStringId` has non-blank text,
+exercises the positional-int, positional-string and plain-specifier formatters, and checks that an
+unknown id throws `IllegalStateException`.
 
 ## Module facts
 

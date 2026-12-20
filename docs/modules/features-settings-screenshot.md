@@ -15,26 +15,31 @@ sageScreenshot {
     implementation(
         projects.core.strings.real,
         projects.features.settings,
+        libs.sage.common.ui.settingsScreen,
     )
 }
 ```
 
 `previews(...)` adds `:core:ui:previews` as an `implementation` dependency; the `implementation(...)`
-block adds the shared string table and the feature under test. The `sage.screenshot` convention
-applies `sage.android`, `sage.compose.android` and Paparazzi, derives the namespace from the module
-path, contributes SAGE's `appcomm` and `list`, and turns off Paparazzi's HTML/JUnit XML reports for
-Gradle 9. Nothing depends on this module.
+block adds the shared string table, the feature under test and the shared settings screen types.
+The `sage.screenshot` convention applies `sage.android`, `sage.compose.android` and Paparazzi,
+derives the namespace from the module path, contributes SAGE's `appcomm` and `list`, and turns off
+Paparazzi's HTML/JUnit XML reports for Gradle 9. Nothing depends on this module.
 
 ## States
 
-Both fixtures build the same settled `SettingsState`: `ThemeMode.SYSTEM`, `FontChoice.STANDARD`,
-`SimulateDelay.NONE`, `AnimationScale.ONE_X`, `DemoOutcome.CONTENT`, `homeShowsSameContent = true`,
-signed in as `User("user-demo", "demo")`, `appVersion = "0.1.0"` and `buildDate = "Nov 7, 2026"`.
+Both fixtures hand-build the same `SageSettingsState<SettingsState>`: the app contributes its font,
+Account and Simulation rows through `sampleSettingsContribution`; the shared state pins
+`ThemeMode.SYSTEM`, a signed-in `User("user-demo", "demo")`, the Developer section visible with the
+overlay off, and fixed `AppInfo` (`versionName = "0.1.0"`, `buildTimeMs` at 2026-11-07T09:00Z, so the
+ISO Build date is 2026-11-07 across common time zones). The app state uses `FontChoice.STANDARD`,
+`SimulateDelay.NONE`, `AnimationScale.ONE_X`, `DemoOutcome.CONTENT` and
+`homeShowsSameContent = true`.
 
 | Preview | Fixture |
 |---|---|
-| `Settings` | The default state: Appearance, Simulation, Developer, Account and About rows, including the signed-in account and pinned version/build date. |
-| `SettingsExpandedDropdown` | The same state with `expandedDropdownId = SampleStringId.SETTINGS_LABEL_THEME.name`, so the Theme dropdown is open showing Light / Dark / System and the selected marker. |
+| `Settings` | The default state: Appearance (Theme and Font), Account, Simulation, About (Version and Build date) and the visible Developer section (overlay and Component library). |
+| `SettingsExpandedDropdown` | The same state with `expandedDropdownId = SampleStringId.SETTINGS_LABEL_FONT.name`, so the app Font dropdown is open showing Standard / Inter and the selected marker. |
 
 ## Files
 
@@ -49,6 +54,6 @@ signed in as `User("user-demo", "demo")`, `appVersion = "0.1.0"` and `buildDate 
 - **Plugin:** `sage.screenshot` (`sage.android` + `sage.compose.android` + Paparazzi)
 - **Targets:** Android only
 - **Source sets:** `src/main/java` (fixtures) and `src/test/java` (tests)
-- **Dependencies:** `:features:settings`, `:core:strings:real`, `:core:ui:previews`; SAGE
-  `appcomm`/`list` from the convention. Text and theme come from the shared `SampleStringProvider`
-  and `SampleTheme`, so the app and the golden cannot drift.
+- **Dependencies:** `:features:settings`, `:core:strings:real`, `:core:ui:previews`, SAGE's
+  `:common:ui:settings-screen`; SAGE `appcomm`/`list` from the convention. Text and theme come from
+  the shared `SampleStringProvider` and `SampleTheme`, so the app and the golden cannot drift.
