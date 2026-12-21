@@ -29,7 +29,8 @@ are non-empty and no attempt is in flight. Credentials are sent exactly as typed
 
 `LoginViewModel : SampleListViewModel<LoginState>`. It is contributed with
 `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey`, and
-resolved with `metroViewModel<LoginViewModel>()`. The title is "Sign in" and it has no back.
+resolved with `metroViewModel<LoginViewModel>()`. The title is "Sign in" and it has no back; the
+shell hosts it on a pre-shell SAGE top bar with no leading control.
 
 - `SageAction.TextFieldChanged` updates the matching field. Editing after a failure clears the
   message.

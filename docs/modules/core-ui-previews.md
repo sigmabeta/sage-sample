@@ -24,7 +24,7 @@ shipped app.
 | API | Use |
 |---|---|
 | `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | Wraps the harness's list-screen preview with `SampleStringProvider` and the sample's theme. The harness drives the real list pipeline as the app's navigation entry would, with the VM-free `TopBarChrome`; the nav bars/rail are intentionally omitted because they are app-shell concerns. |
-| `ScreenPreview(darkTheme, content)` | The harness's screen preview with the same theme and shared text provider, no top bar. Hands `content` the `StringProvider` for screens that own their presentation (Search draws its own field over an adaptive grid). |
+| `ScreenPreview(darkTheme, content)` | The harness's screen preview with the same theme and shared text provider, no top bar. Hands `content` the `StringProvider` for screens that own their presentation (Search draws its own field over an adaptive grid; Settings renders `SageSettingsContent` as the real host does). |
 | `previewWidthClass()` | Derives the preview `WidthClass` from `LocalWindowInfo` and `LocalDensity` the way the app does, used as the `@Preview` default. |
 
 Both previews install `:core:ui:theme:api`'s `SampleTheme` (light/dark color schemes plus

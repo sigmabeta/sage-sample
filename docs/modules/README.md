@@ -30,11 +30,11 @@ coordinates resolve to the included projects automatically.
 | [`:core:settings`](core-settings.md) | KMP library | Persisted preferences, demo outcome, simulated delay, recent-search history |
 | [`:core:strings:api`](core-strings-api.md) | KMP library | One `SampleStringId` vocabulary for every user-visible string |
 | [`:core:strings:real`](core-strings-real.md) | KMP library | The single id → English table (`SampleStringProvider`) |
-| [`:core:ui:components:api`](core-ui-components-api.md) | KMP Compose library | `SampleRenderers` config for SAGE's shared renderer suite |
+| [`:core:ui:components:api`](core-ui-components-api.md) | KMP Compose library | `sampleRenderers` config for SAGE's shared renderer suite |
 | [`:core:ui:previews`](core-ui-previews.md) | Android test-support library | VM-free `ListState` rendering, device matrix and `FakeModelGenerator` |
 | [`:core:ui:shell`](core-ui-shell.md) | KMP Compose library | Shared composition root and Voyager navigation host |
 | [`:core:ui:theme:api`](core-ui-theme-api.md) | KMP Compose library | `SampleTheme` + the shared type scale |
-| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base every feature screen builds on |
+| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base feature screens build on (Settings uses SAGE's `SageSettingsViewModel`) |
 | [`:features:browse`](features-browse.md) | KMP feature | Static destination list that opens the demo screens |
 | [`:features:browse:screenshot`](features-browse-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Browse |
 | [`:features:componentlibrary`](features-componentlibrary.md) | KMP feature | SAGE's debug component gallery plus the sample's form rows; reached from Settings |
@@ -49,7 +49,7 @@ coordinates resolve to the included projects automatically.
 | [`:features:login:screenshot`](features-login-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Login |
 | [`:features:search`](features-search.md) | KMP feature | Debounced search, two result sets, persisted recent searches |
 | [`:features:search:screenshot`](features-search-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Search |
-| [`:features:settings`](features-settings.md) | KMP feature | Preferences, demo controls, reset action, About rows |
+| [`:features:settings`](features-settings.md) | KMP feature | Contribution to SAGE's shared settings screen: font, Account and Simulation rows |
 | [`:features:settings:screenshot`](features-settings-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Settings |
 
 The benchmark harness is not a sample module: the result schema (`:sage:testing:perfbench-core`), the on-device driver

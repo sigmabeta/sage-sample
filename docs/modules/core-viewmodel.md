@@ -1,8 +1,8 @@
 # `:core:viewmodel`
 
-The base class every feature screen's view model extends: a thin subclass of SAGE's
+The base class most feature screens' view models extend: a thin subclass of SAGE's
 `ListViewModel` (`:common:list`) that supplies the sample's dispatchers and settings-backed
-simulated delay.
+simulated delay. Settings is the exception: its view model extends SAGE's `SageSettingsViewModel`.
 
 ```kotlin
 plugins {

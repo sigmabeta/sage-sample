@@ -25,6 +25,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 
 ## Read before changing behaviour
 
+- [`sage/docs/ui-guidelines.md`](sage/docs/ui-guidelines.md) — the shared UI guidelines: the SAGE
+  scaffold and top bar, screens, lists, settings and components.
 - [`docs/architecture.md § How the wiring works`](docs/architecture.md#how-the-wiring-works) — Metro DI, screens as
   ViewModels, Voyager navigation, the composite build, the version catalog.
 - [`docs/architecture.md § Screens`](docs/architecture.md#screens) — feature-owns-state / app-owns-rendering, text
@@ -79,11 +81,13 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `SageComponentStringId`s, mapped in the same table.
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
   `ListModel.Content` dispatches every SAGE model (form rows included) to a renderer, customisable
-  through `SageRenderers`. `:core:ui:components:api` keeps only `SampleRenderers` (with
-  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`), whose `previewImage`
-  draws `:common:images-coil` (SAGE) art. Both apps supply `ListModel.Content` to
+  through `SageRenderers`. `:core:ui:components:api` keeps only `sampleRenderers` (with
+  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`, with an overload that
+  takes the app root's `ListItemOverlayProvider` and collects its overlay flow), whose `previewImage`
+  draws `:common:images-coil` (SAGE) art and whose `showListItemDebugOverlay` comes from that flow.
+  Both apps supply `ListModel.Content` to
   `ListScreen`/`GridScreen`; don't reintroduce app-local `ListItemContent` — add an app-owned row
-  through `SampleRenderers.contentFor`.
+  through `sampleRenderers().contentFor`.
 - **The composition root and navigation wiring live in `:core:ui:shell`.** That module owns
   `SampleApp`, the tabs, screens, route mapping and screen lifecycle over SAGE's `SageTabShell`. An
   app keeps only its entry point, Metro graph/bindings, storage, and platform seams: its
@@ -249,7 +253,7 @@ Don't `git commit` or `git push` unless explicitly asked.
 See [`docs/architecture.md § Layout`](docs/architecture.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
 macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/`
-(`SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
+(`sampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
 and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device
 wrappers), `scripts/ci/verify.sh` (CI mirror), `scripts/dev/` (agent tooling), `docs/agents/` (domain docs), `sage/` (submodule).

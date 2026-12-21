@@ -1,10 +1,4 @@
 package net.sigmabeta.sage.sample.feature.settings
-import net.sigmabeta.sage.testing.FakeAnalytics
-import net.sigmabeta.sage.testing.FakeStringProvider
-import net.sigmabeta.sage.testing.setUpMainDispatcher
-import net.sigmabeta.sage.testing.single
-import net.sigmabeta.sage.testing.tearDownMainDispatcher
-import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,33 +6,47 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.components.ButtonListModel
 import net.sigmabeta.sage.components.DropdownSettingListModel
 import net.sigmabeta.sage.components.LabelValueListModel
 import net.sigmabeta.sage.components.ListModel
 import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.NameCaptionCheckboxListModel
+import net.sigmabeta.sage.components.NameCaptionListModel
 import net.sigmabeta.sage.components.SectionHeaderListModel
+import net.sigmabeta.sage.coroutines.SageDispatchers
+import net.sigmabeta.sage.sample.identity.fake.FakeIdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignOutRequested
 import net.sigmabeta.sage.sample.repository.User
-import net.sigmabeta.sage.components.NameCaptionListModel
-import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoDataResetter
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
+import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.ThemeMode
+import net.sigmabeta.sage.testing.FakeAnalytics
+import net.sigmabeta.sage.testing.FakeStorage
+import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.setUpMainDispatcher
+import net.sigmabeta.sage.testing.single
+import net.sigmabeta.sage.testing.tearDownMainDispatcher
+import net.sigmabeta.sage.ui.SageSettingsStringId
+import net.sigmabeta.sage.ui.settings.SageSettingsAction
+import net.sigmabeta.sage.ui.settings.SageSettingsEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import net.sigmabeta.sage.sample.identity.fake.FakeIdentityRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
@@ -57,7 +65,6 @@ class SettingsViewModelTest {
     @Test
     fun `initial state mirrors the persisted values and app info`() = runTest(dispatcher) {
         val settings = FakeSettingsManager(
-            initialThemeMode = ThemeMode.DARK,
             initialFontChoice = FontChoice.INTER,
             initialSimulateDelay = SimulateDelay.ONE_SECOND,
             initialAnimationScale = AnimationScale.ONE_X,
@@ -68,13 +75,46 @@ class SettingsViewModelTest {
 
         val items = viewModel.uiStateActual.value.listItems
 
-        assertEquals(ThemeMode.DARK.ordinal, themeDropdown(items).selectedPosition)
+        assertEquals(SageSettingsStringId.LABEL_THEME.toString(), themeDropdown(items).name)
+        assertEquals(0, themeDropdown(items).selectedPosition)
         assertEquals(FontChoice.INTER.ordinal, fontDropdown(items).selectedPosition)
         assertEquals(SimulateDelay.ONE_SECOND.ordinal, delayDropdown(items).selectedPosition)
         assertEquals(AnimationScale.ONE_X.ordinal, animationScaleDropdown(items).selectedPosition)
         assertEquals(DemoOutcome.ERROR.ordinal, demoOutcomeDropdown(items).selectedPosition)
         assertEquals(true, homeShowsSameContentToggle(items).checked)
-        assertEquals("9.9.9", items.filterIsInstance<LabelValueListModel>()[0].value)
+        assertEquals("9.9.9", versionRow(items).value)
+    }
+
+    @Test
+    fun `theme flow seeds and updates the shared state`() = runTest(dispatcher) {
+        val storage = FakeStorage(mapOf("setting.general.theme" to "DARK"))
+        val viewModel = createViewModel(storage = storage)
+        advanceUntilIdle()
+
+        assertEquals(2, themeDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)
+
+        storage.writeExternally("setting.general.theme", "LIGHT")
+        advanceUntilIdle()
+
+        assertEquals(1, themeDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)
+    }
+
+    @Test
+    fun `selecting a theme writes the shared key and collapses the dropdown`() = runTest(dispatcher) {
+        val storage = FakeStorage()
+        val viewModel = createViewModel(storage = storage)
+        advanceUntilIdle()
+
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(THEME_SETTING_ID))
+        advanceUntilIdle()
+        assertTrue(themeDropdown(viewModel.uiStateActual.value.listItems).expanded)
+
+        viewModel.sendAction(SageSettingsAction.ThemeSelected(ThemeMode.LIGHT))
+        advanceUntilIdle()
+
+        assertEquals("LIGHT", storage.raw("setting.general.theme"))
+        assertEquals(1, themeDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)
+        assertFalse(themeDropdown(viewModel.uiStateActual.value.listItems).expanded)
     }
 
     @Test
@@ -87,33 +127,21 @@ class SettingsViewModelTest {
 
         val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = buildTimeMs))
 
-        val labels = viewModel.uiStateActual.value.listItems.filterIsInstance<LabelValueListModel>()
-        assertEquals(expected, labels[1].value)
-        assertEquals(expected, viewModel.state.value.buildDate)
+        assertEquals(expected, buildDateRow(viewModel.uiStateActual.value.listItems).value)
     }
 
     @Test
     fun `build date is absent when the build time is unknown`() = runTest(dispatcher) {
         val viewModel = createViewModel(appInfo = testAppInfo(buildTimeMs = null))
 
-        assertEquals(null, viewModel.state.value.buildDate)
-    }
-
-    @Test
-    fun `selecting a theme writes through and collapses the dropdown`() = runTest(dispatcher) {
-        val settings = FakeSettingsManager()
-        val viewModel = createViewModel(settings = settings)
-
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(THEME_SETTING_ID))
-        advanceUntilIdle()
-        assertTrue(themeDropdown(viewModel.uiStateActual.value.listItems).expanded)
-
-        viewModel.sendAction(SettingsAction.ThemeModeSelected(ThemeMode.LIGHT))
-        advanceUntilIdle()
-
-        assertEquals(listOf(ThemeMode.LIGHT), settings.setThemeModeCalls)
-        assertEquals(ThemeMode.LIGHT.ordinal, themeDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)
-        assertFalse(themeDropdown(viewModel.uiStateActual.value.listItems).expanded)
+        val labels = viewModel.uiStateActual.value.listItems
+            .filterIsInstance<LabelValueListModel>()
+            .map { it.label }
+        assertEquals(listOf(SageSettingsStringId.LABEL_VERSION.toString()), labels)
+        assertEquals(
+            SageSettingsAction.BuildDateClicked,
+            versionRow(viewModel.uiStateActual.value.listItems).clickAction,
+        )
     }
 
     @Test
@@ -121,7 +149,7 @@ class SettingsViewModelTest {
         val settings = FakeSettingsManager()
         val viewModel = createViewModel(settings = settings)
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(FONT_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(FONT_SETTING_ID))
         advanceUntilIdle()
         assertTrue(fontDropdown(viewModel.uiStateActual.value.listItems).expanded)
 
@@ -138,14 +166,17 @@ class SettingsViewModelTest {
         val settings = FakeSettingsManager()
         val viewModel = createViewModel(settings = settings)
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
         advanceUntilIdle()
 
         viewModel.sendAction(SettingsAction.SimulateDelaySelected(SimulateDelay.FIVE_SECONDS))
         advanceUntilIdle()
 
         assertEquals(listOf(SimulateDelay.FIVE_SECONDS), settings.setSimulateDelayCalls)
-        assertEquals(SimulateDelay.FIVE_SECONDS.ordinal, delayDropdown(viewModel.uiStateActual.value.listItems).selectedPosition)
+        assertEquals(
+            SimulateDelay.FIVE_SECONDS.ordinal,
+            delayDropdown(viewModel.uiStateActual.value.listItems).selectedPosition,
+        )
         assertFalse(delayDropdown(viewModel.uiStateActual.value.listItems).expanded)
     }
 
@@ -154,7 +185,7 @@ class SettingsViewModelTest {
         val settings = FakeSettingsManager()
         val viewModel = createViewModel(settings = settings)
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(ANIMATION_SCALE_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(ANIMATION_SCALE_SETTING_ID))
         advanceUntilIdle()
         assertTrue(animationScaleDropdown(viewModel.uiStateActual.value.listItems).expanded)
 
@@ -174,7 +205,7 @@ class SettingsViewModelTest {
         val settings = FakeSettingsManager()
         val viewModel = createViewModel(settings = settings)
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(DEMO_OUTCOME_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(DEMO_OUTCOME_SETTING_ID))
         advanceUntilIdle()
         assertTrue(demoOutcomeDropdown(viewModel.uiStateActual.value.listItems).expanded)
 
@@ -207,15 +238,15 @@ class SettingsViewModelTest {
     fun `expanding another dropdown replaces the open one and re-tapping closes it`() = runTest(dispatcher) {
         val viewModel = createViewModel(settings = FakeSettingsManager())
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(THEME_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(THEME_SETTING_ID))
         advanceUntilIdle()
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
         advanceUntilIdle()
 
         assertFalse(themeDropdown(viewModel.uiStateActual.value.listItems).expanded)
         assertTrue(delayDropdown(viewModel.uiStateActual.value.listItems).expanded)
 
-        viewModel.sendAction(SettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
+        viewModel.sendAction(SageSettingsAction.DropdownExpandClicked(DELAY_SETTING_ID))
         advanceUntilIdle()
 
         assertFalse(delayDropdown(viewModel.uiStateActual.value.listItems).expanded)
@@ -236,7 +267,10 @@ class SettingsViewModelTest {
         assertEquals(1, resetter.resetCalls)
         val snackbar = events.filterIsInstance<SageEvent.ShowSnackbar>().single()
         assertEquals(SampleStringId.SETTINGS_RESET_DEMO_DATA_SUCCESS.toString(), snackbar.message)
-        assertEquals(RESET_ROW_ACTION, resetDemoDataRow(viewModel.uiStateActual.value.listItems).clickAction)
+        assertEquals(
+            RESET_ROW_ACTION,
+            resetDemoDataRow(viewModel.uiStateActual.value.listItems).clickAction,
+        )
         assertTrue(viewModel.uiStateActual.value.listItems.none { it is LoadingItemListModel })
     }
 
@@ -255,7 +289,10 @@ class SettingsViewModelTest {
         assertEquals(1, resetter.resetCalls)
         val snackbar = events.filterIsInstance<SageEvent.ShowSnackbar>().single()
         assertEquals(SampleStringId.SETTINGS_RESET_DEMO_DATA_FAILURE.toString(), snackbar.message)
-        assertEquals(RESET_ROW_ACTION, resetDemoDataRow(viewModel.uiStateActual.value.listItems).clickAction)
+        assertEquals(
+            RESET_ROW_ACTION,
+            resetDemoDataRow(viewModel.uiStateActual.value.listItems).clickAction,
+        )
         assertTrue(viewModel.uiStateActual.value.listItems.none { it is LoadingItemListModel })
     }
 
@@ -301,8 +338,10 @@ class SettingsViewModelTest {
 
         val items = viewModel.uiStateActual.value.listItems
         assertTrue(items.none { it is ButtonListModel })
-        assertTrue(items.first() is SectionHeaderListModel)
-        assertEquals(SampleStringId.SETTINGS_SECTION_APPEARANCE.toString(), (items.first() as SectionHeaderListModel).title)
+        assertEquals(
+            SageSettingsStringId.SECTION_APPEARANCE.toString(),
+            (items.first() as SectionHeaderListModel).title,
+        )
     }
 
     @Test
@@ -322,27 +361,80 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `the Developer row asks the app to open the component library`() = runTest(dispatcher) {
+    fun `the shared Component library action emits OpenComponentLibrary`() = runTest(dispatcher) {
         val viewModel = createViewModel()
         val events = mutableListOf<SageEvent>()
         backgroundScope.launch(dispatcher) {
             viewModel.uiEvents.collect { events += it }
         }
 
-        viewModel.sendAction(SettingsAction.OpenComponentLibraryClicked)
+        viewModel.sendAction(SageSettingsAction.ComponentLibraryClicked)
         advanceUntilIdle()
 
+        assertEquals(listOf<SageEvent>(SageSettingsEvent.OpenComponentLibrary), events)
+    }
+
+    @Test
+    fun `the fifth build date tap reveals the Developer section and its rows`() = runTest(dispatcher) {
+        val storage = FakeStorage()
+        val viewModel = createViewModel(
+            storage = storage,
+            appInfo = testAppInfo(buildTimeMs = 1_747_483_200_000L),
+        )
+        val events = mutableListOf<SageEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiEvents.collect { events += it }
+        }
+
+        repeat(4) {
+            viewModel.sendAction(SageSettingsAction.BuildDateClicked)
+        }
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.value.developerVisible == true)
+        assertTrue(
+            viewModel.uiStateActual.value.listItems.none {
+                it is SectionHeaderListModel &&
+                    it.title == SageSettingsStringId.SECTION_DEVELOPER.toString()
+            },
+        )
+
+        viewModel.sendAction(SageSettingsAction.BuildDateClicked)
+        advanceUntilIdle()
+
+        assertEquals(true, viewModel.state.value.developerVisible)
+        assertEquals("true", storage.raw("setting.debug.visible"))
+        val items = viewModel.uiStateActual.value.listItems
+        assertTrue(
+            items.any {
+                it is SectionHeaderListModel &&
+                    it.title == SageSettingsStringId.SECTION_DEVELOPER.toString()
+            },
+        )
+        assertTrue(
+            items.any {
+                it is NameCaptionListModel &&
+                    it.name == SageSettingsStringId.LABEL_COMPONENT_LIBRARY.toString()
+            },
+        )
         assertEquals(
-            listOf<SageEvent>(SageEvent.NavigateTo("component-library", source = "SettingsViewModel")),
-            events,
+            listOf<SageEvent>(
+                SageEvent.ShowSnackbar(
+                    message = SageSettingsStringId.SNACKBAR_DEVELOPER_SHOWN.toString(),
+                    withDismissAction = false,
+                    source = "SageSettingsViewModel",
+                ),
+            ),
+            events.toList(),
         )
     }
 
     private fun createViewModel(
         identity: FakeIdentityRepository = FakeIdentityRepository(),
         settings: FakeSettingsManager = FakeSettingsManager(),
-        appInfo: net.sigmabeta.sage.appinfo.AppInfo = testAppInfo(),
+        appInfo: AppInfo = testAppInfo(),
         resetter: DemoDataResetter = FakeDemoDataResetter(),
+        storage: FakeStorage = FakeStorage(),
     ) = SettingsViewModel(
         stringProvider = FakeStringProvider.ids(),
         analytics = FakeAnalytics(),
@@ -352,6 +444,8 @@ class SettingsViewModelTest {
         },
         settingsManager = settings,
         demoDataResetter = resetter,
+        generalSettingsManager = GeneralSettingsManager(storage),
+        debugSettingsManager = DebugSettingsManager(storage),
         appInfo = appInfo,
         identityRepository = identity,
     )
@@ -362,7 +456,7 @@ class SettingsViewModelTest {
 
     private fun themeDropdown(items: List<ListModel>): DropdownSettingListModel =
         items.filterIsInstance<DropdownSettingListModel>()
-            .single { it.name == SampleStringId.SETTINGS_LABEL_THEME.toString() }
+            .single { it.name == SageSettingsStringId.LABEL_THEME.toString() }
 
     private fun fontDropdown(items: List<ListModel>): DropdownSettingListModel =
         items.filterIsInstance<DropdownSettingListModel>()
@@ -390,9 +484,17 @@ class SettingsViewModelTest {
         items.filterIsInstance<NameCaptionListModel>()
             .single { it.name == SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA.toString() }
 
+    private fun versionRow(items: List<ListModel>): LabelValueListModel =
+        items.filterIsInstance<LabelValueListModel>()
+            .single { it.label == SageSettingsStringId.LABEL_VERSION.toString() }
+
+    private fun buildDateRow(items: List<ListModel>): LabelValueListModel =
+        items.filterIsInstance<LabelValueListModel>()
+            .single { it.label == SageSettingsStringId.LABEL_BUILD_DATE.toString() }
+
     private companion object {
         val ADA = User(id = "user-ada", username = "ada")
-        val THEME_SETTING_ID = SampleStringId.SETTINGS_LABEL_THEME.name
+        const val THEME_SETTING_ID = "sage.settings.theme"
         val FONT_SETTING_ID = SampleStringId.SETTINGS_LABEL_FONT.name
         val DELAY_SETTING_ID = SampleStringId.SETTINGS_LABEL_SIMULATE_DELAY.name
         val ANIMATION_SCALE_SETTING_ID = SampleStringId.SETTINGS_LABEL_ANIMATION_SCALE.name

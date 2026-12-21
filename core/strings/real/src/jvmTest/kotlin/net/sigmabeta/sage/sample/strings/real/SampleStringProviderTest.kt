@@ -3,6 +3,7 @@ package net.sigmabeta.sage.sample.strings.real
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.testing.assertStringTableCovers
 import net.sigmabeta.sage.ui.SageComponentStringId
+import net.sigmabeta.sage.ui.SageSettingsStringId
 import net.sigmabeta.sage.ui.SageStringId
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -16,7 +17,7 @@ class SampleStringProviderTest {
     fun `every id has text`() {
         assertStringTableCovers(
             SampleStringProvider,
-            SampleStringId.entries + SageComponentStringId.entries,
+            SampleStringId.entries + SageComponentStringId.entries + SageSettingsStringId.entries,
         )
     }
 

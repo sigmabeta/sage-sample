@@ -1,8 +1,8 @@
 # `:core:strings:api`
 
 The sample's string **vocabulary**: one `SampleStringId` enum for feature text, navigation labels
-and app chrome. The shared renderer suite's own accessibility labels are SAGE's
-`SageComponentStringId`s, mapped in the same `:core:strings:real` table.
+and app chrome. SAGE's shared renderer accessibility labels (`SageComponentStringId`) and shared
+settings screen labels (`SageSettingsStringId`) are mapped in the same `:core:strings:real` table.
 
 ```kotlin
 plugins {
@@ -25,8 +25,10 @@ One `SampleStringId` enum is the whole vocabulary:
 
 The constant names are stable and grouped by surface: `APP_NAME`, `NAV_*`, `HOME_*`, `BROWSE_*`,
 `CONTENT_DETAIL_*` (including favorite labels and the failure message), `LIST_ITEMS_*`,
-`GRID_OF_IMAGES_*`, `LOGIN_*`, `SEARCH_*`, `SETTINGS_*` (including Account and Developer
-sections).
+`GRID_OF_IMAGES_*`, `LOGIN_*`, `SEARCH_*`, and `SETTINGS_*` for the app-contributed Settings rows
+and sections (font, Simulation, Account and reset). The shared Settings screen's title, section
+headers, Theme options, About labels, Developer rows and snackbars are SAGE's
+`SageSettingsStringId`s.
 
 ## Where the composition local lives
 
@@ -54,8 +56,8 @@ Text(text = SampleStringId.NAV_HOME.text())
 ## Tests
 
 This module has no tests of its own: it is a plain enum. Completeness of the vocabulary is pinned
-by `:core:strings:real`'s `SampleStringProviderTest`, which asserts every `SampleStringId` (and
-every `SageComponentStringId`) has text.
+by `:core:strings:real`'s `SampleStringProviderTest`, which asserts every `SampleStringId`,
+`SageComponentStringId` and `SageSettingsStringId` has text.
 
 ## Module facts
 

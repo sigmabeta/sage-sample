@@ -1,17 +1,16 @@
 package net.sigmabeta.sage.sample.settings
 
 import kotlinx.coroutines.flow.StateFlow
-import net.sigmabeta.sage.settings.ThemeMode
 
 /**
  * The app's persisted preferences, observable as state.
  *
  * [StateFlow] rather than a plain `Flow` because consumers read the current value without a
- * collector: the composition roots apply the theme and font, and [SettingsDelayManager] reads the
- * delay when a screen kicks off a background load.
+ * collector: the composition roots apply the font and animation scale, and
+ * [SettingsDelayManager] reads the delay when a screen kicks off a background load. The shared
+ * theme mode lives in SAGE's `GeneralSettingsManager` under `setting.general.theme`.
  */
 interface SampleSettingsManager {
-    val themeMode: StateFlow<ThemeMode>
     val fontChoice: StateFlow<FontChoice>
     val simulateDelay: StateFlow<SimulateDelay>
 
@@ -34,7 +33,6 @@ interface SampleSettingsManager {
      */
     val demoOutcome: StateFlow<DemoOutcome>
 
-    fun setThemeMode(mode: ThemeMode)
     fun setFontChoice(choice: FontChoice)
     fun setSimulateDelay(delay: SimulateDelay)
     fun setAnimationScale(scale: AnimationScale)

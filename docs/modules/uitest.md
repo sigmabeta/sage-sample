@@ -13,10 +13,13 @@ with `:uitest:connectedAndroidDeviceTest` as a manual gate.
 - **Dependencies (test only):** `:core:ui:shell`, `:core:repository:demo`, `:core:repository:cache`,
   `:core:strings:real`, SAGE's `:testing:uitest-harness` and `:testing:test-support`, and the SAGE
   seams the test graph binds.
-- **Key types:** `runSampleUiTest` / `SampleUiTest` (the DSL over SAGE's `SageUiTest`),
-  `TestSampleAppGraph` (the app graph with `FakeStorage`, a signed-in `FakeIdentityRepository` and
-  in-memory favorites; the Room-backed demo identity and favorites are excluded).
-- **Specs:** each tab, a pushed and popped content detail, a search with results, a Settings change.
+- **Key types:** `runSampleUiTest` / `SampleUiTest` (the DSL over SAGE's `SageUiTest`, with
+  `text`/`assertTitle` accepting any `SageStringId`), `TestSampleAppGraph` (the app graph with
+  `FakeStorage`, a signed-in `FakeIdentityRepository`, the shared settings managers and
+  `ListItemOverlayProvider`, and in-memory favorites; the Room-backed demo identity and favorites
+  are excluded).
+- **Specs:** each tab, a pushed and popped content detail, a search with results, and the shared
+  Settings screen changing the theme stored through `GeneralSettingsManager`.
 
 The module's [`README.md`](../../uitest/README.md) is the full reference: how to copy it into another
 app, the spec-writing rules, and where failure artifacts land.

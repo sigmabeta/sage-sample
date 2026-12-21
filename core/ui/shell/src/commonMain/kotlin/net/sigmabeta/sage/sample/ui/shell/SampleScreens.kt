@@ -40,7 +40,10 @@ import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen
 import net.sigmabeta.sage.ui.navscaffold.ShellChrome
 import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
+import net.sigmabeta.sage.ui.settings.SageSettingsContent
+import net.sigmabeta.sage.ui.settings.SageSettingsEvent
 import net.sigmabeta.sage.ui.tabshell.ShellChromeScreen
+import net.sigmabeta.sage.ui.tabshell.TablessScreen
 import net.sigmabeta.sage.ui.voyager.ScreenLifecycleEffect
 
 /**
@@ -174,13 +177,46 @@ data class ContentDetailScreen(
     }
 }
 
-data object SettingsScreen : SampleScreen {
+/**
+ * SAGE's shared settings screen, pushed from the top bar's menu as a tabless screen.
+ *
+ * The app contributes its rows through [net.sigmabeta.sage.sample.feature.settings.sampleSettingsContribution];
+ * this wrapper reports the SAGE title, runs the foreground lifecycle, hosts the shared content and
+ * maps the shared Component library event onto the app's component-library route.
+ */
+data object SettingsScreen : SampleScreen, TablessScreen {
     override val destination = SampleDestination.SETTINGS
 
     @Composable
     override fun Content() {
-        SampleListScreen(metroViewModel<SettingsViewModel>())
+        val viewModel: SettingsViewModel = metroViewModel()
+        val state by viewModel.uiStateActual.collectAsStateWithLifecycle()
+        val navEffects = LocalSampleNavEffects.current
+
+        LaunchedEffect(viewModel) {
+            viewModel.uiEvents.collect { event -> navEffects.onEvent(settingsNavEvent(event)) }
+        }
+
+        SampleScreenTitle(state.title)
+
+        ScreenLifecycleEffect(viewModel)
+
+        SageSettingsContent(
+            state = state,
+            actionSink = viewModel,
+            widthClass = LocalSampleWidthClass.current,
+        )
     }
+}
+
+/** Maps the shared settings screen's one-shot events onto the app's navigation vocabulary. */
+internal fun settingsNavEvent(event: SageEvent): SageEvent = when (event) {
+    SageSettingsEvent.OpenComponentLibrary -> SageEvent.NavigateTo(
+        destination = SampleDestination.COMPONENT_LIBRARY.destName,
+        source = "SettingsViewModel",
+    )
+
+    else -> event
 }
 
 /**

@@ -20,27 +20,35 @@ sageScreenshot {
 ```
 
 `previews(...)` adds `:core:ui:previews` as an `implementation` dependency; the `implementation(...)`
-block adds the shared string table and the feature under test. The `sage.screenshot` convention
+block adds the shared string table and the feature under test, which re-exports SAGE's
+`:common:ui:settings-screen` types through its `api` dependency. The `sage.screenshot` convention
 applies `sage.android`, `sage.compose.android` and Paparazzi, derives the namespace from the module
 path, contributes SAGE's `appcomm` and `list`, and turns off Paparazzi's HTML/JUnit XML reports for
 Gradle 9. Nothing depends on this module.
 
 ## States
 
-Both fixtures build the same settled `SettingsState`: `ThemeMode.SYSTEM`, `FontChoice.STANDARD`,
-`SimulateDelay.NONE`, `AnimationScale.ONE_X`, `DemoOutcome.CONTENT`, `homeShowsSameContent = true`,
-signed in as `User("user-demo", "demo")`, `appVersion = "0.1.0"` and `buildDate = "Nov 7, 2026"`.
+Both fixtures hand-build the same `SageSettingsState<SettingsState>` and render it through the
+existing `ScreenPreview` host as `SageSettingsContent(state.toActual(strings), actionSink,
+widthClass = syntheticWidthClass)` — the same content host the real `SettingsScreen` draws, with
+its 640 dp row cap and centred rows on wide windows (not the generic full-width `ListScreenPreview`).
+The app contributes its font, Account and Simulation rows through `sampleSettingsContribution`; the
+shared state pins `ThemeMode.SYSTEM`, a signed-in `User("user-demo", "demo")`, the Developer section
+visible with the overlay off, and fixed `AppInfo` (`versionName = "0.1.0"`, `buildTimeMs` at
+2026-11-07T12:00Z, so the ISO Build date is 2026-11-07 across common time zones). The app state uses
+`FontChoice.STANDARD`, `SimulateDelay.NONE`, `AnimationScale.ONE_X`, `DemoOutcome.CONTENT` and
+`homeShowsSameContent = true`.
 
 | Preview | Fixture |
 |---|---|
-| `Settings` | The default state: Appearance, Simulation, Developer, Account and About rows, including the signed-in account and pinned version/build date. |
-| `SettingsExpandedDropdown` | The same state with `expandedDropdownId = SampleStringId.SETTINGS_LABEL_THEME.name`, so the Theme dropdown is open showing Light / Dark / System and the selected marker. |
+| `Settings` | The default state: Appearance (Theme and Font), Account, Simulation, About (Version and Build date) and the visible Developer section (overlay and Component library). |
+| `SettingsExpandedDropdown` | The same state with `expandedDropdownId = SampleStringId.SETTINGS_LABEL_FONT.name`, so the app Font dropdown is open showing Standard / Inter and the selected marker. |
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `src/main/java/.../Settings.kt` | The two `@DevicePreviews` composables and the private `settingsState(expandedDropdownId)` fixture. |
+| `src/main/java/.../Settings.kt` | The two `@DevicePreviews` composables (both rendering `SageSettingsContent` inside `ScreenPreview`) and the private `settingsState(expandedDropdownId)` fixture. |
 | `src/test/java/.../SettingsScreenshots.kt` | Paparazzi test extending SAGE's `ScreenshotTest`: one `@Test` per state, repeated over the harness device matrix. |
 | `src/test/snapshots/images/` | The LFS goldens (2 states × 6 devices × 2 themes = 24 PNGs). |
 
@@ -49,6 +57,7 @@ signed in as `User("user-demo", "demo")`, `appVersion = "0.1.0"` and `buildDate 
 - **Plugin:** `sage.screenshot` (`sage.android` + `sage.compose.android` + Paparazzi)
 - **Targets:** Android only
 - **Source sets:** `src/main/java` (fixtures) and `src/test/java` (tests)
-- **Dependencies:** `:features:settings`, `:core:strings:real`, `:core:ui:previews`; SAGE
-  `appcomm`/`list` from the convention. Text and theme come from the shared `SampleStringProvider`
-  and `SampleTheme`, so the app and the golden cannot drift.
+- **Dependencies:** `:features:settings` (which exposes SAGE's `:common:ui:settings-screen` types
+  through `api`), `:core:strings:real`, `:core:ui:previews`; SAGE `appcomm`/`list` from the
+  convention. Text and theme come from the shared `SampleStringProvider` and `SampleTheme`, so the
+  app and the golden cannot drift.

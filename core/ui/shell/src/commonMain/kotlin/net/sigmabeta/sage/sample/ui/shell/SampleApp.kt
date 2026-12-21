@@ -13,6 +13,8 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
+import net.sigmabeta.sage.settings.GeneralSettingsManager
+import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.ui.composables.LocalAnimationScale
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
 import net.sigmabeta.sage.ui.tabshell.ShellTarget
@@ -26,10 +28,11 @@ import net.sigmabeta.sage.webshell.BrowserNavigation
  * [identityRepository] is the client's Session. The Sign-in gate above the tabs follows its state:
  * nothing while the startup check runs, Login while Signed out, the tabbed shell while Signed in.
  *
- * [settingsManager] is app-scoped and persisted, so a theme or font chosen on the Settings screen
- * recomposes this root and applies immediately. [interFontFamily] is the platform's bundled Inter
- * family (Android `res/font`, desktop classpath resources), or the default family when the app has
- * no bundled weights.
+ * [generalSettingsManager] owns the shared theme mode (`setting.general.theme`), so a theme chosen
+ * on the shared Settings screen recomposes this root and applies immediately;
+ * [settingsManager] provides the app's font and animation scale. [interFontFamily] is the
+ * platform's bundled Inter family (Android `res/font`, desktop classpath resources), or the default
+ * family when the app has no bundled weights.
  *
  * Platform seams keep this class platform-neutral:
  * - `LocalShellPlatformBack` (provided by the host where needed) supplies Back input and any
@@ -53,13 +56,15 @@ import net.sigmabeta.sage.webshell.BrowserNavigation
 fun SampleApp(
     identityRepository: IdentityRepository,
     settingsManager: SampleSettingsManager,
+    generalSettingsManager: GeneralSettingsManager,
     interFontFamily: FontFamily = FontFamily.Default,
     screenLifecycleOwner: LifecycleOwner? = null,
     browserNavigation: BrowserNavigation<ShellTarget>? = null,
     deepLinkSource: SampleDeepLinkSource? = null,
     onOuterBack: () -> Unit = {},
 ) {
-    val themeMode by settingsManager.themeMode.collectAsState()
+    val themeFlow = remember(generalSettingsManager) { generalSettingsManager.getThemeMode() }
+    val themeMode by themeFlow.collectAsState(initial = ThemeMode.DEFAULT)
     val fontChoice by settingsManager.fontChoice.collectAsState()
     val animationScale by settingsManager.animationScale.collectAsState()
     val fontFamily = remember(fontChoice, interFontFamily) {

@@ -5,17 +5,14 @@ import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.settings.ThemeMode
 
 /**
- * Settings' feature-specific actions.
+ * Settings' app-row actions.
  *
- * Dropdown expansion and selection are separate: the row that opens a dropdown dispatches
- * [DropdownExpandClicked], while the expanded option row carries the typed selection action.
+ * The shared dropdown state and the Theme, Component library and developer rows use SAGE's
+ * `SageSettingsAction`s; these actions carry the selection or toggle from the sample's own rows.
  */
 sealed class SettingsAction : SageAction() {
-    data class DropdownExpandClicked(val settingId: String) : SettingsAction()
-    data class ThemeModeSelected(val mode: ThemeMode) : SettingsAction()
     data class FontChoiceSelected(val choice: FontChoice) : SettingsAction()
     data class SimulateDelaySelected(val delay: SimulateDelay) : SettingsAction()
     data class AnimationScaleSelected(val scale: AnimationScale) : SettingsAction()
@@ -25,7 +22,4 @@ sealed class SettingsAction : SageAction() {
 
     /** The Account section's Sign out button; no confirmation. */
     data object SignOutClicked : SettingsAction()
-
-    /** The Developer section's row; opens the Component Library. */
-    data object OpenComponentLibraryClicked : SettingsAction()
 }

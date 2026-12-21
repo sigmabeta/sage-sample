@@ -47,13 +47,17 @@ fun main() {
             // previews use, and it avoids needing a Coil fetcher for `generated://` on the web.
             LocalForceFakeImages provides true,
         ) {
-            ProvideSampleText(stringProvider = graph.stringProvider) {
+            ProvideSampleText(
+                stringProvider = graph.stringProvider,
+                overlayProvider = graph.listItemOverlayProvider,
+            ) {
                 // Compose for Web only wires Tab/Shift-Tab; arrow keys move focus like a D-pad, as
                 // the desktop and Android builds do.
                 Box(modifier = Modifier.fillMaxSize().arrowKeyFocus()) {
                     SampleApp(
                         identityRepository = graph.identityRepository,
                         settingsManager = graph.settingsManager,
+                        generalSettingsManager = graph.generalSettingsManager,
                         browserNavigation = graph.browserNavigation,
                     )
                 }

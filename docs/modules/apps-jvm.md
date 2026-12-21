@@ -44,7 +44,7 @@ came from.
 | File | Role |
 |---|---|
 | `Main.kt` | Creates `JvmSampleAppGraph`, registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
-| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). |
+| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
 | `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `JvmHatchet`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope, the string provider or analytics (the last two are `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
 | `ui/WindowDefaults.kt` | The window's default size (1000×800 dp) and its stored keys (`window.width`/`window.height`), handed to SAGE's persisted window state. |
 
@@ -67,14 +67,17 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 - **Chrome and layout.** `:core:ui:shell` hosts SAGE's `SageTabShell`; its policy comes from SAGE's
   tab shell and the shared `:core:nav` (`SampleDestination`, `navActionFor`, routes, screen keys);
   top bar vs. rail and list vs. grid use the same width classes.
-- **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`; this app passes
-  Inter loaded from the classpath (`resources/fonts/`) rather than `res/font`.
+- **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`, with the theme
+  from `GeneralSettingsManager.getThemeMode()`; this app passes Inter loaded from the classpath
+  (`resources/fonts/`) rather than `res/font`, and `Main` passes the graph's
+  `ListItemOverlayProvider` to `ProvideSampleText`, which collects the overlay flow.
 
 ## Dependencies
 
 `:core:ui:shell` (which re-exports the features and shared core modules), the in-process data
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
-seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`, `:common:images-coil` (SAGE),
+seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
+`:common:images-coil` (SAGE),
 JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
 on the AWT event queue), Voyager navigator/screenmodel (for the per-screen store), Coil core, and

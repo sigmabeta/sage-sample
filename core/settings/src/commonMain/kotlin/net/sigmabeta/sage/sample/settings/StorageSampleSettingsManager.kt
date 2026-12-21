@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.storage.common.booleanFlow
 import net.sigmabeta.sage.storage.common.enumFlow
@@ -22,6 +21,10 @@ import net.sigmabeta.sage.storage.common.saveEnum
  * `saveEnum` (stored as the entry's name) and the boolean flag through `booleanFlow` and
  * `saveBoolean`; missing or unrecognised values fall back to the preference's default instead of
  * failing the screen. The keys are the sample's own and must not change, or users' choices reset.
+ *
+ * The theme lives in SAGE's shared settings managers under `setting.general.theme`; the legacy
+ * `setting.appearance.theme` value is migrated by the wrapper provided in
+ * [SettingsManagerBindings.provideGeneralSettingsManager].
  */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -30,10 +33,6 @@ class StorageSampleSettingsManager(
     private val storage: Storage,
     scope: CoroutineScope,
 ) : SampleSettingsManager {
-    override val themeMode: StateFlow<ThemeMode> = storage
-        .enumFlow(KEY_THEME_MODE, ThemeMode.DEFAULT)
-        .stateIn(scope, SharingStarted.Eagerly, ThemeMode.DEFAULT)
-
     override val fontChoice: StateFlow<FontChoice> = storage
         .enumFlow(KEY_FONT_CHOICE, FontChoice.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, FontChoice.DEFAULT)
@@ -54,8 +53,6 @@ class StorageSampleSettingsManager(
         .enumFlow(KEY_DEMO_OUTCOME, DemoOutcome.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, DemoOutcome.DEFAULT)
 
-    override fun setThemeMode(mode: ThemeMode) = storage.saveEnum(KEY_THEME_MODE, mode)
-
     override fun setFontChoice(choice: FontChoice) =
         storage.saveEnum(KEY_FONT_CHOICE, choice)
 
@@ -72,7 +69,6 @@ class StorageSampleSettingsManager(
         storage.saveEnum(KEY_DEMO_OUTCOME, outcome)
 
     internal companion object {
-        const val KEY_THEME_MODE = "setting.appearance.theme"
         const val KEY_FONT_CHOICE = "setting.appearance.font"
         const val KEY_SIMULATE_DELAY = "setting.debug.simulate_delay"
         const val KEY_ANIMATION_SCALE = "setting.debug.animation_scale"

@@ -1,8 +1,8 @@
 # `:features:componentlibrary`
 
 The Component Library screen: SAGE's `:common:ui:component-library` gallery, wired in as the
-reference integration. It is a debug tool reached from Settings' Developer section; the sample has
-no debug gate, so it is always available.
+reference integration. It is a debug tool reached from the shared Settings screen's Developer
+section, which stays hidden until the user taps Build date five times to unlock developer options.
 
 ```kotlin
 plugins {
@@ -42,7 +42,9 @@ invisible `ComponentLibraryStyleListModel` carrier row, which the screen's host 
 
 `ComponentLibraryScreen` (in `:core:ui:shell`) resolves the view model, collects `uiStateActual`, and wraps
 `SampleListScreen` in `ComponentLibraryHost(state.listItems)`. `SampleDestination.COMPONENT_LIBRARY` is
-non-top-level, so `navActionFor` pushes it onto the active tab.
+non-top-level, so `navActionFor` pushes it onto the active tab; the settings contribution enables
+SAGE's Component library row, and the shell maps `SageSettingsEvent.OpenComponentLibrary` onto that
+`NavigateTo` route.
 
 ## Tests
 

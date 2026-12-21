@@ -85,11 +85,15 @@ fun main(args: Array<String>) {
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalShellPlatformBack provides platformBack,
             ) {
-                ProvideSampleText(stringProvider = graph.stringProvider) {
+                ProvideSampleText(
+                    stringProvider = graph.stringProvider,
+                    overlayProvider = graph.listItemOverlayProvider,
+                ) {
                     Box(Modifier.fillMaxSize().arrowKeyFocus()) {
                         SampleApp(
                             identityRepository = graph.identityRepository,
                             settingsManager = graph.settingsManager,
+                            generalSettingsManager = graph.generalSettingsManager,
                             interFontFamily = InterFontFamily,
                             screenLifecycleOwner = screenLifecycleOwner,
                             deepLinkSource = deepLinks,

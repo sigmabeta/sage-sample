@@ -15,8 +15,9 @@ and artwork, wherever you open it.
   related items and more items below. Tapping any row, tile or search result opens the item you saw.
 - **Search** returns a list of results and a grid of results. The same query always gives the same
   results.
-- **Settings** picks light, dark or system theme, the system font or Inter, and a simulated loading
-  delay of up to five seconds. Its Developer section opens a gallery of SAGE's UI components.
+- **Settings** uses SAGE's shared settings screen to pick light, dark or system theme, the system
+  font or Inter, and a simulated loading delay of up to five seconds. Unlocking the Developer
+  section reveals the list-item debug overlay and opens a gallery of SAGE's UI components.
 
 The layout adapts to the window. Narrow windows such as phones get a bottom navigation bar; wider ones
 get a side rail and, where a screen allows it, multi-column grids. Links such as `sagesample://browse/list-items` open a

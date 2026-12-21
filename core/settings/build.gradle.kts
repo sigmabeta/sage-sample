@@ -18,11 +18,15 @@ kotlin {
             dependencies {
                 implementation(libs.sage.common.di)
                 api(libs.sage.common.storage.common)
-                // ThemeMode, the app theme choice the manager persists.
+                // ThemeMode and SAGE's general/debug settings managers, provided in the graph here.
                 api(libs.sage.common.settings.general)
                 // SAGE's debug-delay seam; the sample's manager is a duration-aware extension of it.
                 api(libs.sage.common.list)
                 api(libs.sage.common.di)
+                // ListItemOverlayProvider and SageDispatchers appear in SettingsManagerBindings'
+                // public provider signatures, so consumers need both types.
+                api(libs.sage.common.debug)
+                api(libs.sage.common.coroutines)
 
                 implementation(libs.kotlinx.coroutines.core)
             }
