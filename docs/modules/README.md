@@ -34,7 +34,7 @@ coordinates resolve to the included projects automatically.
 | [`:core:ui:previews`](core-ui-previews.md) | Android test-support library | VM-free `ListState` rendering, device matrix and `FakeModelGenerator` |
 | [`:core:ui:shell`](core-ui-shell.md) | KMP Compose library | Shared composition root and Voyager navigation host |
 | [`:core:ui:theme:api`](core-ui-theme-api.md) | KMP Compose library | `SampleTheme` + the shared type scale |
-| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base every feature screen builds on |
+| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base feature screens build on (Settings uses SAGE's `SageSettingsViewModel`) |
 | [`:features:browse`](features-browse.md) | KMP feature | Static destination list that opens the demo screens |
 | [`:features:browse:screenshot`](features-browse-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Browse |
 | [`:features:componentlibrary`](features-componentlibrary.md) | KMP feature | SAGE's debug component gallery plus the sample's form rows; reached from Settings |

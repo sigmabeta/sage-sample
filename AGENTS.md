@@ -82,9 +82,10 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
   `ListModel.Content` dispatches every SAGE model (form rows included) to a renderer, customisable
   through `SageRenderers`. `:core:ui:components:api` keeps only `sampleRenderers` (with
-  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`), whose `previewImage`
-  draws `:common:images-coil` (SAGE) art and whose `showListItemDebugOverlay` comes from the app
-  root's `ListItemOverlayProvider.showListItemOverlayFlow`. Both apps supply `ListModel.Content` to
+  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`, with an overload that
+  takes the app root's `ListItemOverlayProvider` and collects its overlay flow), whose `previewImage`
+  draws `:common:images-coil` (SAGE) art and whose `showListItemDebugOverlay` comes from that flow.
+  Both apps supply `ListModel.Content` to
   `ListScreen`/`GridScreen`; don't reintroduce app-local `ListItemContent` — add an app-owned row
   through `sampleRenderers().contentFor`.
 - **The composition root and navigation wiring live in `:core:ui:shell`.** That module owns

@@ -42,8 +42,6 @@ kotlin {
                 implementation(libs.sage.common.list)
                 implementation(libs.sage.common.appcomm)
                 implementation(libs.sage.common.ui.components)
-                // The shared settings screen host and its events.
-                implementation(libs.sage.common.ui.settingsScreen)
                 implementation(libs.sage.common.ui.iconsReal)
                 implementation(libs.sage.common.ui.listScreens)
                 implementation(libs.sage.common.ui.searchScreen)

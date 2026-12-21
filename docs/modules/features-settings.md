@@ -81,7 +81,7 @@ from `SageSettingsStrings.english`.
 | `:core:settings` (`api`) | Preferences, `DemoDataResetter`, delay seam, shared settings managers |
 | `:core:repository:api` (`api`) | `User`, `IdentityRepository`, `SignOutRequested` |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
-| SAGE `:common:ui:settings-screen` | Shared settings state, contribution API and ViewModel base |
+| SAGE `:common:ui:settings-screen` (`api`) | Shared settings state, contribution API and ViewModel base exposed in this module's public API |
 | SAGE `list`, `appcomm`, `appinfo`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, `AppInfo`, analytics |
 
 ## Tests

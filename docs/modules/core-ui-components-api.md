@@ -39,17 +39,17 @@ developer options are visible.
 
 The apps install this config with `ProvideSampleText` (in `ProvideSampleText.kt`), a thin wrapper
 over SAGE's `ProvideSageRenderers` with `sampleRenderers`, which installs SAGE's
-`LocalSageStringProvider` and `LocalSageRenderers` together. Each app root collects the graph's
-`ListItemOverlayProvider.showListItemOverlayFlow` and passes the effective flag as
-`showListItemDebugOverlay`; `ProvideSampleText` defaults it to `false`, so previews and fixtures
-stay unchanged.
+`LocalSageStringProvider` and `LocalSageRenderers` together. The app roots and the UI-test harness
+pass the graph's `ListItemOverlayProvider` to the overload that collects
+`showListItemOverlayFlow` and forwards the effective flag as `showListItemDebugOverlay`. The
+boolean overload defaults the flag to `false`, so previews and fixtures stay unchanged.
 
 ## Surface
 
 | Area | Contents |
 |---|---|
 | `SampleRenderers.kt` | `sampleRenderers(showListItemDebugOverlay)`: `previewImage` (SAGE's `:common:images-coil` art) and the overlay flag |
-| `ProvideSampleText.kt` | `ProvideSampleText(stringProvider, showListItemDebugOverlay = false)`, a thin wrapper over SAGE's `ProvideSageRenderers` with `sampleRenderers` |
+| `ProvideSampleText.kt` | `ProvideSampleText(stringProvider, showListItemDebugOverlay = false)` and `ProvideSampleText(stringProvider, overlayProvider)`, thin wrappers over SAGE's `ProvideSageRenderers` with `sampleRenderers`; the latter collects `overlayProvider.showListItemOverlayFlow` |
 
 ## Design choices
 
@@ -69,6 +69,7 @@ stay unchanged.
 | Dependency | Why |
 |---|---|
 | `sage.common.ui.composables` (`api`) | SAGE's shared renderer suite — `ListModel.Content`, `SageRenderers`, `ProvideSageRenderers`, the shared form rows, and (transitively) the `ListModel` vocabulary, `StringProvider`/`SageStringId`, `ActionSink`, `SourceInfo`/`ArtworkCorner` |
+| `sage.common.debug` (`api`) | `ListItemOverlayProvider`, a parameter of the `ProvideSampleText` overload |
 | `:common:images-coil` (SAGE) | `sampleRenderers().previewImage` draws generated art in previews |
 
 ## Conventions

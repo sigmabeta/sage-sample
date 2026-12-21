@@ -2,20 +2,15 @@ package net.sigmabeta.sage.sample.settings
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import net.sigmabeta.sage.settings.GeneralSettingsManager
-import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.testing.FakeStorage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * The Storage-backed manager's persistence: defaults when absent, writes that survive a new
- * manager instance, and the one-time copy of the legacy theme key into the shared theme key.
+ * manager instance, and fallback parsing of missing or unrecognised values.
  */
 class StorageSampleSettingsManagerTest {
     private val scope = CoroutineScope(Dispatchers.Unconfined)
@@ -58,7 +53,6 @@ class StorageSampleSettingsManagerTest {
     fun `settings written the old way keep their meaning`() {
         // Values and keys exactly as earlier releases stored them: users' choices must survive.
         val old = FakeStorage()
-        old.saveString("setting.appearance.theme", "DARK")
         old.saveString("setting.appearance.font", "INTER")
         old.saveString("setting.debug.simulate_delay", "TWO_SECONDS")
         old.saveString("setting.debug.animation_scale", "THREE_X")
@@ -67,7 +61,6 @@ class StorageSampleSettingsManagerTest {
 
         val settings = StorageSampleSettingsManager(storage = old, scope = scope)
 
-        assertEquals("DARK", old.raw("setting.general.theme"))
         assertEquals(FontChoice.INTER, settings.fontChoice.value)
         assertEquals(SimulateDelay.TWO_SECONDS, settings.simulateDelay.value)
         assertEquals(AnimationScale.THREE_X, settings.animationScale.value)
@@ -90,40 +83,6 @@ class StorageSampleSettingsManagerTest {
         assertEquals("TWO_X", storage.raw("setting.debug.animation_scale"))
         assertEquals("false", storage.raw("setting.debug.home_shows_same_content"))
         assertEquals("ERROR", storage.raw("setting.debug.demo_outcome"))
-    }
-
-    @Test
-    fun `legacy theme is copied to the shared theme key when the shared key is unset`() {
-        storage.saveString("setting.appearance.theme", "DARK")
-
-        manager()
-
-        assertEquals("DARK", storage.raw("setting.general.theme"))
-        assertEquals(
-            ThemeMode.DARK,
-            runBlocking { GeneralSettingsManager(storage).getThemeMode().first() },
-        )
-    }
-
-    @Test
-    fun `legacy theme does not override a shared theme that is already stored`() {
-        storage.saveString("setting.appearance.theme", "DARK")
-        storage.saveString("setting.general.theme", "LIGHT")
-
-        manager()
-
-        assertEquals("LIGHT", storage.raw("setting.general.theme"))
-        assertEquals(
-            ThemeMode.LIGHT,
-            runBlocking { GeneralSettingsManager(storage).getThemeMode().first() },
-        )
-    }
-
-    @Test
-    fun `no shared theme is written when both theme keys are absent`() {
-        manager()
-
-        assertNull(storage.raw("setting.general.theme"))
     }
 
     @Test

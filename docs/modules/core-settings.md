@@ -17,7 +17,7 @@ plugins {
 
 | Type | Values / contract |
 |---|---|
-| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Owned by SAGE's `GeneralSettingsManager` under `setting.general.theme`; the legacy `setting.appearance.theme` value is copied there once when the shared key is unset. |
+| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Owned by SAGE's `GeneralSettingsManager` under `setting.general.theme`; the legacy `setting.appearance.theme` value is copied there lazily on first theme read when the shared key is unset. |
 | `FontChoice` | `STANDARD` (platform family, default), `INTER` (bundled). Compose-free: each app maps it to a `FontFamily`. |
 | `SimulateDelay` | `NONE` (default), `ONE_SECOND`, `TWO_SECONDS`, `FIVE_SECONDS`, each with `millis`. |
 | `AnimationScale` | `ONE_X` (default), `TWO_X`, `THREE_X`, `FIVE_X`, each with its `Float` multiplier. The shell supplies it as the renderers' `LocalAnimationScale`. |
@@ -33,20 +33,24 @@ The shared theme is not part of this interface: SAGE's `GeneralSettingsManager` 
 `StorageSampleSettingsManager` (`@SingleIn(AppScope)`, `@ContributesBinding`) implements it over
 SAGE's key-value `Storage`, one string key per preference (`setting.appearance.font`,
 `setting.debug.animation_scale`, …). Missing or unrecognised values fall back to each preference's
-default instead of failing a screen. On construction it copies a legacy `setting.appearance.theme`
-value into `setting.general.theme` when the shared key is unset, so an existing user's theme
-survives the upgrade without overriding a choice made in the shared screen.
+default instead of failing a screen. Theme is not one of its keys; the legacy theme copy lives in
+the general settings provider below.
 
 ### Shared settings managers
 
 `SettingsManagerBindings` (`@BindingContainer`, `@ContributesTo(AppScope::class)`) provides the
 plain SAGE classes every app and test graph needs, since they carry no Metro annotations:
 
-- `GeneralSettingsManager(storage)` — the shared theme mode and general preferences.
+- `migratedGeneralSettingsManager(storage)` supplies `GeneralSettingsManager` — the shared theme
+  mode and general preferences. `GeneralSettingsMigration.kt` wraps `Storage` in
+  `ThemeMigrationStorage`, copying a valid legacy `setting.appearance.theme` value into
+  `setting.general.theme` lazily when the theme flow is first collected and the shared key is
+  unset. The copy happens before the first theme emission, so Android's system bars cannot observe
+  the default first, and a stored shared value always wins.
 - `DebugSettingsManager(storage)` — developer visibility and list-item overlay switches.
 - `ListItemOverlayProvider(debugSettingsManager, scope, dispatchers)` — the effective overlay flag
-  (`setting.debug.listitem.overlay` AND developer options visible) collected by the composition
-  roots and passed to `SageRenderers.showListItemDebugOverlay`.
+  (`setting.debug.listitem.overlay` AND developer options visible) collected by `ProvideSampleText`
+  for the composition roots and passed to `SageRenderers.showListItemDebugOverlay`.
 
 ### Delay seam
 
@@ -76,8 +80,8 @@ running it off the main thread is the caller's job (Settings does this).
 | `sage.common.settings.general` (`api`) | `ThemeMode` and the shared settings managers |
 | `sage.common.list` (`api`) | `DelayManager`, which `SampleDelayManager` extends |
 | `sage.common.di` (`api`) | `AppScope` for the scoped bindings |
-| `sage.common.debug` | `ListItemOverlayProvider`, provided in the graph |
-| `sage.common.coroutines` | `SageDispatchers`, injected into the overlay provider |
+| `sage.common.debug` (`api`) | `ListItemOverlayProvider`, provided in the graph and in the provider's public signature |
+| `sage.common.coroutines` (`api`) | `SageDispatchers`, injected into the overlay provider and in its public signature |
 | `kotlinx-coroutines-core` | Flows, scopes, mutex |
 
 ## Runtime wiring
@@ -93,7 +97,9 @@ each app graph exposes `generalSettingsManager`, `debugSettingsManager` and
 ## Tests
 
 - `SettingsModelsTest` — entry payloads and `DemoOutcome.select`.
-- `StorageSampleSettingsManagerTest` — persistence, defaults, fallback parsing, and the one-time
-  legacy theme copy (including not overriding an existing shared value).
+- `StorageSampleSettingsManagerTest` — persistence, defaults and fallback parsing.
+- `MigratedGeneralSettingsManagerTest` — the one-time legacy theme copy: valid values only, a
+  stored shared value or invalid shared value wins, no overwrite after a selection, and the
+  bindings provider uses the migrating wrapper.
 - `StorageSearchHistoryManagerTest` — ordering, dedupe, cap, escaping, persistence round-trip.
 - `DemoDataResetterTest` — reset sequencing and defaults.

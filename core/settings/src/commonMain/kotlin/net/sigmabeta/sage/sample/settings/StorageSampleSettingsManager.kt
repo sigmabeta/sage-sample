@@ -6,9 +6,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.storage.common.booleanFlow
@@ -24,9 +22,9 @@ import net.sigmabeta.sage.storage.common.saveEnum
  * `saveBoolean`; missing or unrecognised values fall back to the preference's default instead of
  * failing the screen. The keys are the sample's own and must not change, or users' choices reset.
  *
- * The theme moved to SAGE's shared settings managers under `setting.general.theme`; the legacy
- * `setting.appearance.theme` value is copied there once when the new key is unset, so an existing
- * user's theme survives the upgrade without overriding a choice made in the shared screen.
+ * The theme lives in SAGE's shared settings managers under `setting.general.theme`; the legacy
+ * `setting.appearance.theme` value is migrated by the wrapper provided in
+ * [SettingsManagerBindings.provideGeneralSettingsManager].
  */
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
@@ -55,10 +53,6 @@ class StorageSampleSettingsManager(
         .enumFlow(KEY_DEMO_OUTCOME, DemoOutcome.DEFAULT)
         .stateIn(scope, SharingStarted.Eagerly, DemoOutcome.DEFAULT)
 
-    init {
-        migrateLegacyTheme(scope)
-    }
-
     override fun setFontChoice(choice: FontChoice) =
         storage.saveEnum(KEY_FONT_CHOICE, choice)
 
@@ -74,19 +68,7 @@ class StorageSampleSettingsManager(
     override fun setDemoOutcome(outcome: DemoOutcome) =
         storage.saveEnum(KEY_DEMO_OUTCOME, outcome)
 
-    private fun migrateLegacyTheme(scope: CoroutineScope) {
-        scope.launch {
-            if (storage.savedStringFlow(KEY_SHARED_THEME_MODE).first() == null) {
-                storage.savedStringFlow(KEY_LEGACY_THEME_MODE).first()?.let { legacy ->
-                    storage.saveString(KEY_SHARED_THEME_MODE, legacy)
-                }
-            }
-        }
-    }
-
     internal companion object {
-        const val KEY_LEGACY_THEME_MODE = "setting.appearance.theme"
-        const val KEY_SHARED_THEME_MODE = "setting.general.theme"
         const val KEY_FONT_CHOICE = "setting.appearance.font"
         const val KEY_SIMULATE_DELAY = "setting.debug.simulate_delay"
         const val KEY_ANIMATION_SCALE = "setting.debug.animation_scale"

@@ -30,7 +30,9 @@ kotlin {
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
                 // The shared settings screen: state, contribution API, ViewModel base and strings.
-                implementation(libs.sage.common.ui.settingsScreen)
+                // Public API: SettingsViewModel extends SageSettingsViewModel and
+                // sampleSettingsContribution returns SageSettingsContribution, so consumers see it.
+                api(libs.sage.common.ui.settingsScreen)
             }
         }
 

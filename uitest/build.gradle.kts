@@ -39,7 +39,6 @@ val harnessDependencies: KotlinDependencyHandler.() -> Unit = {
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.storage.common)
     implementation(libs.sage.common.ui.components)
-    implementation(libs.sage.common.debug)
     implementation(libs.metrox.viewmodel)
     implementation(libs.kotlinx.coroutines.core)
 }

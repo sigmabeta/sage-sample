@@ -16,9 +16,12 @@ import net.sigmabeta.sage.storage.common.Storage
  * Graph bindings for SAGE's plain settings managers and the list-item overlay provider.
  *
  * `GeneralSettingsManager` and `DebugSettingsManager` take only [Storage] and carry no Metro
- * annotations, so every app and test graph gets them through this container. The shared settings
- * screen reads and writes the theme and developer switches through them; the composition roots
- * collect the theme and [ListItemOverlayProvider.showListItemOverlayFlow].
+ * annotations, so every app and test graph gets them through this container. The general manager
+ * wraps [Storage] so the legacy `setting.appearance.theme` value is copied to SAGE's shared theme
+ * key lazily on first read, before any collector such as Android's system bars sees a theme. The
+ * shared settings screen reads and writes the theme and developer switches through them; the
+ * composition roots pass [ListItemOverlayProvider] to `ProvideSampleText`, which collects its
+ * overlay flow.
  */
 @BindingContainer
 @ContributesTo(AppScope::class)
@@ -26,7 +29,7 @@ object SettingsManagerBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideGeneralSettingsManager(storage: Storage): GeneralSettingsManager =
-        GeneralSettingsManager(storage)
+        migratedGeneralSettingsManager(storage)
 
     @Provides
     @SingleIn(AppScope::class)

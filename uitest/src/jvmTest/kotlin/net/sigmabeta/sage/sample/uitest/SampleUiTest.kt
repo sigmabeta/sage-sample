@@ -1,8 +1,6 @@
 package net.sigmabeta.sage.sample.uitest
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -60,11 +58,9 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
 
     @Composable
     override fun Content() {
-        val showListItemDebugOverlay by
-            graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
         ProvideSampleText(
             stringProvider = graph.stringProvider,
-            showListItemDebugOverlay = showListItemDebugOverlay,
+            overlayProvider = graph.listItemOverlayProvider,
         ) {
             SampleApp(
                 identityRepository = graph.identityRepository,

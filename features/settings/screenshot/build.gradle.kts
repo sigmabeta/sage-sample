@@ -8,6 +8,5 @@ sageScreenshot {
     implementation(
         projects.core.strings.real,
         projects.features.settings,
-        libs.sage.common.ui.settingsScreen,
     )
 }

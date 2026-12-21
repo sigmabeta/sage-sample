@@ -69,15 +69,15 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
   top bar vs. rail and list vs. grid use the same width classes.
 - **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`, with the theme
   from `GeneralSettingsManager.getThemeMode()`; this app passes Inter loaded from the classpath
-  (`resources/fonts/`) rather than `res/font`, and `Main` collects the graph's
-  `ListItemOverlayProvider.showListItemOverlayFlow` for `ProvideSampleText`.
+  (`resources/fonts/`) rather than `res/font`, and `Main` passes the graph's
+  `ListItemOverlayProvider` to `ProvideSampleText`, which collects the overlay flow.
 
 ## Dependencies
 
 `:core:ui:shell` (which re-exports the features and shared core modules), the in-process data
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
-seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`, `libs.sage.common.debug`
-(the overlay provider type), `:common:images-coil` (SAGE),
+seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
+`:common:images-coil` (SAGE),
 JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
 on the AWT event queue), Voyager navigator/screenmodel (for the per-screen store), Coil core, and

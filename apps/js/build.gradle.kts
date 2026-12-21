@@ -28,8 +28,6 @@ kotlin {
                 implementation(projects.core.strings.api)
                 implementation(projects.core.strings.real)
                 implementation(projects.core.ui.components.api)
-                // ListItemOverlayProvider, read by the composition root for the renderer debug overlay.
-                implementation(libs.sage.common.debug)
 
                 implementation(libs.sage.common.di)
                 implementation(libs.sage.common.analytics)

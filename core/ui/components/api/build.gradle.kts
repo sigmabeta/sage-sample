@@ -17,8 +17,12 @@ kotlin {
                 // from one dependency.
                 api(libs.sage.common.ui.composables)
 
-                // `SampleRenderers.previewImage` renders the shared preview art instead of a Coil
-                // placeholder, keeping the Paparazzi goldens byte-identical.
+                // The `ProvideSampleText` overload takes SAGE's ListItemOverlayProvider, so
+                // consumers of the helper see the provider type from one dependency.
+                api(libs.sage.common.debug)
+
+                // `sampleRenderers()`'s previewImage renders the shared preview art instead of a
+                // Coil placeholder, keeping the Paparazzi goldens byte-identical.
                 implementation(libs.sage.common.images.coil)
             }
         }

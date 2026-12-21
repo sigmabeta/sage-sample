@@ -5,8 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -75,8 +73,6 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val showListItemDebugOverlay by
-                graph.listItemOverlayProvider.showListItemOverlayFlow.collectAsState()
             CompositionLocalProvider(
                 LocalMetroViewModelFactory provides graph.metroViewModelFactory,
                 LocalFirstContentReporter provides firstContentReporter,
@@ -85,7 +81,7 @@ class MainActivity : ComponentActivity() {
                 // an explicit back at the root reaches the host through onOuterBack.
                 ProvideSampleText(
                     stringProvider = graph.stringProvider,
-                    showListItemDebugOverlay = showListItemDebugOverlay,
+                    overlayProvider = graph.listItemOverlayProvider,
                 ) {
                     SampleApp(
                         identityRepository = launchHook.gatedIdentity,

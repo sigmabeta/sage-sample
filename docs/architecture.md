@@ -56,7 +56,7 @@ core/strings/api/           SampleStringId: the one id vocabulary for all user-v
 core/strings/real/          SampleStringProvider: the single id -> English table
 core/ui/components/api/     the renderer config for SAGE's shared suite
   SampleRenderers.kt        sampleRenderers(): previewImage (:common:images-coil art) and overlay flag
-  ProvideSampleText.kt      thin wrapper over SAGE's ProvideSageRenderers with sampleRenderers
+  ProvideSampleText.kt      wrapper over SAGE's ProvideSageRenderers with sampleRenderers; collects ListItemOverlayProvider's overlay flow
   (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
    SAGE's :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
@@ -76,10 +76,11 @@ core/settings/              KMP preference vocabulary shared by every app
   FontChoice.kt             standard platform family or bundled Inter
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
   SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam (theme excluded)
-  StorageSampleSettingsManager.kt  Storage-backed preferences and one-time legacy theme copy
+  StorageSampleSettingsManager.kt  Storage-backed preferences (theme excluded)
+  GeneralSettingsMigration.kt  Storage wrapper copying the legacy theme lazily when GeneralSettingsManager reads it
   SettingsManagerBindings.kt  graph providers for SAGE's General/Debug managers and overlay provider
   SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
-core/viewmodel/             KMP ViewModel base shared by every feature
+core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
   SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
   HomeState.kt             ListState: one section slot per home module
@@ -340,10 +341,10 @@ the sample uses (form rows included) plus the shared-element and animation-scale
 sample contributes only the `previewImage` art and the list-item debug overlay flag through
 `:core:ui:components:api`'s `sampleRenderers(showListItemDebugOverlay)`. Accessibility labels are
 `SampleStringId`s (plus SAGE's `SageComponentStringId`s and `SageSettingsStringId`s) from the
-shared strings modules; each composition root collects the graph's `ListItemOverlayProvider` and
-installs the graph's `StringProvider` and effective overlay flag through `ProvideSampleText`, a
-thin wrapper over SAGE's `ProvideSageRenderers` with `sampleRenderers`, so the renderers never
-touch `R.string`.
+shared strings modules; each composition root installs the graph's `StringProvider` and
+`ListItemOverlayProvider` through `ProvideSampleText`, whose overlay-provider overload collects
+`showListItemOverlayFlow` itself and delegates to a thin wrapper over SAGE's
+`ProvideSageRenderers` with `sampleRenderers`, so the renderers never touch `R.string`.
 
 ### Navigation
 
@@ -450,11 +451,13 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
 - **Theme and font:** the shared `SampleApp` wraps `:core:ui:theme:api`'s
   `SampleTheme(darkTheme, fontFamily)`, with `darkTheme` selected by the shared `ThemeMode` from
   `GeneralSettingsManager.getThemeMode()` (`setting.general.theme`; Android's system bars read the
-  same flow, and a legacy `setting.appearance.theme` value is copied once when the shared key is
-  unset). `FontChoice` selects `FontFamily.Default` or Inter; each app loads its own copies of the
-  Inter OTFs (Android `res/font`, desktop classpath `fonts/`) and passes the family in.
-  `FontChoice` and `AnimationScale` live in `SampleSettingsManager`, outside any screen's view
-  model; the shared settings managers are bound in `:core:settings`' `SettingsManagerBindings`.
+  same flow). `SettingsManagerBindings.provideGeneralSettingsManager` wraps `Storage` so a valid
+  legacy `setting.appearance.theme` value is copied lazily on first theme read when the shared key
+  is unset, before any collector observes a theme. `FontChoice` selects `FontFamily.Default` or
+  Inter; each app loads its own copies of the Inter OTFs (Android `res/font`, desktop classpath
+  `fonts/`) and passes the family in. `FontChoice` and `AnimationScale` live in
+  `SampleSettingsManager`, outside any screen's view model; the shared settings managers are bound
+  in `:core:settings`' `SettingsManagerBindings`.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
   The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
   hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
@@ -482,9 +485,10 @@ The Metro graph is `JvmSampleAppGraph`; `Main.kt` builds it once and installs it
    `core/ui/shell/build.gradle.kts` (that is what puts the feature's view model on both app
    graphs).
 3. Write a `<Name>State : ListState` and a `<Name>ViewModel : SampleListViewModel<<Name>State>`,
-   using a `<Name>StringId : SageStringId` enum for text. Annotate the view model with
-   `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey`, and
-   send `SageAction.InitNoArgs` from `init`.
+   using a `<Name>StringId : SageStringId` enum for text. (A screen built on a SAGE-hosted screen
+   instead extends SAGE's base, as Settings' view model extends `SageSettingsViewModel`.) Annotate
+   the view model with `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` +
+   `@ViewModelKey`, and send `SageAction.InitNoArgs` from `init`.
 4. Map the string ids in `SampleBindings`; no graph accessor is needed for the view model.
 5. To make it reachable, add a `SampleDestination`, a `SampleScreen` (resolving it with
    `metroViewModel`), and a `screenFor` branch in `:core:ui:shell`'s `SampleTabs.kt` — plus a nav

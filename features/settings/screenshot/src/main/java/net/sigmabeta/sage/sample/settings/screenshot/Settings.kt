@@ -2,6 +2,7 @@ package net.sigmabeta.sage.sample.settings.screenshot
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import net.sigmabeta.sage.appcomm.ActionSink
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.list.WidthClass
 import net.sigmabeta.sage.sample.feature.settings.SettingsState
@@ -12,10 +13,11 @@ import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SimulateDelay
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
+import net.sigmabeta.sage.sample.ui.previews.ScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
 import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.testing.screenshot.DevicePreviews
+import net.sigmabeta.sage.ui.settings.SageSettingsContent
 import net.sigmabeta.sage.ui.settings.SageSettingsState
 
 @DevicePreviews
@@ -24,11 +26,13 @@ internal fun Settings(
     darkTheme: Boolean = isSystemInDarkTheme(),
     syntheticWidthClass: WidthClass = previewWidthClass(),
 ) {
-    ListScreenPreview(
-        screenState = settingsState(),
-        darkTheme = darkTheme,
-        syntheticWidthClass = syntheticWidthClass,
-    )
+    ScreenPreview(darkTheme = darkTheme) { strings ->
+        SageSettingsContent(
+            state = settingsState().toActual(strings),
+            actionSink = ActionSink { },
+            widthClass = syntheticWidthClass,
+        )
+    }
 }
 
 @DevicePreviews
@@ -37,11 +41,14 @@ internal fun SettingsExpandedDropdown(
     darkTheme: Boolean = isSystemInDarkTheme(),
     syntheticWidthClass: WidthClass = previewWidthClass(),
 ) {
-    ListScreenPreview(
-        screenState = settingsState(expandedDropdownId = SampleStringId.SETTINGS_LABEL_FONT.name),
-        darkTheme = darkTheme,
-        syntheticWidthClass = syntheticWidthClass,
-    )
+    ScreenPreview(darkTheme = darkTheme) { strings ->
+        SageSettingsContent(
+            state = settingsState(expandedDropdownId = SampleStringId.SETTINGS_LABEL_FONT.name)
+                .toActual(strings),
+            actionSink = ActionSink { },
+            widthClass = syntheticWidthClass,
+        )
+    }
 }
 
 /**
@@ -73,7 +80,7 @@ private val fixtureAppInfo = AppInfo(
     isDebug = false,
     versionName = "0.1.0",
     versionCode = 1,
-    // 2026-11-07T09:00:00Z: the same calendar date across the common time zones.
-    buildTimeMs = 1_794_042_000_000L,
+    // 2026-11-07T12:00:00Z: the same calendar date across the common time zones.
+    buildTimeMs = 1_794_052_800_000L,
     buildBranch = "main",
 )
