@@ -15,9 +15,12 @@ plugins {
 `targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
 `sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
-other build is `0.0.0-dev` with code 1. `buildConfig` is enabled because Settings'
-About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
-generation). All build types are unminified.
+other build is `0.0.0-dev` with code 1. `sageAndroidApp { buildInfoAsset = true }` packages
+`build-info.properties` (branch and commit time) into every variant's assets, and
+`SampleBindings.provideAppInfo` supplies the `AppInfo` SAGE's `readAppInfo(context, isDebug =
+BuildConfig.DEBUG)` builds from it (version from `PackageManager`) for Settings' About rows.
+`buildConfig` is enabled for `BuildConfig.BENCHMARK` and `BuildConfig.DEBUG`. All build types are
+unminified.
 
 Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from
 `SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
@@ -47,7 +50,7 @@ the hook's class is absent, and the benchmark test pins its name.
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
 | `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
-| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo` (SAGE's `readAppInfo` over the packaged `build-info.properties` asset). The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
 `metroViewModel()`, so there is no per-app copy.

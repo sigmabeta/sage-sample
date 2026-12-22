@@ -9,6 +9,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.android.logging.AndroidHatchet
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.appinfo.readAppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
@@ -65,16 +66,10 @@ object SampleBindings {
     @SingleIn(AppScope::class)
     fun provideSampleDatabase(context: Context): SampleDatabase = AndroidSampleDatabases.file(context)
 
-    /** Version info shown in Settings' About section. */
+    /** Version and build info shown in Settings' About section. */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = BuildConfig.DEBUG,
-        versionName = BuildConfig.VERSION_NAME,
-        versionCode = BuildConfig.VERSION_CODE,
-        buildTimeMs = BuildConfig.BUILD_TIME_MS,
-        buildBranch = "local",
-    )
+    fun provideAppInfo(context: Context): AppInfo = readAppInfo(context, isDebug = BuildConfig.DEBUG)
 
     /**
      * The day Home's hero is picked for. The benchmark build pins it, so every night's Home is the
