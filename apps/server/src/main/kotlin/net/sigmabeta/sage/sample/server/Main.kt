@@ -4,6 +4,7 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 import kotlinx.coroutines.runBlocking
 import net.sigmabeta.sage.sample.database.SampleDatabases
+import net.sigmabeta.sage.server.metrics.SageMetrics
 import org.slf4j.LoggerFactory
 
 /**
@@ -26,11 +27,19 @@ fun main() {
     val database = SampleDatabases.file(config.dbPath)
     val identity = runBlocking { ServerIdentity.overRoom(database) }
     log.info("Users and Sessions in {}", config.dbPath)
+    val metrics = SageMetrics("sage-sample")
+    metrics.start()
+    Runtime.getRuntime().addShutdownHook(Thread { metrics.stop() })
     embeddedServer(
         Netty,
         port = config.port,
         host = config.bindHost,
     ) {
-        configureSampleServer(identity, secureCookie = config.secureCookie, favorites = RoomFavoritesStore(database))
+        configureSampleServer(
+            identity,
+            secureCookie = config.secureCookie,
+            favorites = RoomFavoritesStore(database),
+            metrics = metrics,
+        )
     }.start(wait = true)
 }

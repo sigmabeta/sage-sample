@@ -21,10 +21,21 @@ API, and static requests return a 503 explaining how to build the bundle.
 | `SAGE_SAMPLE_BIND_HOST` | `0.0.0.0` |
 | `SAGE_SAMPLE_DB_PATH` | `sage-sample.db` in the working directory |
 | `SAGE_SAMPLE_SECURE_COOKIE` | off; `true`/`1`/`yes`/`on` turn it on |
+| `SAGE_METRICS_PORT` | `9464`; `off` in any case disables the metrics listener |
+| `SAGE_METRICS_BIND_HOST` | `127.0.0.1` |
 
 Startup opens the database, seeds the Demo accounts (`demo`/`sage`, `demo2`/`sage`; idempotent),
 and logs a warning when it binds a non-loopback address with the secure-cookie flag off. Turn the
 flag on whenever the server sits behind TLS.
+
+## Metrics
+
+The server installs SAGE's `:common:server-metrics` as `SageMetrics("sage-sample")` in `Main.kt`,
+starts its exposition listener and stops it at shutdown. `GET /metrics` is served only by that
+separate listener on `SAGE_METRICS_PORT`/`SAGE_METRICS_BIND_HOST`; the app's own port never serves
+it. The exposition carries the HTTP request meters (labelled with the route template, not the
+request path) and the JVM and process meters, all tagged `app="sage-sample"`. A non-loopback bind
+host logs a warning: anyone who can reach the port can read every series.
 
 ## Routes
 
@@ -86,5 +97,6 @@ routes read `call.signedInUser`); no route accepts a user id, and a user id in t
 `./gradlew :apps:server:test` runs the route tests through Ktor's `testApplication`:
 `SessionRoutesTest` (each Session status and the cookie flags), `ApiGateTest` (the 401 gate),
 `FavoritesRoutesTest` (two Users' favorites stay separate, 401 without a Session),
-`RoomFavoritesServerTest` (favorites survive a restart), `SampleServerTest` (content, signed in), `RoomIdentityServerTest` (Room end to end) and
+`RoomFavoritesServerTest` (favorites survive a restart), `SampleServerTest` (content, signed in), `RoomIdentityServerTest` (Room end to end),
+`ServerMetricsTest` (route-template and JVM series on `/metrics`, and the app routes do not serve it) and
 `ServerConfigTest`.
