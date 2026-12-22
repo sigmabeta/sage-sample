@@ -64,12 +64,23 @@ paths, parameter names and bodies, shared with `:core:repository:remote`.
 non-loopback bind runs with the secure-cookie flag off (`warnsOfInsecureCookie()`). Pointing a phone
 on the LAN at the server works; generated art is drawn client-side.
 
+## Metrics
+
+SAGE's `:common:server-metrics` is installed as `SageMetrics("sage-sample")`: `Main.kt` builds it,
+starts its exposition listener and stops it at shutdown; `configureSampleServer(identity,
+secureCookie, favorites, metrics)` only installs the meters, so tests run without a listener. The
+`GET /metrics` exposition lives on the listener's own port, never on the app's routes. It reads the
+shared `SAGE_METRICS_PORT` (default 9464, `off` disables) and `SAGE_METRICS_BIND_HOST` (default
+127.0.0.1; anything but loopback logs an exposed-bind warning). A second server on the same host
+needs its own `SAGE_METRICS_PORT`, or `off`; a port clash stops startup. Series carry
+`app="sage-sample"`, the HTTP request route template and the JVM and process meters.
+
 ## Files
 
 | File | Role |
 |---|---|
-| `Main.kt` | Reads config, opens the database, seeds the Demo accounts, starts `embeddedServer(Netty)`. |
-| `SampleServer.kt` | `configureSampleServer(identity, secureCookie)`: content negotiation, status pages, API routes, JSON 404 (SAGE's `apiNotFound`), bundle + SPA fallback (SAGE's `spaBundle`; the 503 missing-bundle JSON is the sample's own). Shared by `main()` and the tests. |
+| `Main.kt` | Reads config, opens the database, seeds the Demo accounts, starts the metrics listener, starts `embeddedServer(Netty)` and stops metrics at shutdown. |
+| `SampleServer.kt` | `configureSampleServer(identity, secureCookie, favorites, metrics)`: content negotiation, status pages, API routes, JSON 404 (SAGE's `apiNotFound`), bundle + SPA fallback (SAGE's `spaBundle`; the 503 missing-bundle JSON is the sample's own). Shared by `main()` and the tests. |
 | `SessionRoutes.kt` | `ServerIdentity` (+ `overRoom`), the `/api/session` routes, the `sage_session` cookie. |
 | `SessionGate.kt` | `requireSession {}`: a transparent route node whose plugin 401s a Signed out request. |
 | `ServerConfig.kt` | Env-var config over SAGE's `EnvReader` and the insecure-cookie warning predicate (SAGE's `isLoopbackHost`: dotted-quad `127.x.x.x`, `localhost`, `::1`). |
@@ -80,5 +91,6 @@ The tests mount the shipped route stack in Ktor's `testApplication`. `SessionRou
 Session status and the cookie flags over the `:core:identity:fake` fakes; `ApiGateTest` the 401
 gate, public routes and gated unknown paths; `SampleServerTest` (signed in) health, home
 paging/validation, list paging/clamping, content detail nulls, deterministic search and
-missing-asset 404s; `RoomIdentityServerTest` the Room-backed identity end to end; `ServerConfigTest`
-the env vars and the warning predicate.
+missing-asset 404s; `RoomIdentityServerTest` the Room-backed identity end to end; `ServerMetricsTest`
+the route-template and JVM series on `/metrics` and that the app routes do not serve it;
+`ServerConfigTest` the env vars and the warning predicate.

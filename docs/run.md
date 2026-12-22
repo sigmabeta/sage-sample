@@ -72,7 +72,10 @@ Build the browser bundle and serve it with the Ktor server at <http://localhost:
 ```
 
 The browser deep-links from its address bar, for example `/browse/list-items`.
-`SAGE_SAMPLE_PORT` and `SAGE_SAMPLE_BIND_HOST` change the listen address.
+`SAGE_SAMPLE_PORT` and `SAGE_SAMPLE_BIND_HOST` change the listen address;
+`SAGE_METRICS_PORT` and `SAGE_METRICS_BIND_HOST` configure the separate `/metrics` listener; a
+second server on the same host needs its own `SAGE_METRICS_PORT`, or `off`, because a port clash
+stops startup.
 
 ## Checks
 
