@@ -6,7 +6,7 @@ seams.
 
 ```kotlin
 plugins {
-    alias(libs.plugins.sage.jvm)          // Kotlin/JVM 17, detekt, ktlint
+    alias(libs.plugins.sage.jvm)          // Kotlin/JVM 25, detekt, ktlint
     alias(libs.plugins.sage.di)           // Metro
     alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version
     alias(libs.plugins.compose.compiler)  // Compose codegen
