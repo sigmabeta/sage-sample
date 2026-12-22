@@ -315,7 +315,9 @@ drawn directly by `:common:images-coil` (SAGE) (`LocalForceFakeImages`), so the 
 `/api/health` is a 401 without one. Unknown `/api` paths are gated too, then a JSON 404, never the
 shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address,
 `SAGE_SAMPLE_SECURE_COOKIE` the cookie's `Secure` flag, and `SAGE_METRICS_PORT` /
-`SAGE_METRICS_BIND_HOST` the separate `/metrics` listener (SAGE's `:common:server-metrics`).
+`SAGE_METRICS_BIND_HOST` the separate `/metrics` listener (SAGE's `:common:server-metrics`); a
+second server on the same host needs its own `SAGE_METRICS_PORT`, or `off`, because a port clash
+stops startup.
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`

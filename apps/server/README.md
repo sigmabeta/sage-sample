@@ -35,7 +35,8 @@ starts its exposition listener and stops it at shutdown. `GET /metrics` is serve
 separate listener on `SAGE_METRICS_PORT`/`SAGE_METRICS_BIND_HOST`; the app's own port never serves
 it. The exposition carries the HTTP request meters (labelled with the route template, not the
 request path) and the JVM and process meters, all tagged `app="sage-sample"`. A non-loopback bind
-host logs a warning: anyone who can reach the port can read every series.
+host logs a warning: anyone who can reach the port can read every series. A second server on the
+same host needs its own `SAGE_METRICS_PORT`, or `off`; a port clash stops startup.
 
 ## Routes
 

@@ -30,16 +30,24 @@ fun main() {
     val metrics = SageMetrics("sage-sample")
     metrics.start()
     Runtime.getRuntime().addShutdownHook(Thread { metrics.stop() })
-    embeddedServer(
-        Netty,
-        port = config.port,
-        host = config.bindHost,
-    ) {
-        configureSampleServer(
-            identity,
-            secureCookie = config.secureCookie,
-            favorites = RoomFavoritesStore(database),
-            metrics = metrics,
-        )
-    }.start(wait = true)
+    // A failed start must not leave the metrics listener running. A metrics bind failure above
+    // already escaped before the web server was attempted.
+    var webStarted = false
+    try {
+        embeddedServer(
+            Netty,
+            port = config.port,
+            host = config.bindHost,
+        ) {
+            configureSampleServer(
+                identity,
+                secureCookie = config.secureCookie,
+                favorites = RoomFavoritesStore(database),
+                metrics = metrics,
+            )
+        }.start(wait = true)
+        webStarted = true
+    } finally {
+        if (!webStarted) metrics.stop()
+    }
 }

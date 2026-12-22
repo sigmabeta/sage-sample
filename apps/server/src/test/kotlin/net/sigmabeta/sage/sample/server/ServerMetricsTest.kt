@@ -8,12 +8,14 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.testApplication
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import net.sigmabeta.sage.server.metrics.MetricsConfig
 import net.sigmabeta.sage.server.metrics.SageMetrics
 import net.sigmabeta.sage.server.metrics.metricsRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,9 +71,15 @@ class ServerMetricsTest {
         application { configureSampleServer(test.identity, metrics = metrics()) }
 
         val response = client.get("/metrics")
+        assertEquals(HttpStatusCode.ServiceUnavailable, response.status)
+        assertTrue(ContentType.Application.Json.match(response.contentType()!!))
         val text = response.bodyAsText()
+        val error = Json.parseToJsonElement(text).jsonObject["error"]!!.jsonPrimitive.content
+        assertEquals(
+            "The web bundle is not bundled into this server. Run `./gradlew :apps:server:run -Psage.js=true`.",
+            error,
+        )
         assertFalse(text.contains("http_server_requests_seconds"))
         assertFalse(text.contains("jvm_memory_used_bytes"))
-        assertNotEquals(ContentType.parse("text/plain; version=0.0.4; charset=utf-8"), response.contentType())
     }
 }

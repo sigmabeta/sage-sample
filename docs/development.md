@@ -27,7 +27,8 @@ The browser already deep-links from its URL (`/browse/list-items`); see
 The server jobs require Node 22 and Yarn 1.x on `PATH` (the Kotlin/JS plugin is configured to use
 the system tools). Open <http://localhost:8080>; `SAGE_SAMPLE_PORT` and `SAGE_SAMPLE_BIND_HOST`
 override the listen address, and `SAGE_METRICS_PORT` / `SAGE_METRICS_BIND_HOST` move the server's
-`/metrics` listener. A production distribution is
+`/metrics` listener; a second server on the same host needs its own `SAGE_METRICS_PORT`, or `off`,
+because a port clash stops startup. A production distribution is
 `./gradlew :apps:server:installDist -Psage.js=true`.
 
 ## Versions
