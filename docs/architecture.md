@@ -137,7 +137,15 @@ SAGE's `gradle/libs.versions.toml` and enables type-safe project accessors. The 
 SAGE and its build logic:
 
 ```kotlin
-pluginManagement { includeBuild("sage/sage-build-logic/sage-settings") }
+pluginManagement {
+    // Listed here because sage.settings itself brings the Android and Kotlin plugins.
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    includeBuild("sage/sage-build-logic/sage-settings")
+}
 plugins { id("sage.settings") }
 
 includeBuild("sage/sage-build-logic")
@@ -150,9 +158,9 @@ automatically. Add a module by using its catalog alias, e.g. `libs.sage.common.u
 
 ### Conventions
 
-The root `build.gradle.kts` declares the plugins SAGE's convention plugins apply by id
-(`android.library`, `kotlin.jvm`, `detekt`, `ktlint`) with `apply false`, so their runtime is on
-the shared classpath. A feature module then only declares its convention:
+`sage.settings` puts the Android and Kotlin plugins on the classpath. The root `build.gradle.kts`
+declares the others SAGE's convention plugins apply by id (`detekt`, `ktlint`) with `apply false`, so
+their runtime is on the shared classpath too. A feature module then only declares its convention:
 
 ```kotlin
 plugins {
