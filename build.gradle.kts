@@ -18,8 +18,6 @@ plugins {
     // :core:database runs Room's compiler through KSP; declared here so every module shares one
     // KSP plugin classpath.
     alias(libs.plugins.ksp) apply false
-    // Puts the Kotlin/JS plugin types on the root's classpath for sage/gradle/js-toolchain.gradle.kts.
-    alias(libs.plugins.kotlin.multiplatform) apply false
 }
 
 // Versions come from git tags through SAGE (see sage/docs/app-versioning.md); the root sets none.
