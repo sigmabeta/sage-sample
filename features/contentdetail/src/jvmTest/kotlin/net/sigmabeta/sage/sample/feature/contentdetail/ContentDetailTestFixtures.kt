@@ -11,14 +11,8 @@ import net.sigmabeta.sage.sample.models.ContentDetail
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.AnalyticsScreenId
 import net.sigmabeta.sage.appcomm.LCE
-import net.sigmabeta.sage.appcomm.SageAction
-import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.ui.Icon
-import net.sigmabeta.sage.ui.SageStringId
-import net.sigmabeta.sage.ui.StringProvider
 
 /**
  * Repository seam used by the view model tests.
