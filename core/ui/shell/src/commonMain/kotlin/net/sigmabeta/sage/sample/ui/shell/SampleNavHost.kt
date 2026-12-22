@@ -58,11 +58,11 @@ internal fun SampleNavHost(
 
     val menuDescription = SampleStringId.NAV_OPEN_SETTINGS_DESCRIPTION.text()
     val backDescription = SampleStringId.NAV_BACK_DESCRIPTION.text()
-    val topBar = remember(navigatorHolder, menuDescription, backDescription) {
+    val topBar = remember(menuDescription, backDescription) {
         ShellTopBarOptions(
             menuDescription = menuDescription,
             backDescription = backDescription,
-            onMenu = { navigatorHolder.navigator?.push(SettingsScreen) },
+            onMenu = { it.push(SettingsScreen) },
         )
     }
     val navEffects = remember(navigatorHolder, snackbarHostState) {
