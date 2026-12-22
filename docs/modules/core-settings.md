@@ -41,12 +41,12 @@ the general settings provider below.
 `SettingsManagerBindings` (`@BindingContainer`, `@ContributesTo(AppScope::class)`) provides the
 plain SAGE classes every app and test graph needs, since they carry no Metro annotations:
 
-- `migratedGeneralSettingsManager(storage)` supplies `GeneralSettingsManager` — the shared theme
-  mode and general preferences. `GeneralSettingsMigration.kt` wraps `Storage` in
-  `ThemeMigrationStorage`, copying a valid legacy `setting.appearance.theme` value into
-  `setting.general.theme` lazily when the theme flow is first collected and the shared key is
-  unset. The copy happens before the first theme emission, so Android's system bars cannot observe
-  the default first, and a stored shared value always wins.
+- SAGE's `migratedGeneralSettingsManager(storage, legacyThemeKey = "setting.appearance.theme")`
+  supplies `GeneralSettingsManager` — the shared theme mode and general preferences. Its `Storage`
+  wrapper copies a valid legacy `setting.appearance.theme` value into `setting.general.theme`
+  lazily when the theme flow is first collected and the shared key is unset. The copy happens
+  before the first theme emission, so Android's system bars cannot observe the default first, and a
+  stored shared value always wins.
 - `DebugSettingsManager(storage)` — developer visibility and list-item overlay switches.
 - `ListItemOverlayProvider(debugSettingsManager, scope, dispatchers)` — the effective overlay flag
   (`setting.debug.listitem.overlay` AND developer options visible) collected by `ProvideSampleText`
@@ -98,8 +98,8 @@ each app graph exposes `generalSettingsManager`, `debugSettingsManager` and
 
 - `SettingsModelsTest` — entry payloads and `DemoOutcome.select`.
 - `StorageSampleSettingsManagerTest` — persistence, defaults and fallback parsing.
-- `MigratedGeneralSettingsManagerTest` — the one-time legacy theme copy: valid values only, a
-  stored shared value or invalid shared value wins, no overwrite after a selection, and the
-  bindings provider uses the migrating wrapper.
+- `MigratedGeneralSettingsManagerTest` — the sample's real legacy `setting.appearance.theme` key
+  and each `ThemeMode` value migrate through SAGE's shared migration, and the bindings provider
+  passes that key.
 - `StorageSearchHistoryManagerTest` — ordering, dedupe, cap, escaping, persistence round-trip.
 - `DemoDataResetterTest` — reset sequencing and defaults.
