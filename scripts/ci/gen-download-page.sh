@@ -77,7 +77,7 @@ one_channel() {
     fi
   fi
 
-  printf '\n### Desktop\n\nWindows and macOS installers bundle a Java runtime. Linux packages use Java 17 or newer from the system, which apt and dnf install automatically; a plain `dpkg -i` or `rpm -i` needs it already installed.\n'
+  printf '\n### Desktop\n\nWindows and macOS installers bundle a Java runtime. Linux packages use Java 25 or newer from the system, which apt and dnf install automatically; a plain `dpkg -i` or `rpm -i` needs it already installed.\n'
   if [ -z "$deb" ] && [ -z "$msi" ] && [ -z "$dmg" ]; then
     printf '\nNo desktop installer in this release.\n\n'
     return 0

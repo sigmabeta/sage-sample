@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-    // Same pure-JVM base as the feature modules: Kotlin/JVM, JVM 17, detekt and ktlint.
+    // Same pure-JVM base as the feature modules: Kotlin/JVM, JVM 25, detekt and ktlint.
     alias(libs.plugins.sage.jvm)
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
