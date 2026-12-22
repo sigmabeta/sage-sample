@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.core.screen.ScreenKey
@@ -38,6 +37,7 @@ import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryHost
 import net.sigmabeta.sage.ui.composables.Content
 import net.sigmabeta.sage.ui.list.AdaptiveListScreen
+import net.sigmabeta.sage.ui.navscaffold.SCREEN_SIDE_MARGIN
 import net.sigmabeta.sage.ui.navscaffold.ShellChrome
 import net.sigmabeta.sage.ui.search.SearchScreen as SageSearchScreen
 import net.sigmabeta.sage.ui.settings.SageSettingsContent
@@ -304,7 +304,7 @@ private fun SampleListScreen(
         model.Content(sink = sink, debug = debug, mod = itemModifier, pad = padding)
     }
 
-    val sideMargin = SCREEN_SIDE_MARGIN_DP.dp
+    val sideMargin = SCREEN_SIDE_MARGIN
     val screenModifier = Modifier.fillMaxSize()
 
     AdaptiveListScreen(
@@ -317,5 +317,3 @@ private fun SampleListScreen(
         itemContent = itemContent,
     )
 }
-
-private const val SCREEN_SIDE_MARGIN_DP = 16

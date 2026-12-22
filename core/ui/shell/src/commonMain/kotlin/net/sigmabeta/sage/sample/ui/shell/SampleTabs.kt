@@ -71,8 +71,9 @@ private fun DestinationIcon(destination: SampleDestination) {
 
 /**
  * Holds the shell's [ShellNavigator] for effects that live above the shell (the gate's route
- * restore and native deep links). SAGE provides [LocalShellNavigator] to the shell's screens and
- * top bar only, so each tab captures the same navigator as soon as its content composes.
+ * restore, native deep links and feature navigation effects). SAGE provides [LocalShellNavigator]
+ * to the shell's screens and top bar only, so each tab captures the same navigator as soon as its
+ * content composes.
  */
 @Stable
 internal class SampleShellNavigatorHolder {

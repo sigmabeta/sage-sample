@@ -14,6 +14,11 @@ plugins {
 /** The build's versioning mode: a release, a nightly, or a dev build. */
 val buildMode: VersioningMode = versioningMode()
 
+// Packages build-info.properties (branch and commit time) for SAGE's readAppInfo.
+sageAndroidApp {
+    buildInfoAsset = true
+}
+
 // Release signing. The keystore is committed, so only its passwords are secrets; the key alias and
 // the keystore's path are constants, and an environment variable can override each
 // (SAMPLE_KEY_ALIAS, SAMPLE_KEYSTORE_FILE, for a build with another key). Blank counts as unset:
@@ -36,9 +41,6 @@ android {
         // The launcher label: `@string/app_name`, or this app's nightly name below.
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
-        // Settings' About section displays these. The timestamp is captured when the build's
-        // BuildConfig is generated, so it reflects the build rather than the install.
-        buildConfigField("long", "BUILD_TIME_MS", "${System.currentTimeMillis()}L")
         // True only for the `benchmark` build type: MainActivity then reports the app fully drawn
         // when its first image cell composes, which the startup macrobenchmark records.
         buildConfigField("boolean", "BENCHMARK", "false")
@@ -90,7 +92,8 @@ android {
     }
 
     buildFeatures {
-        // BuildConfig.VERSION_NAME / VERSION_CODE / BUILD_TIME_MS feed the Settings About rows.
+        // BuildConfig.BENCHMARK and BuildConfig.DEBUG are read in code; Settings' About rows read
+        // SAGE's AppInfo from `readAppInfo` and its build-info.properties asset instead.
         buildConfig = true
     }
 }

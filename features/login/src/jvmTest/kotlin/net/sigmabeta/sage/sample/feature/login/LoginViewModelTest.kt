@@ -22,7 +22,6 @@ import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
-import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

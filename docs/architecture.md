@@ -77,7 +77,6 @@ core/settings/              KMP preference vocabulary shared by every app
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
   SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam (theme excluded)
   StorageSampleSettingsManager.kt  Storage-backed preferences (theme excluded)
-  GeneralSettingsMigration.kt  Storage wrapper copying the legacy theme lazily when GeneralSettingsManager reads it
   SettingsManagerBindings.kt  graph providers for SAGE's General/Debug managers and overlay provider
   SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
 core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
