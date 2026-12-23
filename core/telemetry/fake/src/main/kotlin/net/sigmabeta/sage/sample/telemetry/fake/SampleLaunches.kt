@@ -6,9 +6,6 @@ import net.sigmabeta.sage.sample.telemetry.startTelemetry
 import net.sigmabeta.sage.testing.TestCollector
 import java.io.File
 
-/** How long a launch that must send nothing gets to do it anyway. */
-private const val SILENCE_MS = 1_000L
-
 /**
  * Starts [first], lets [use] record Events in it, ends it once [queue] holds all of [expected], then starts
  * [next] over the same files, as the user's next launch would. Returns every body once the collector has all
@@ -39,7 +36,7 @@ fun <G : SampleTelemetryLaunch> TestCollector.bodiesOfOneLaunch(launch: G, use: 
     }
 
 /** Runs [block] in a started launch, then ends it and takes its crash handler down again. */
-private fun <G : SampleTelemetryLaunch, R> G.launched(block: G.() -> R): R {
+fun <G : SampleTelemetryLaunch, R> G.launched(block: G.() -> R): R {
     val handler = Thread.getDefaultUncaughtExceptionHandler()
     startTelemetry()
     try {
