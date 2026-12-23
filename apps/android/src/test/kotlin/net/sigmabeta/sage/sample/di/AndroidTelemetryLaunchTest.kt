@@ -132,6 +132,8 @@ class AndroidTelemetryLaunchTest {
             val beforeLater = collector.bodies.size
             graph(collector.endpoint, consent = true).launched {
                 collector.awaitNewDelivered(beforeLater, "app_open", queue())
+                // The crash drain runs separately, so give it time to record a crash it would resend.
+                Thread.sleep(SILENCE_MS)
             }
             val later = collector.bodies.drop(beforeLater).joinToString("\n")
             assertFalse("the later launch sends no crash", CRASH_EVENT in later)
