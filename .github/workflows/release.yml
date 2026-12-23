@@ -31,7 +31,9 @@ jobs:
     with:
       mode: release
       version: ${{ github.ref_name }}
+      telemetry-url: ${{ vars.TELEMETRY_URL }}
     secrets:
+      telemetry-token: ${{ secrets.TELEMETRY_TOKEN }}
       keystore-password: ${{ secrets.SAMPLE_KEYSTORE_PASSWORD }}
       key-password: ${{ secrets.SAMPLE_KEY_PASSWORD }}
 
