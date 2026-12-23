@@ -5,7 +5,8 @@ import net.sigmabeta.sage.appdirs.appDataDir
 import java.io.File
 
 /**
- * Where the desktop app keeps its settings file, and (beside it) the identity database.
+ * Where the desktop app keeps its settings file, and beside it the identity database, the Telemetry queue
+ * and the crash files.
  *
  * Earlier builds always used `~/.sage-sample`; a user who already has that directory keeps it, so
  * their settings and accounts stay put. A fresh install gets the per-OS data directory.
@@ -28,4 +29,14 @@ internal object SampleDesktopPaths {
         }
         return File(directory, SETTINGS_FILE_NAME)
     }
+
+    /** The settings file's directory, where the app keeps everything else too. */
+    fun dataDirectory(host: AppDirHost = AppDirHost.system()): File = settingsFile(host).absoluteFile.parentFile
+
+    /** The Telemetry **Events** not sent yet. */
+    fun telemetryQueueFile(host: AppDirHost = AppDirHost.system()): File =
+        File(dataDirectory(host), "telemetry/queue.jsonl")
+
+    /** The crash reports, and nothing else. */
+    fun crashDirectory(host: AppDirHost = AppDirHost.system()): File = File(dataDirectory(host), "crashes")
 }

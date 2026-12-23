@@ -8,6 +8,7 @@ import net.sigmabeta.sage.sample.identity.DemoAccounts
 import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
+import net.sigmabeta.sage.telemetry.TelemetryEndpoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -26,7 +27,7 @@ import kotlin.time.Duration.Companion.seconds
 class JvmSampleAppGraphTest {
     @Test
     fun `the desktop graph resolves its ViewModel factory and storage`() {
-        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create()
+        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT)
 
         assertNotNull(graph.metroViewModelFactory)
         assertNotNull(graph.storage)
@@ -34,7 +35,7 @@ class JvmSampleAppGraphTest {
 
     @Test
     fun `the desktop graph resolves the shared settings managers and overlay provider`() {
-        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create()
+        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT)
 
         assertNotNull(graph.generalSettingsManager)
         assertNotNull(graph.debugSettingsManager)
@@ -45,7 +46,7 @@ class JvmSampleAppGraphTest {
     fun `the desktop graph's identity source starts signed out and signs a Demo account in`() {
         val directory = Files.createTempDirectory("sage-sample-graph").toFile()
         withSettingsFile(File(directory, "settings.properties")) {
-            val identity = createGraphFactory<JvmSampleAppGraph.Factory>().create().identityRepository
+            val identity = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT).identityRepository
 
             runBlocking {
                 withTimeout(60.seconds) {
@@ -59,5 +60,9 @@ class JvmSampleAppGraphTest {
             }
         }
         assertTrue(File(directory, "sage-sample.db").exists())
+    }
+
+    private companion object {
+        val SILENT = TelemetryEndpoint(url = "", token = "")
     }
 }

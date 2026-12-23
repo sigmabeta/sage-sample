@@ -7,12 +7,13 @@ import dev.zacsweers.metro.SingleIn
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
-import net.sigmabeta.sage.logging.JvmHatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.DesktopBuildInfo
 import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.TelemetryErrorForwarder
+import net.sigmabeta.sage.telemetry.TelemetryJvmHatchet
 import java.io.File
 
 /**
@@ -25,16 +26,20 @@ import java.io.File
 @BindingContainer
 @ContributesTo(AppScope::class)
 object JvmSampleBindings {
-    /** Logs to stdout/stderr (WARN and above to stderr); desktop analytics are no-ops. */
+    /** Logs to stdout/stderr (WARN and above to stderr); [errorForwarder] counts errors in Telemetry. */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = JvmHatchet(HATCHET_TAG)
+    fun provideHatchet(errorForwarder: TelemetryErrorForwarder): Hatchet =
+        TelemetryJvmHatchet(HATCHET_TAG, errorForwarder)
 
-    /** Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. */
+    /**
+     * Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. A desktop build has
+     * no build type, so the dev version stands for debug: Telemetry sends it as the build's environment.
+     */
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = true,
+        isDebug = DesktopBuildInfo.VERSION_NAME == DEV_VERSION_NAME,
         versionName = DesktopBuildInfo.VERSION_NAME,
         versionCode = DesktopBuildInfo.VERSION_CODE,
         buildTimeMs = DesktopBuildInfo.BUILD_TIME_MS,
@@ -59,12 +64,15 @@ object JvmSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideSampleDatabase(): SampleDatabase {
-        val directory = settingsFile().absoluteFile.parentFile
+        val directory = SampleDesktopPaths.dataDirectory()
         directory.mkdirs()
         return SampleDatabases.file(File(directory, DATABASE_FILE_NAME).path)
     }
 
     private const val HATCHET_TAG = "SageSample"
+
+    /** The version of a build that is neither a release nor a nightly. */
+    private const val DEV_VERSION_NAME = "0.0.0-dev"
     private const val DATABASE_FILE_NAME = "sage-sample.db"
 
     private fun settingsFile(): File = SampleDesktopPaths.settingsFile()

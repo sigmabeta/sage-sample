@@ -5,14 +5,16 @@ import kotlinx.coroutines.launch
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.crash.CrashReporter
 import net.sigmabeta.sage.crash.CrashTelemetryDrain
+import net.sigmabeta.sage.telemetry.TelemetryConsent
 import net.sigmabeta.sage.telemetry.TelemetryErrorForwarder
 import net.sigmabeta.sage.telemetry.TelemetryReporter
 
-/** What [startTelemetry] needs from an Android or desktop app graph, which extends this. */
+/** Telemetry's part of an Android or desktop app graph, which extends this. [startTelemetry] starts it. */
 interface SampleTelemetryLaunch {
     val crashReporter: CrashReporter
     val crashTelemetryDrain: CrashTelemetryDrain
     val telemetryReporter: TelemetryReporter
+    val telemetryConsent: TelemetryConsent
     val errorForwarder: TelemetryErrorForwarder
     val appScope: CoroutineScope
     val dispatchers: SageDispatchers

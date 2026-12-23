@@ -44,4 +44,12 @@ class SampleDesktopPathsTest {
             SampleDesktopPaths.settingsFile(host("Linux")),
         )
     }
+
+    @Test
+    fun `the Telemetry queue and the crash files go beside the settings file`() {
+        val host = host("Linux", mapOf("sage.sample.settingsFile" to "/tmp/x/s.properties"))
+
+        assertEquals(File("/tmp/x/telemetry/queue.jsonl"), SampleDesktopPaths.telemetryQueueFile(host))
+        assertEquals(File("/tmp/x/crashes"), SampleDesktopPaths.crashDirectory(host))
+    }
 }

@@ -21,10 +21,12 @@ import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_SIZE
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
+import net.sigmabeta.sage.sample.telemetry.startTelemetry
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
+import net.sigmabeta.sage.telemetry.TelemetryEndpoint
 import net.sigmabeta.sage.ui.desktopwindow.BackKeyHandler
 import net.sigmabeta.sage.ui.desktopwindow.rememberPersistedWindowState
 import net.sigmabeta.sage.ui.desktopwindow.rememberWindowFocusLifecycleOwner
@@ -33,7 +35,8 @@ import net.sigmabeta.sage.ui.tabshell.DesktopShellPlatformBack
 import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
 
 /**
- * Desktop entry point: builds the app-scoped Metro graph once and opens the Compose window.
+ * Desktop entry point: builds the app-scoped Metro graph once, starts Telemetry and crash reporting, and
+ * opens the Compose window.
  *
  * Screens resolve their own view models with `metroViewModel()`, so the window only installs the
  * graph's `MetroViewModelFactory`; there is no feature state to hand across the boundary.
@@ -51,7 +54,11 @@ import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
  * links are ignored.
  */
 fun main(args: Array<String>) {
-    val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create()
+    val graph = createGraphFactory<JvmSampleAppGraph.Factory>()
+        .create(TelemetryEndpoint(TelemetryBuildConfig.URL, TelemetryBuildConfig.TOKEN))
+    // Before anything else, so that a failing start is reported too.
+    graph.startTelemetry()
+
     val deepLinks = MutableSampleDeepLinkSource(
         args.firstNotNullOfOrNull(SampleDeepLink::routeFor)?.toShellTarget(),
     )
