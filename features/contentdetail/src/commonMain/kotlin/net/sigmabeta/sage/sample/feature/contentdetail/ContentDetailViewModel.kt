@@ -29,6 +29,7 @@ import net.sigmabeta.sage.telemetry.TelemetryDetail
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.CONTENT_DETAIL_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.ContentDetailRepository
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.FavoritesRepository
 
 /**
@@ -139,11 +140,15 @@ class ContentDetailViewModel(
         if (current.content !is LCE.Content) return
         val wanted = !current.isFavorite
         viewModelScope.launch {
-            if (favorites.setFavorite(contentId, wanted)) {
+            when (favorites.setFavorite(contentId, wanted)) {
                 // On or off, never which content.
-                telemetry.recordAction(SampleAction.FAVORITE_TOGGLED, TelemetryDetail.of(wanted))
-            } else {
-                emitEvent(
+                FavoriteChange.CHANGED ->
+                    telemetry.recordAction(SampleAction.FAVORITE_TOGGLED, TelemetryDetail.of(wanted))
+
+                // Tapped before the favorites had loaded: the user changed nothing.
+                FavoriteChange.UNCHANGED -> Unit
+
+                FavoriteChange.FAILED -> emitEvent(
                     SageEvent.ShowSnackbar(
                         message = stringProvider.getString(SampleStringId.CONTENT_DETAIL_FAVORITE_FAILED),
                         withDismissAction = false,

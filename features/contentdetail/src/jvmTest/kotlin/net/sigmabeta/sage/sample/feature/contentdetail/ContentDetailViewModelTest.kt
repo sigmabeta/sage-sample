@@ -292,6 +292,26 @@ class ContentDetailViewModelTest {
     }
 
     @Test
+    fun `a tap that changes nothing is not recorded`() = runTest {
+        val viewModel = createViewModel()
+        val state = viewModel.uiStateActual
+        val events = collectEvents(viewModel)
+        val id = ContentId("list-items:7")
+        favorites.stored = setOf(id) // saved earlier, but not loaded, so the screen shows it as no favorite
+        viewModel.sendAction(SageAction.InitWithString(id.value))
+        advanceUntilIdle()
+        repository.emit(id, LCE.Content(CONTENT_DETAIL_FIXTURE.copy(id = id)))
+        advanceUntilIdle()
+
+        viewModel.sendAction(ContentDetailAction.ToggleFavorite)
+        advanceUntilIdle()
+
+        assertEquals(Icon.FavoriteFilled, toggleOf(state.value).icon)
+        assertTrue(events.none { it is SageEvent.ShowSnackbar })
+        assertTrue(telemetry.calls.isEmpty())
+    }
+
+    @Test
     fun `a favorite that cannot be saved is reported in a snackbar`() = runTest {
         val viewModel = createViewModel()
         val events = collectEvents(viewModel)

@@ -7,13 +7,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import net.sigmabeta.sage.sample.models.ContentId
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -29,7 +28,7 @@ class CachedFavoritesRepositoryTest {
         val repository = repository()
 
         assertEquals(emptySet<ContentId>(), repository.favorites.first())
-        assertFalse(repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.FAILED, repository.setFavorite(SEVEN, true))
         assertEquals(emptyList<String>(), source.calls)
     }
 
@@ -48,8 +47,8 @@ class CachedFavoritesRepositoryTest {
         val seen = mutableListOf<Set<ContentId>>()
         backgroundScope.launch { repository.favorites.collect { seen += it } }
 
-        assertTrue(repository.setFavorite(SEVEN, true))
-        assertTrue(repository.setFavorite(SEVEN, false))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(SEVEN, false))
 
         assertEquals(listOf(emptySet(), setOf(SEVEN), emptySet()), seen)
         assertEquals(emptySet<ContentId>(), source.stored["user-demo"])
@@ -62,16 +61,43 @@ class CachedFavoritesRepositoryTest {
         val repository = repository()
         source.failSets = true
 
-        assertFalse(repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.FAILED, repository.setFavorite(SEVEN, true))
 
         assertEquals(emptySet<ContentId>(), repository.favorites.first())
     }
 
     @Test
+    fun `asking for what is already so is no change`() = runTest(UnconfinedTestDispatcher()) {
+        source.stored["user-demo"] = mutableSetOf(SEVEN)
+        identity.state.value = IdentityState.SignedIn(DEMO)
+        val repository = repository()
+
+        assertEquals(FavoriteChange.UNCHANGED, repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(SEVEN, false))
+        assertEquals(FavoriteChange.UNCHANGED, repository.setFavorite(SEVEN, false))
+    }
+
+    @Test
+    fun `favorites that failed to load are shown once a later change has loaded them`() =
+        runTest(UnconfinedTestDispatcher()) {
+            source.stored["user-demo"] = mutableSetOf(SEVEN)
+            source.failedLoads = 1
+            identity.state.value = IdentityState.SignedIn(DEMO)
+            val repository = repository()
+            val seen = mutableListOf<Set<ContentId>>()
+            backgroundScope.launch { repository.favorites.collect { seen += it } }
+            assertEquals(listOf(emptySet<ContentId>()), seen)
+
+            assertEquals(FavoriteChange.UNCHANGED, repository.setFavorite(SEVEN, true))
+
+            assertEquals(setOf(SEVEN), seen.last())
+        }
+
+    @Test
     fun `signing in as another user never shows the previous user's favorites`() = runTest(UnconfinedTestDispatcher()) {
         val repository = repository()
         identity.state.value = IdentityState.SignedIn(DEMO)
-        assertTrue(repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(SEVEN, true))
         assertEquals(setOf(SEVEN), repository.favorites.first())
 
         identity.state.value = IdentityState.SignedOut
@@ -113,9 +139,14 @@ class CachedFavoritesRepositoryTest {
         val stored = mutableMapOf<String, MutableSet<ContentId>>()
         val calls = mutableListOf<String>()
         var failSets = false
+        var failedLoads = 0
 
         override suspend fun load(user: User): Set<ContentId> {
             calls += "load ${user.id}"
+            if (failedLoads > 0) {
+                failedLoads--
+                error("offline")
+            }
             return stored[user.id].orEmpty().toSet()
         }
 

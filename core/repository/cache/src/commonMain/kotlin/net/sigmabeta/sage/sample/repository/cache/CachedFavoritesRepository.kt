@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.sigmabeta.sage.sample.models.ContentId
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.FavoritesRepository
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
@@ -66,7 +67,8 @@ class CachedFavoritesRepository(
         if (state is IdentityState.SignedIn) {
             val user = state.user
             flow {
-                if (!ensureLoaded(user)) return@flow emit(emptySet())
+                // Goes on after a failed load: a later change loads them again.
+                if (!ensureLoaded(user)) emit(emptySet())
                 emitAll(cache.filterNotNull().filterUser(user).map { it.ids })
             }
         } else {
@@ -74,21 +76,22 @@ class CachedFavoritesRepository(
         }
     }
 
-    override suspend fun setFavorite(contentId: ContentId, favorite: Boolean): Boolean {
-        val user = (identity.state.value as? IdentityState.SignedIn)?.user ?: return false
+    override suspend fun setFavorite(contentId: ContentId, favorite: Boolean): FavoriteChange {
+        val user = (identity.state.value as? IdentityState.SignedIn)?.user ?: return FavoriteChange.FAILED
         return writes.withLock {
-            if (!ensureLoaded(user)) return@withLock false
-            val before = cache.value?.takeIf { it.userId == user.id }?.ids ?: return@withLock false
-            replace(user, before.with(contentId, favorite))
+            if (!ensureLoaded(user)) return@withLock FavoriteChange.FAILED
+            val before = cache.value?.takeIf { it.userId == user.id }?.ids ?: return@withLock FavoriteChange.FAILED
+            val after = before.with(contentId, favorite)
+            replace(user, after)
             try {
                 source.set(user, contentId, favorite)
-                true
+                if (after == before) FavoriteChange.UNCHANGED else FavoriteChange.CHANGED
             } catch (cancellation: CancellationException) {
                 replace(user, before)
                 throw cancellation
             } catch (@Suppress("TooGenericExceptionCaught") failure: Exception) {
                 replace(user, before)
-                false
+                FavoriteChange.FAILED
             }
         }
     }

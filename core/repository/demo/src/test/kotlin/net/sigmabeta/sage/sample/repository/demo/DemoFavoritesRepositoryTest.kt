@@ -9,14 +9,13 @@ import kotlinx.coroutines.test.runTest
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.database.UserEntity
 import net.sigmabeta.sage.sample.models.ContentId
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The in-process favorites: rows in [SampleDatabases] keyed by the User the Session belongs to. */
@@ -40,7 +39,7 @@ class DemoFavoritesRepositoryTest {
         val repository = repository()
         identity.state.value = IdentityState.SignedIn(DEMO)
 
-        assertTrue(repository.setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(SEVEN, true))
 
         assertEquals(setOf(SEVEN), repository.favorites.first())
         assertEquals(listOf("list-items:7"), database.favoriteDao().listForUser("user-demo").map { it.contentId })
@@ -71,13 +70,13 @@ class DemoFavoritesRepositoryTest {
         val second = DemoFavoritesRepository(identity, database, backgroundScope)
 
         assertEquals(setOf(SEVEN), second.favorites.first())
-        assertTrue(second.setFavorite(SEVEN, false))
+        assertEquals(FavoriteChange.CHANGED, second.setFavorite(SEVEN, false))
         assertEquals(emptySet<ContentId>(), second.favorites.first())
     }
 
     @Test
     fun `signed out changes are refused`() = runTest(UnconfinedTestDispatcher()) {
-        assertFalse(repository().setFavorite(SEVEN, true))
+        assertEquals(FavoriteChange.FAILED, repository().setFavorite(SEVEN, true))
     }
 
     private class FakeIdentity : IdentityRepository {

@@ -22,7 +22,7 @@ plugins {
 | `GridOfImagesRepository` | `load(offset, limit)` + `load()` | Grid of Images |
 | `SearchRepository` | `searchList(query)`, `searchGrid(query)` | Search |
 | `IdentityRepository` | `state: StateFlow<IdentityState>`, `suspend signIn(username, password): SignInOutcome`, `suspend signOut()` | Login, Sign-in gate, Settings |
-| `FavoritesRepository` | `favorites: Flow<Set<ContentId>>`, `suspend setFavorite(contentId, favorite): Boolean` | Content detail favorites |
+| `FavoritesRepository` | `favorites: Flow<Set<ContentId>>`, `suspend setFavorite(contentId, favorite): FavoriteChange` | Content detail favorites |
 
 `itemCount`/`itemAt` are suspend because the browser's implementation performs HTTP; the demo
 implementation is a direct call. The list calls carry operation-name constants and catalogue sizes
@@ -48,9 +48,9 @@ lives here because features and `:core:nav` already depend on this module.
 
 ## Favorites
 
-`FavoritesRepository` exposes the signed-in User's favorites and a settable/removable toggle. A
-`false` result leaves `favorites` unchanged when the client is signed out or the store could not
-save. Both implementations put `:core:repository:cache`'s User-keyed cache in front of their store.
+`FavoritesRepository` exposes the signed-in User's favorites and a settable/removable toggle. `setFavorite`
+returns a `FavoriteChange`: `CHANGED`, `UNCHANGED` when they already were as asked, or `FAILED`, with `favorites`
+as they were, when the client is signed out or the store could not save. Both implementations put `:core:repository:cache`'s User-keyed cache in front of their store.
 
 ## Wire models
 
