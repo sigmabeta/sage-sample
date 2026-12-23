@@ -19,8 +19,9 @@ other build is `0.0.0-dev` with code 1. `sageAndroidApp { buildInfoAsset = true 
 `build-info.properties` (branch and commit time) into every variant's assets, and
 `SampleApplication` passes the graph the `AppInfo` SAGE's `readAppInfo(context, isDebug =
 BuildConfig.DEBUG)` builds from it (version from `PackageManager`) for Settings' About rows.
-`buildConfig` is enabled for `BuildConfig.BENCHMARK` and `BuildConfig.DEBUG`. All build types are
-unminified. `telemetryEndpoint = true` packages `telemetry.properties`, blank in every type but `release`; the manifest
+`buildConfig` is enabled for `BuildConfig.BENCHMARK` and `BuildConfig.DEBUG`. `sage.android.app`
+minifies and shrinks `release` with R8, and `benchmark` inherits that through `initWith(release)`;
+`debug` is unminified. `telemetryEndpoint = true` packages `telemetry.properties`, blank in every type but `release`; the manifest
 asks for `INTERNET` for Telemetry only.
 
 Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from

@@ -67,7 +67,6 @@ android {
             isMinifyEnabled = false
         }
         getByName("release") {
-            isMinifyEnabled = false
             // Signed when the passwords are present; otherwise the APK is unsigned, as a local build
             // wants. A release or nightly build fails without them: see `checkReleaseSigningForRelease`.
             if (signRelease) signingConfig = signingConfigs.getByName("release")
