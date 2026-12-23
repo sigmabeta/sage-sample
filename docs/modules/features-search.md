@@ -27,7 +27,9 @@ The timing is SAGE's `SearchPipeline` (`:common:search`), configured with the sa
 4. The pipeline cancels the previous search first and drops results of a query that is no longer
    current, so a superseded search can neither waste work nor overwrite newer rows. The search runs
    on the disk dispatcher after the Settings simulate-delay.
-5. A blank query returns to the resting prompt immediately, without the debounce.
+5. `SearchTelemetryReporter` records one `search_performed` per submission once both sections have settled, with the number
+   of results and never the query.
+6. A blank query returns to the resting prompt immediately, without the debounce.
 
 ## Result generation
 
@@ -78,6 +80,7 @@ template, and the two section headers. `SEARCH_NO_RESULTS` takes one argument (t
 | `:core:viewmodel` (`api`) | Base class |
 | `:core:repository:api` (`api`) | Repository seams, constants and wire contract |
 | `:core:settings` (`api`) | `SearchHistoryManager` |
+| `:core:telemetry` (`api`) | `search_performed` |
 | `:core:models:api` | `SearchResult` + the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
 | `:common:images-coil` (SAGE) | `generated://` URLs |
@@ -89,4 +92,4 @@ template, and the two section headers. `SEARCH_NO_RESULTS` takes one argument (t
 
 `SearchResultGeneratorTest` (seeding, count bounds, kind independence),
 `DemoSearchRepositoryTest` (determinism, outcomes), `SearchResultGeneratorTest` (shared seed and bounds), `SearchStateTest` (resting/history/sections/
-no-results), `SearchViewModelTest` (debounce, min length, cancellation, two calls, history gates, undone edits).
+no-results), `SearchTelemetryReporterTest` (what counts as one search), `SearchViewModelTest` (debounce, min length, cancellation, two calls, history gates, undone edits).

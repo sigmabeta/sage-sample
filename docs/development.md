@@ -31,6 +31,20 @@ override the listen address, and `SAGE_METRICS_PORT` / `SAGE_METRICS_BIND_HOST` 
 because a port clash stops startup. A production distribution is
 `./gradlew :apps:server:installDist -Psage.js=true`.
 
+## Telemetry
+
+What is sent is in [privacy.md](privacy.md), and how it is wired in
+[architecture.md](architecture.md#telemetry-and-crash-reporting). A build sends nothing unless it was given both of these
+in its environment:
+
+```bash
+SAGE_TELEMETRY_BUILD_URL=http://127.0.0.1:4318/v1/logs SAGE_TELEMETRY_BUILD_TOKEN=local ./gradlew :apps:jvm:run
+```
+
+Only `release.yml` and `nightly.yml` set them, through `build-dist.yml`, and only on the Gradle steps that build what
+people install. Don't set them anywhere else: a desktop or browser build made with them reports, whatever it was for. On
+Android only the `release` type takes them, and it refuses plain `http`.
+
 ## Versions
 
 Every build is one of three modes, chosen by SAGE from the environment; nothing is set in Gradle:
@@ -64,6 +78,11 @@ and promote. This section lists only what this repository adds.
 | `RELEASE_DEPLOY_KEY` | `cut-release.yml` | the private half of a write deploy key on this repository; it pushes `release` and the tag, and bypasses the `release` ruleset |
 | `SAMPLE_KEYSTORE_PASSWORD` | `release.yml`, `nightly.yml` | the release keystore's password |
 | `SAMPLE_KEY_PASSWORD` | `release.yml`, `nightly.yml` | the release key's password |
+| `TELEMETRY_TOKEN` | `release.yml`, `nightly.yml` | the write token of the Telemetry collector; optional, with the variable below |
+
+**Variable** (Actions variables): `TELEMETRY_URL`, the collector's address with its whole path, such as
+`https://collector.example.com/v1/logs`. With neither it nor `TELEMETRY_TOKEN`, the published apps send nothing. With
+only one, the build fails and names the missing one.
 
 The keystore is **committed**, at `apps/android/sage-sample-release.jks`: it is the sample's own key, and
 its password is what protects it. The key alias is the constant `sage-sample`. `SAMPLE_KEYSTORE_FILE`

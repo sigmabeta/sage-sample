@@ -17,6 +17,10 @@ val buildMode: VersioningMode = versioningMode()
 // Packages build-info.properties (branch and commit time) for SAGE's readAppInfo.
 sageAndroidApp {
     buildInfoAsset = true
+    // Packages telemetry.properties: where a published release sends Telemetry. Blank, and the app
+    // silent, in every other build type and unless the build was given SAGE_TELEMETRY_BUILD_URL and
+    // SAGE_TELEMETRY_BUILD_TOKEN.
+    telemetryEndpoint = true
 }
 
 // Release signing. The keystore is committed, so only its passwords are secrets; the key alias and
@@ -91,6 +95,9 @@ android {
         getByName("test").kotlin.directories.add("src/testShared/kotlin")
     }
 
+    // The graph's host tests run the real logger and device facts over Android's stubs.
+    testOptions.unitTests.isReturnDefaultValues = true
+
     buildFeatures {
         // BuildConfig.BENCHMARK and BuildConfig.DEBUG are read in code; Settings' About rows read
         // SAGE's AppInfo from `readAppInfo` and its build-info.properties asset instead.
@@ -125,6 +132,8 @@ dependencies {
     implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
+    // Telemetry and crash reporting, minus Android's own parts (AndroidTelemetryBindings).
+    implementation(projects.core.telemetry)
     implementation(projects.core.ui.components.api)
 
     // The AppScope marker (net.sigmabeta.sage.di.AppScope) used by the app graph.
@@ -135,16 +144,16 @@ dependencies {
     implementation(libs.metrox.viewmodel.compose)
 
     implementation(libs.sage.common.appinfo)
-    implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.common.ui.strings)
     implementation(libs.sage.common.storage.common)
+    // The engine Telemetry is sent with.
+    implementation(libs.ktor.client.okhttp)
 
     implementation(libs.sage.android.coroutines)
-    implementation(libs.sage.android.logging)
     implementation(libs.sage.android.ui.strings)
     // Edge-to-edge system bars whose icons follow the app's Theme setting.
     implementation(libs.sage.android.ui.themes)
@@ -161,6 +170,7 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(projects.core.telemetry.fake)
 }
 
 // A release or nightly build is distributed, so its release variant must be signed: when the

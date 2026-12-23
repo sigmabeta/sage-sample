@@ -22,6 +22,8 @@ kotlin {
                 api(projects.core.strings.api)
                 api(projects.core.viewmodel)
                 api(projects.core.settings)
+                // The apps hand the shell a `ScreenViewRecorder`.
+                api(projects.core.telemetry)
                 api(projects.core.ui.components.api)
                 api(projects.core.ui.theme.api)
                 // Serves the generated-bitmap preview harness that now lives here.

@@ -18,21 +18,24 @@ SAGE itself is a Git submodule consumed through a Gradle composite build.
 
 ```
 apps/android/               Android application
-  SampleApplication.kt      owns the Metro AppScope graph
+  SampleApplication.kt      builds the Metro AppScope graph in onCreate and starts Telemetry
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
   di/SampleBindings.kt      app-side implementations of SAGE seams
+  di/AndroidTelemetryBindings.kt  Android's part of Telemetry, and where crash files go
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
+  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (logging, app info, storage, database)
+  di/JvmTelemetryBindings.kt  the desktop's part of Telemetry, and where crash files go
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
+  di/WebSampleBindings.kt   browser seams: app info, localStorage, Ktor client, browser history
+  di/WebTelemetryBindings.kt  the browser's part of Telemetry
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)
 apps/server/                Ktor server; serves the JS bundle and the JSON API
@@ -79,6 +82,12 @@ core/settings/              KMP preference vocabulary shared by every app
   StorageSampleSettingsManager.kt  Storage-backed preferences (theme excluded)
   SettingsManagerBindings.kt  graph providers for SAGE's General/Debug managers and overlay provider
   SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
+core/telemetry/             KMP Telemetry shared by every app, over SAGE's :common:telemetry
+  SampleTelemetryScreen.kt  the screens an Event can name
+  SampleAction.kt           the allowed actions and settings
+  SampleTelemetryBindings.kt  the reporter, over the app's SampleTelemetryPlatform
+  SampleTelemetryLaunch.kt  Android and desktop launch: crash handler, reporter, earlier crashes
+  fake/                     runs an app's launch against SAGE's TestCollector
 core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
   SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
@@ -207,7 +216,7 @@ app. The entry points:
 - `@Inject` (from `dev.zacsweers.metro`) marks injectable classes/constructors.
 - `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey` puts a
   screen's view model in the ViewModel map, where `metroViewModel<...>()` finds it.
-- `createGraphFactory<SampleAppGraph.Factory>().create(application)` builds it; Activity/Service
+- `createGraphFactory<SampleAppGraph.Factory>().create(…)` builds it in `SampleApplication.onCreate`; Activity/Service
   code reads bindings from the graph rather than receiving member injection.
 
 Every feature module applies SAGE's KMP conventions plus the Metro compiler plugin, so its view
@@ -482,10 +491,36 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   window is floating. The position stays the platform's business.
 - **Dispatchers and storage:** `JvmSampleBindings` provides `SageDispatchers` with
   `Dispatchers.Main` backed by `kotlinx-coroutines-swing` (the AWT event queue), plus the JVM
-  `Hatchet`, analytics, `AppInfo`, and a properties-file `Storage` implementation.
+  `Hatchet`, `AppInfo`, and a properties-file `Storage` implementation.
 
 The Metro graph is `JvmSampleAppGraph`; `Main.kt` builds it once and installs its
 `metroViewModelFactory` above the window, exactly as `MainActivity` does on Android.
+
+## Telemetry and crash reporting
+
+The sample is an example of SAGE's shared Telemetry. What it sends, and what it never sends, is in
+[privacy.md](privacy.md).
+
+- **One module, three small parts.** `:core:telemetry` has everything the apps share. Each app adds only a
+  `SampleTelemetryPlatform`: the endpoint, the device facts, the HTTP engine and where the queue lives. On Android and the
+  desktop it also provides the `CrashDirectory`. The server sends nothing.
+- **A build is silent unless it was told where to send.** SAGE's app plugins write the endpoint into the app
+  (`telemetryEndpoint = true`), blank by default. The code is the same either way: a blank endpoint gives a reporter that
+  makes no client and no file.
+- **The graph lists SAGE's containers**: `TelemetryBindings` (which also binds `Analytics`, so the apps have no provider of
+  their own), `StoredTelemetryConsentBindings`, and `CrashBindings` on Android and the desktop, with
+  `ExitInfoCrashBindings` for Android's native crashes and ANRs.
+- **Launch order matters.** `startTelemetry()` runs as soon as the graph exists, before anything else: in
+  `Application.onCreate` on Android and first in the desktop's `main`. The browser puts its crash listeners up even
+  before the graph, so its `main` makes the logger and passes it in.
+- **The logger counts errors.** Each platform's `Hatchet` is SAGE's Telemetry version. A logged error becomes an `error`
+  Event with the logger's tag and nothing else.
+- **One place records screens.** `SampleSignInGateHost` knows the screen on display across all of the gate's surfaces, from the
+  tab shell's routes or its own Login, and gives it to SAGE's `ScreenViewRecorder`. No screen or view model reports itself.
+- **Nothing private fits.** A screen is an object without arguments, an action's detail is an enum or a boolean, and a search
+  is only a number. `:uitest`'s `TelemetryTest` reads the request bodies of real use.
+- **The user decides** in Settings' Privacy section, which SAGE's screen adds because `SettingsViewModel` passes it a
+  `SageTelemetrySetting`.
 
 ## Adding a feature
 
@@ -503,3 +538,4 @@ The Metro graph is `JvmSampleAppGraph`; `Main.kt` builds it once and installs it
 5. To make it reachable, add a `SampleDestination`, a `SampleScreen` (resolving it with
    `metroViewModel`), and a `screenFor` branch in `:core:ui:shell`'s `SampleTabs.kt` — plus a nav
    label in `:core:strings:real` and a `SampleTab` if it becomes a top-level tab.
+   The compiler then asks for its name in Telemetry (`SampleTelemetryScreens.kt`).

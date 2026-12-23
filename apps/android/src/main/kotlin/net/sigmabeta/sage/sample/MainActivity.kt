@@ -85,6 +85,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     SampleApp(
                         identityRepository = launchHook.gatedIdentity,
+                        screenViews = graph.screenViewRecorder,
                         settingsManager = graph.settingsManager,
                         generalSettingsManager = graph.generalSettingsManager,
                         interFontFamily = InterFontFamily,

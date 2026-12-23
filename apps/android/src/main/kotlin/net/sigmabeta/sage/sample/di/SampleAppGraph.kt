@@ -6,12 +6,21 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.crash.CrashBindings
+import net.sigmabeta.sage.crash.ExitInfoCrashBindings
 import net.sigmabeta.sage.debug.ListItemOverlayProvider
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryLaunch
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
+import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
+import net.sigmabeta.sage.telemetry.TelemetryBindings
+import net.sigmabeta.sage.telemetry.TelemetryEndpoint
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
@@ -27,10 +36,24 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
  * `metroViewModel<...>()`. The graph therefore needs no accessor per screen — only
  * `metroViewModelFactory` (bound by SAGE's opt-in `ViewModelFactoryBindings`, listed in
  * `bindingContainers`), which MainActivity installs via `LocalMetroViewModelFactory`.
+ *
+ * [SampleTelemetryLaunch] adds what [net.sigmabeta.sage.sample.SampleApplication] starts Telemetry and crash
+ * reporting with.
  */
 @SingleIn(AppScope::class)
-@DependencyGraph(AppScope::class, bindingContainers = [ViewModelFactoryBindings::class])
-interface SampleAppGraph : ViewModelGraph {
+@DependencyGraph(
+    AppScope::class,
+    bindingContainers = [
+        ViewModelFactoryBindings::class,
+        TelemetryBindings::class,
+        StoredTelemetryConsentBindings::class,
+        CrashBindings::class,
+        ExitInfoCrashBindings::class,
+    ],
+)
+interface SampleAppGraph :
+    ViewModelGraph,
+    SampleTelemetryLaunch {
     /**
      * The composition root reads the persisted theme from this app-scoped manager before any
      * screen exists, so it is a graph accessor rather than a per-screen view model.
@@ -60,8 +83,14 @@ interface SampleAppGraph : ViewModelGraph {
      */
     val identityRepository: IdentityRepository
 
+    /** Records which screens are shown; the shell feeds it. */
+    val screenViewRecorder: ScreenViewRecorder
+
+    /** The app's logger; its errors are counted in Telemetry. */
+    val hatchet: Hatchet
+
     /**
-     * Contributed modules that take a `Context` (strings, analytics) get the application
+     * Contributed modules that take a `Context` (strings, storage) get the application
      * context from this binding. With a single app-scope graph there is no qualifier to
      * disambiguate — Metro matches `Context` directly.
      */
@@ -71,6 +100,14 @@ interface SampleAppGraph : ViewModelGraph {
 
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(@Provides application: Application): SampleAppGraph
+        /**
+         * [appInfo] and [telemetryEndpoint] are read from the installed package and its assets. A blank endpoint
+         * sends nothing.
+         */
+        fun create(
+            @Provides application: Application,
+            @Provides appInfo: AppInfo,
+            @Provides telemetryEndpoint: TelemetryEndpoint,
+        ): SampleAppGraph
     }
 }

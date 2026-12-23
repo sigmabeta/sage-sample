@@ -24,6 +24,9 @@ sageDesktopApp {
     // What the About rows show for the branch when git is unavailable. The generated values
     // otherwise come from git: the build's version name and code, the commit's time and the branch.
     fallbackBranch.set("desktop")
+    // TelemetryBuildConfig: where a published build sends Telemetry. Blank, and the app silent, unless
+    // the build was given SAGE_TELEMETRY_BUILD_URL and SAGE_TELEMETRY_BUILD_TOKEN.
+    telemetryEndpoint = true
 }
 
 dependencies {
@@ -39,6 +42,8 @@ dependencies {
     implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
+    // Telemetry and crash reporting, minus the desktop's own parts (JvmTelemetryBindings).
+    implementation(projects.core.telemetry)
     implementation(projects.core.ui.components.api)
 
     // Metro's ViewModel map (`ViewModelGraph`) and the factory installed above the window.
@@ -50,13 +55,14 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModelCompose)
 
     implementation(libs.sage.common.appinfo)
-    implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.app.dirs)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.coroutines.bindings)
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.storage.common)
+    // The engine Telemetry is sent with.
+    implementation(libs.ktor.client.okhttp)
     implementation(libs.sage.common.ui.desktopWindow)
     implementation(libs.sage.common.ui.keyboardFocus)
 
@@ -79,6 +85,7 @@ dependencies {
     implementation(libs.voyager.screenmodel)
 
     testImplementation(libs.junit4)
+    testImplementation(projects.core.telemetry.fake)
 }
 
 compose.desktop {

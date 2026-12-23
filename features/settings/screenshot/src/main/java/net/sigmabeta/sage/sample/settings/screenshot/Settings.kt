@@ -70,6 +70,8 @@ private fun settingsState(
     ),
     contributionOf = sampleSettingsContribution,
     themeMode = ThemeMode.SYSTEM,
+    telemetryCaptionId = SampleStringId.SETTINGS_CAPTION_TELEMETRY,
+    telemetryEnabled = true,
     listItemOverlay = false,
     developerVisible = true,
     expandedDropdownId = expandedDropdownId,

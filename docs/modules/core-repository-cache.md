@@ -22,10 +22,12 @@ rows) and `:core:repository:remote` (KMP including JS, `/api/me/favorites`). Bot
 - `CachedFavoritesRepository(identity, source, scope)` — a `FavoritesRepository` holding one User's
   set in memory. It is app-scoped and outlives a Sign out, so it is keyed by User id: the held set
   is dropped whenever `identity` leaves `SignedIn` or switches User, and it only emits for the
-  currently signed-in User. Signed out, `favorites` is empty and `setFavorite` returns `false`.
+  currently signed-in User. Signed out, `favorites` is empty and `setFavorite` returns `FAILED`.
   Writes are serialized by a mutex, applied optimistically to the flow, and rolled back when the
-  source throws (`false`); cancellation is rolled back and rethrown. A failed initial load emits
-  empty and returns `false` on a write.
+  source throws (`FAILED`); cancellation is rolled back and rethrown. A write that asks for what is
+  already so returns `UNCHANGED`. After a failed load the flow emits empty and stays open; the next
+  write loads again, and the flow then emits what the source holds. If that load fails too, the
+  write returns `FAILED`.
 
 ## Dependencies
 
@@ -41,7 +43,8 @@ Test-only: JUnit 4 and `kotlinx-coroutines-test`.
 
 `CachedFavoritesRepositoryTest` (`jvmTest`): signed out has no favorites and cannot change any; a
 signed-in User sees what the source holds for them; (un-)favoriting reaches the source and the
-flow; a source failure reverts the change and returns `false`; signing in as another User never
+flow; a source failure reverts the change and returns `FAILED`; asking for what is already so returns
+`UNCHANGED`; favorites that failed to load appear once a later write has loaded them; signing in as another User never
 shows the previous User's set (with or without a Signed out step); and signing out drops the cache
 so the next Sign in reads the source again.
 

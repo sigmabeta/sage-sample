@@ -1,17 +1,25 @@
 package net.sigmabeta.sage.sample.jvm.di
 
 import dev.zacsweers.metro.DependencyGraph
+import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
+import net.sigmabeta.sage.crash.CrashBindings
 import net.sigmabeta.sage.debug.ListItemOverlayProvider
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryLaunch
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
+import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
+import net.sigmabeta.sage.telemetry.TelemetryBindings
+import net.sigmabeta.sage.telemetry.TelemetryEndpoint
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 
@@ -25,6 +33,8 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
  * There is no `Context` binding on the desktop side: Android-only seams are replaced by
  * [JvmSampleBindings]. Dispatchers (`Main` is the AWT event queue, hence `kotlinx-coroutines-swing`)
  * and the app `CoroutineScope` (a `SupervisorJob`) come from SAGE's opt-in binding containers.
+ *
+ * [SampleTelemetryLaunch] adds what `main` starts Telemetry and crash reporting with.
  */
 @SingleIn(AppScope::class)
 @DependencyGraph(
@@ -33,9 +43,14 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
         JvmDispatcherBindings::class,
         AppScopeBindings::class,
         ViewModelFactoryBindings::class,
+        TelemetryBindings::class,
+        StoredTelemetryConsentBindings::class,
+        CrashBindings::class,
     ],
 )
-interface JvmSampleAppGraph : ViewModelGraph {
+interface JvmSampleAppGraph :
+    ViewModelGraph,
+    SampleTelemetryLaunch {
     /**
      * The composition root reads the persisted theme from this app-scoped manager before any
      * screen exists, so it is a graph accessor rather than a per-screen view model.
@@ -69,8 +84,15 @@ interface JvmSampleAppGraph : ViewModelGraph {
      */
     val identityRepository: IdentityRepository
 
+    /** Records which screens are shown; the shell feeds it. */
+    val screenViewRecorder: ScreenViewRecorder
+
+    /** The app's logger; its errors are counted in Telemetry. */
+    val hatchet: Hatchet
+
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(): JvmSampleAppGraph
+        /** [telemetryEndpoint] is where this build sends Telemetry; a blank one sends nothing. */
+        fun create(@Provides telemetryEndpoint: TelemetryEndpoint): JvmSampleAppGraph
     }
 }

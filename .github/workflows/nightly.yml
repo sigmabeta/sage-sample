@@ -43,7 +43,9 @@ jobs:
       # The date is the nightly's version: SAGE_NIGHTLY_DATE and the files' names both take it.
       version: ${{ needs.prepare.outputs.date }}
       ref: ${{ needs.prepare.outputs.sha }}
+      telemetry-url: ${{ vars.TELEMETRY_URL }}
     secrets:
+      telemetry-token: ${{ secrets.TELEMETRY_TOKEN }}
       keystore-password: ${{ secrets.SAMPLE_KEYSTORE_PASSWORD }}
       key-password: ${{ secrets.SAMPLE_KEY_PASSWORD }}
 

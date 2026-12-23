@@ -16,6 +16,7 @@ plugins {
 sageDesktopApp {
     buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
     fallbackBranch.set("desktop")
+    telemetryEndpoint = true
 }
 ```
 
@@ -44,9 +45,10 @@ came from.
 
 | File | Role |
 |---|---|
-| `Main.kt` | Creates `JvmSampleAppGraph`, registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
-| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
-| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `JvmHatchet`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope, the string provider or analytics (the last two are `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
+| `Main.kt` | Creates `JvmSampleAppGraph` with the endpoint from the generated `TelemetryBuildConfig`, starts Telemetry and crash reporting (`startTelemetry()`), registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
+| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `storage`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors. The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
+| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `TelemetryJvmHatchet`, `AppInfo` (`isDebug` in a dev build), SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope or the string provider (the last is `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
+| `di/JvmTelemetryBindings.kt` | The desktop's `SampleTelemetryPlatform` (OkHttp) and `CrashDirectory`: `telemetry/queue.jsonl` and `crashes/` beside the settings file. |
 | `ui/WindowDefaults.kt` | The window's default size (1000×800 dp) and its stored keys (`window.width`/`window.height`), handed to SAGE's persisted window state. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
@@ -77,7 +79,7 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 
 `:core:ui:shell` (which re-exports the features and shared core modules), the in-process data
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
-seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
+seams: `:core:strings:real`, `:core:settings`, `:core:telemetry` with Ktor's OkHttp engine, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
 JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
@@ -89,6 +91,7 @@ JUnit 4.
 JVM tests beside the module:
 
 - `JvmSampleAppGraphTest` — the graph resolves its entry points and ViewModel factory.
+- `JvmTelemetryLaunchTest` — what the graph sends to a collector, and that it sends nothing without an endpoint or consent.
 - `InterFontResourcesTest` — bundled font resources are present.
 - `WindowSizeContractTest` — the stored window keys and default size stay as they were, and a
   size saved by an earlier build restores. Back-key and window-state behaviour is tested in SAGE's

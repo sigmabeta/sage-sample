@@ -17,13 +17,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.sample.models.ContentId
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The browser's favorites over `/api/me/favorites`, against Ktor's MockEngine. */
@@ -70,8 +69,8 @@ class RemoteFavoritesRepositoryTest {
     fun `favoriting and un-favoriting send json PUT and DELETE for that id`() = runTest(UnconfinedTestDispatcher()) {
         val repository = repository()
 
-        assertTrue(repository.setFavorite(ContentId("grid-of-images:2"), true))
-        assertTrue(repository.setFavorite(ContentId("grid-of-images:2"), false))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(ContentId("grid-of-images:2"), true))
+        assertEquals(FavoriteChange.CHANGED, repository.setFavorite(ContentId("grid-of-images:2"), false))
 
         assertEquals(
             listOf(
@@ -89,7 +88,7 @@ class RemoteFavoritesRepositoryTest {
         putStatus = HttpStatusCode.InternalServerError
         val repository = repository()
 
-        assertFalse(repository.setFavorite(ContentId("grid-of-images:2"), true))
+        assertEquals(FavoriteChange.FAILED, repository.setFavorite(ContentId("grid-of-images:2"), true))
 
         assertEquals(setOf(SEVEN), repository.favorites.first())
     }
@@ -100,7 +99,7 @@ class RemoteFavoritesRepositoryTest {
             putStatus = HttpStatusCode.Unauthorized
             val repository = repository()
 
-            assertFalse(repository.setFavorite(ContentId("grid-of-images:2"), true))
+            assertEquals(FavoriteChange.FAILED, repository.setFavorite(ContentId("grid-of-images:2"), true))
 
             assertEquals(IdentityState.SignedOut, session.state.value)
             assertEquals(1, calls.count { it.startsWith("PUT") })

@@ -19,6 +19,8 @@ kotlin {
                 implementation(projects.core.strings.api)
                 api(projects.core.models.api)
                 api(projects.core.viewmodel)
+                // The favorite toggle's action Event.
+                api(projects.core.telemetry)
                 api(libs.metrox.viewmodel)
 
                 api(libs.sage.common.list)

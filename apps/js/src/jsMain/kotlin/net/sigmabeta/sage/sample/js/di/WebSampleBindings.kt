@@ -11,9 +11,8 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.appinfo.isDevelopmentBuild
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.ConsoleHatchet
-import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
@@ -39,15 +38,11 @@ import net.sigmabeta.sage.webshell.WindowHistory
 @BindingContainer
 @ContributesTo(AppScope::class)
 object WebSampleBindings {
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = ConsoleHatchet("SageSample")
-
     /** Version info shown in Settings' About section. */
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = false,
+        isDebug = isDevelopmentBuild(WebBuildInfo.VERSION_NAME),
         versionName = WebBuildInfo.VERSION_NAME,
         versionCode = WebBuildInfo.VERSION_CODE,
         buildTimeMs = WebBuildInfo.BUILD_TIME_MS,

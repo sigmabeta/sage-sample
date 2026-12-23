@@ -30,13 +30,14 @@ The shared screen renders, in SAGE's fixed order:
 3. **Simulation** (app section) — simulate-delay dropdown (`SimulateDelay`), animation-scale
    dropdown (`AnimationScale`), demo-outcome dropdown (`DemoOutcome`), "Home shows same content"
    checkbox and the "Reset demo data" row.
-4. **About** — SAGE's Version and Build date rows from `AppInfo`; the app contributes no About rows.
-5. **Developer** (hidden until unlocked by tapping Build date five times) — SAGE's list-item debug
+4. **Privacy** — SAGE's "Share usage and crash data" switch, over the caption `SETTINGS_CAPTION_TELEMETRY`.
+5. **About** — SAGE's Version and Build date rows from `AppInfo`; the app contributes no About rows.
+6. **Developer** (hidden until unlocked by tapping Build date five times) — SAGE's list-item debug
    overlay row, the Component library row (`componentLibrary = true`), then any app developer rows
    (none today).
 
 App rows and section titles use their own ids outside SAGE's `sage.settings.` namespace and never
-repeat SAGE's reserved visible titles or labels (`Appearance`, `About`, `Developer`, `Version`,
+repeat SAGE's reserved visible titles or labels (`Appearance`, `Privacy`, `About`, `Developer`, `Version`,
 `Build date`). Dropdowns are closed sets whose option order mirrors each enum's `entries`; app
 dropdown expansion uses `context.expandAction(settingId)`, so all dropdowns share SAGE's
 single-open-dropdown rule and the app collapses it with `collapseExpandedDropdown()` after a
@@ -46,7 +47,7 @@ selection.
 
 `SettingsViewModel : SageSettingsViewModel<SettingsState>` owns the Metro `@ViewModelKey` and
 passes `GeneralSettingsManager`, `DebugSettingsManager`, `AppInfo`, `sampleSettingsContribution`
-and the initial app state to the base:
+the initial app state and a `SageTelemetrySetting` (the Privacy section) to the base:
 
 - The base collects the shared theme (`setting.general.theme`), developer visibility and list-item
   overlay, handles `SageSettingsAction`s (theme, dropdown expansion, build-date taps and the
@@ -56,6 +57,8 @@ and the initial app state to the base:
   `signedInUser`.
 - `FontChoiceSelected`, `SimulateDelaySelected`, `AnimationScaleSelected` and
   `DemoOutcomeSelected` write through `SampleSettingsManager` and collapse the dropdown.
+- Each of those, and the Theme, is recorded in Telemetry as `setting_changed` when the value changes. SAGE's base handles
+  the Theme row itself, so `sendAction` is overridden to see it.
 - `HomeShowsSameContentToggled` writes the inverse of the current value.
 - `SignOutClicked` emits `SignOutRequested` (from `:core:repository:api`) and never calls
   `IdentityRepository.signOut()`: the shell maps it to `SampleSignInGateHolder.signOut`, which marks
@@ -79,6 +82,7 @@ from `SageSettingsStrings.english`.
 | Dependency | Why |
 |---|---|
 | `:core:settings` (`api`) | Preferences, `DemoDataResetter`, delay seam, shared settings managers |
+| `:core:telemetry` (`api`) | The consent behind the Privacy switch, and `setting_changed` |
 | `:core:repository:api` (`api`) | `User`, `IdentityRepository`, `SignOutRequested` |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | SAGE `:common:ui:settings-screen` (`api`) | Shared settings state, contribution API and ViewModel base exposed in this module's public API |
@@ -89,6 +93,6 @@ from `SageSettingsStrings.english`.
 `SettingsContributionTest` (section order, app rows in their slots, reserved-title discipline,
 dropdown labels/selection/expansion, Account visibility, reset row states, Component library in the
 Developer section, no duplicate ids) and `SettingsViewModelTest` (mirroring, theme flow and write
-through the shared key, app writes, expansion toggling, reset success/failure and the double-tap
+through the shared key, app writes, Telemetry consent and setting changes, expansion toggling, reset success/failure and the double-tap
 guard, identity/sign-out, Component library event, Developer unlock). Fixtures live in
 `SettingsTestFixtures.kt`.

@@ -15,8 +15,6 @@ kotlin {
             dependencies {
                 api(projects.core.strings.api)
                 implementation(libs.sage.common.di)
-                implementation(libs.sage.common.analytics)
-                implementation(libs.sage.common.logging)
             }
         }
 

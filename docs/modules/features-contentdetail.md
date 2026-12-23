@@ -85,6 +85,7 @@ at a larger size. Detail-owned rows use parent-qualified seeds
 |---|---|
 | `:core:viewmodel` (`api`) | Base class |
 | `:core:repository:api` (`api`) | Repository seams, constants and wire contract |
+| `:core:telemetry` (`api`) | `favorite_toggled` |
 | `:core:models:api` (`api`) | `ContentDetail`, `ContentId` and the route codec |
 | `:core:strings:api` | `SampleStringId` vocabulary |
 | `:common:images-coil` (SAGE) | `GeneratedImageFetcher.urlFor` |
@@ -103,6 +104,7 @@ navigation chain, snackbars), `DemoContentDetailRepositoryTest` (determinism, un
 The first CTA row is the signed-in User's favorite toggle (`Icon.FavoriteEmpty` "Add to favorites" /
 `Icon.FavoriteFilled` "Remove from favorites"). It exists only for loaded content. The view model
 collects `FavoritesRepository.favorites` for the addressed id into `ContentDetailState.isFavorite`
-and calls `setFavorite(!current)` on `ToggleFavorite`; a `false` result (signed out or not saved)
-shows the `CONTENT_DETAIL_FAVORITE_FAILED` snackbar. Whose favorites those are is the repository's
+and calls `setFavorite(!current)` on `ToggleFavorite`; `FAILED` (signed out or not saved)
+shows the `CONTENT_DETAIL_FAVORITE_FAILED` snackbar, and `CHANGED` is recorded in Telemetry as `on` or `off`, without the item.
+`UNCHANGED` does neither: the tap came before the favorites had loaded. Whose favorites those are is the repository's
 business (`CachedFavoritesRepository` keys by User and drops on sign-out), never this feature's.
