@@ -39,8 +39,8 @@ Every Event also says which app and device it comes from:
 - a random **Install id**, made at the first start of a build that sends Telemetry;
 - a random id for this run of the app;
 - the app's version, version code and branch, and whether it is a release or a development build;
-- Android, desktop or web; the version of the operating system or browser; the device's model name; and the
-  processor type. What the platform doesn't tell the app is sent as `unknown`.
+- Android, desktop or web, and the operating system; on Android and the desktop also its version and the processor type,
+  and on Android the device's model name. What the platform doesn't tell the app is sent as `unknown`.
 
 ## What is never sent
 
