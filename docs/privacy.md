@@ -20,7 +20,7 @@ again.
 
 ## What is sent
 
-Each **Event** has a name, a time and a few fields:
+Each **Event** has a name, a time, a severity (always `INFO`) and a few fields:
 
 | Event | When | Fields |
 | --- | --- | --- |
@@ -36,12 +36,14 @@ fields.
 
 Every Event also says which app and device it comes from:
 
+- the app's name, `sage-sample`;
 - a random **Install id**, made at the first start of a build that sends Telemetry;
 - a random id for this run of the app;
-- the app's version, version code and branch, and whether it is a release or a development build;
+- the app's version, version code and branch (or the start of its commit id), and whether it is a release or a development build;
 - Android, desktop or web, and the operating system. In the browser that is whatever the browser calls it, such as
   `Linux x86_64`. Android and the desktop add its version and the processor type, and Android the device's model name.
-  What the platform doesn't tell the app is sent as `unknown`.
+  What the platform doesn't tell the app is sent as `unknown`;
+- the version of this list of fields, now `1`, and the name of the code library that sends it.
 
 ## What is never sent
 
@@ -52,8 +54,9 @@ Every Event also says which app and device it comes from:
 There is one exception, for crashes. A piece of an error message that looks exactly like a line of code, or a single
 word used as an error's name, can't always be told apart from the real thing and may be included.
 
-Like any request, sending Telemetry shows your network address to the server that receives it. The app doesn't put the
-address, or any location, in an Event.
+Like any request, sending Telemetry shows your network address to the server that receives it, and in the browser also
+what the browser adds to every request, such as its name and version. The app itself adds only the build's write token, which
+is the same for everyone. It puts no address or location in an Event.
 
 ## What stays on your device
 
