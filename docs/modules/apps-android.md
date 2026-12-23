@@ -17,10 +17,11 @@ plugins {
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
 other build is `0.0.0-dev` with code 1. `sageAndroidApp { buildInfoAsset = true }` packages
 `build-info.properties` (branch and commit time) into every variant's assets, and
-`SampleBindings.provideAppInfo` supplies the `AppInfo` SAGE's `readAppInfo(context, isDebug =
+`SampleApplication` passes the graph the `AppInfo` SAGE's `readAppInfo(context, isDebug =
 BuildConfig.DEBUG)` builds from it (version from `PackageManager`) for Settings' About rows.
 `buildConfig` is enabled for `BuildConfig.BENCHMARK` and `BuildConfig.DEBUG`. All build types are
-unminified.
+unminified. `telemetryEndpoint = true` packages `telemetry.properties`, blank in every type but `release`; the manifest
+asks for `INTERNET` for Telemetry only.
 
 Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from
 `SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
@@ -47,10 +48,11 @@ the hook's class is absent, and the benchmark test pins its name.
 
 | File | Role |
 |---|---|
-| `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
+| `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` first thing in `onCreate`, from the installed package's `AppInfo` and Telemetry endpoint, and starts Telemetry and crash reporting (`startTelemetry()`); registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
 | `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
-| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
-| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo` (SAGE's `readAppInfo` over the packaged `build-info.properties` asset). The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider` `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors; the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
+| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`). The `Hatchet` is SAGE's `TelemetryAndroidHatchet`. The string provider comes from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+| `di/AndroidTelemetryBindings.kt` | Android's `SampleTelemetryPlatform` (OkHttp, `filesDir/telemetry/queue.jsonl`) and `CrashDirectory` (`filesDir/crashes`). |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
 `metroViewModel()`, so there is no per-app copy.
@@ -105,13 +107,14 @@ Navigation facts worth knowing:
 `:core:repository:demo` (its Metro bindings supply every `*Repository`) and the Android seams this
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
-`metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
+`metrox-viewmodel(-compose)`, `:core:telemetry`, Ktor's OkHttp engine, SAGE di/appinfo/logging/coroutines/ui-strings/perf and the
 Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.
 
 ## Tests
 
-The Android module's own unit tests cover the build-type hook checks and
+The Android module's own unit tests cover the build-type hook checks, what the graph sends to a collector
+(`AndroidTelemetryLaunchTest`), and
 `MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
 shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
 (`SampleDestinationTest`, `SampleNavActionTest`, `SampleContentDetailScreenKeyTest`,

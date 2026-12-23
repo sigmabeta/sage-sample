@@ -93,6 +93,9 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   app keeps only its entry point, Metro graph/bindings, storage, and platform seams: its
   `LocalShellPlatformBack` where needed, a screen lifecycle owner, and its Inter family. Don't
   re-add a navigation host or a destination-to-screen mapping to an app.
+- **Telemetry lives in `:core:telemetry`** ([its page](docs/modules/core-telemetry.md)). Only the shell records screens; a
+  feature records an action through `SampleAction`, with an enum or a boolean. Never pass text, an id or a user name.
+  Anything new that is sent goes in `docs/privacy.md` in the same change.
 - **Component Library is the reference integration of `:common:ui:component-library`.** `:features:componentlibrary`
   holds the gallery config in its state and forwards `ComponentLibraryAction`s to SAGE's reducer; the shell wraps its
   screen in `ComponentLibraryHost`. Settings' Developer row reaches it by emitting a `NavigateTo`.
@@ -100,7 +103,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `:core:settings`, `:core:repository:api`, `:core:repository:cache` and `:core:repository:remote` apply `sage.kmp` +
   `sage.kmp.js` (the ones with Metro bindings also apply `metro` directly — `sage.di`'s
   top-level `implementation` does not fit KMP source sets). `:common:images-coil` (SAGE),
-  `:core:strings:api`, `:core:strings:real`, `:core:ui:components:api`, `:core:ui:shell` and
+  `:core:strings:api`, `:core:strings:real`, `:core:telemetry`, `:core:ui:components:api`, `:core:ui:shell` and
   `:core:ui:theme:api` apply `sage.kmp` + `sage.kmp.js` (the UI/renderer modules also
   `sage.compose.kmp`). `:core:repository:demo` is JVM-only (`sage.jvm` + `metro`) because SAGE's
   `StringGenerator` lives in a JVM source set. `:core:database` applies `sage.kmp` + `ksp` (Room's
@@ -108,7 +111,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
   and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed from test source sets only
-  (`testImplementation`, `jvmTest`, and `:uitest`'s harness). `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
+  (`testImplementation`, `jvmTest`, and `:uitest`'s harness), and so is `:core:telemetry:fake`. `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
   `:features:*:screenshot` applies SAGE's
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
@@ -125,7 +128,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   only deliberately). `:apps:js` gets detekt from `sage.js.app`, which reads only
   `detekt-config.yml`, not the shared rules.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
-  test target); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
+  test target; `:core:telemetry` uses `src/commonTest`, which runs on JS too); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
   placeholder-art tests live in SAGE;
   `:core:database` round-trips its DAOs over an in-memory bundled-SQLite database in `src/jvmTest`;
   `:core:identity` tests its Room-backed rules and the limiter in `src/jvmTest` with an injected

@@ -21,7 +21,7 @@ app-owned string resource is `app_name` for the manifest label.
 |---|---|
 | `SampleStringProvider` | `StringProvider` delegating to SAGE's `MapStringProvider` over the sample's table merged with `SageComponentStrings.english` and `SageSettingsStrings.english`. An unmapped id throws (`No sample string mapping for $id`), so a missing string fails loudly instead of rendering blank. SAGE's formatters handle the `%1$s` / `%1$d` / `%s` / `%d` specifiers. |
 | `SampleStringProvider.string(id)` | Non-composable lookup for fixtures and the desktop window title. |
-| `SharedAppBindings` | `@BindingContainer` `@ContributesTo(AppScope::class)` providing `StringProvider` → `SampleStringProvider` and `Analytics` → `NoopAnalytics(hatchet)`, both `@SingleIn(AppScope)`. Android, desktop, browser and UI-spec graphs share one copy. Each app still binds its own `Hatchet`, `AppInfo` and `Storage`. |
+| `SharedAppBindings` | `@BindingContainer` `@ContributesTo(AppScope::class)` providing `StringProvider` → `SampleStringProvider`, `@SingleIn(AppScope)`. Android, desktop, browser and UI-spec graphs share one copy. Each app still binds its own `Hatchet`, `AppInfo` and `Storage`. |
 
 Values are a plain Kotlin map rather than Compose resources. The sample has a small, static,
 English-only table and no resource-codegen need; a `composeResources` pipeline would add build
@@ -33,8 +33,6 @@ complexity without changing what the goldens pin.
 |---|---|
 | `:core:strings:api` (`api`) | `SampleStringId` vocabulary |
 | `sage.common.di` (`implementation`) | `AppScope`, `@BindingContainer`, `@Provides` |
-| `sage.common.analytics` (`implementation`) | `Analytics`, `NoopAnalytics` |
-| `sage.common.logging` (`implementation`) | `Hatchet`, passed to `NoopAnalytics` |
 | `sage.common.ui.strings` (through `api`) | `MapStringProvider`, `SageComponentStrings`, `StringProvider`, `SageStringId` |
 
 Test-only: JUnit 4, SAGE's `:testing:test-support` (`libs.sage.testing.testSupport`).

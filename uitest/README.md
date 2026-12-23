@@ -28,12 +28,13 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 
 | File | What it is |
 | --- | --- |
-| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `assertTitle(id)`, `assertTabSelected`, `generalSettingsManager`, and `text(id)` (any `SageStringId`) to look text up in the shared table. |
-| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, no-op analytics, fixed app info, the shared settings managers and `ListItemOverlayProvider`. The Room-backed identity and favorites contributions are excluded. |
+| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `stay`, `assertTitle(id)`, `assertTabSelected`, `generalSettingsManager`, and `text(id)` (any `SageStringId`) to look text up in the shared table. |
+| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, silent Telemetry (or a mock collector, for a spec that asks), fixed app info, the shared settings managers and `ListItemOverlayProvider`. The Room-backed identity and favorites contributions are excluded. |
 | `harness/InMemoryFavoritesSource.kt` | An in-memory favorites source under the real User-keyed cache. The signed-in identity is the shared `FakeIdentityRepository` from `:core:identity:fake`. |
 | `TabsTest.kt` | Opens on Home; selects each tab. |
 | `DetailNavigationTest.kt` | Pushes content detail from Browse and pops it with the back arrow. |
 | `SearchTest.kt` | Types a query and gets results. |
+| `TelemetryTest.kt` | Reads the request bodies of real use: each screen once, no search text, content id or user name, a deep link, Login, and nothing with consent off. |
 | `SettingsTest.kt` | Opens the shared Settings screen from the menu, picks the Dark theme, and checks the value stored in `GeneralSettingsManager`. |
 
 ## Writing a spec
@@ -53,6 +54,7 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 - On a device the app under test must stay in the foreground and RESUMED for the whole run. A locked
   phone or a screen that times out mid-run makes every query fail with "No compose hierarchies
   found", whatever the spec does. Wake and unlock the phone and keep it awake while the run lasts.
+- A screen counts in Telemetry only once it has stayed: call `stay()` before asserting on a `screen_view`.
 - Name specs without spaces: backtick names with spaces need minSdk 30 on the device tree.
 - Each spec gets a fresh graph, so nothing it changes reaches the next spec.
 

@@ -15,9 +15,10 @@ because `FAIL_ON_PROJECT_REPOS` rejects its project repositories. The module onl
 
 | File | Role |
 |---|---|
-| `src/jsMain/kotlin/…/JsMain.kt` | Web graph, Escape/arrow-key handling, splash removal, `SampleApp` mount. |
+| `src/jsMain/kotlin/…/JsMain.kt` | Logger, crash listeners, web graph, Telemetry, Escape/arrow-key handling, splash removal, `SampleApp` mount. |
 | `…/di/WebSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. |
-| `…/di/WebSampleBindings.kt` | Strings, logger, analytics, `AppInfo`, localStorage storage, dispatchers, Ktor client, browser navigation (SAGE's `BrowserHistoryBridge` over `SampleRouteUrl`: `pushState`/`popstate` ↔ `SampleRoute`, Back delegates to `history.back()` when an app entry exists). |
+| `…/di/WebSampleBindings.kt` | `AppInfo`, localStorage storage, dispatchers, Ktor client, browser navigation (SAGE's `BrowserHistoryBridge` over `SampleRouteUrl`: `pushState`/`popstate` ↔ `SampleRoute`, Back delegates to `history.back()` when an app entry exists). |
+| `…/di/WebTelemetryBindings.kt` | The browser's part of Telemetry: endpoint, device facts, Ktor client, in-memory queue. |
 | `…/ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
 | `src/jsMain/resources/index.html` | SPA shell with `<base href="/">` and the launch splash. |
 | `webpack.config.d/okio-node-polyfills.js` | `os`/`path`/`fs` fallbacks okio's JS bundle needs. |
