@@ -4,12 +4,9 @@ plugins {
     alias(libs.plugins.sage.jvm)
 }
 
-sageJvm {
-    // Test-only and never on a device: it runs the JDK's own HTTP server.
-    androidApiCheck = false
-}
-
 dependencies {
     api(projects.core.telemetry)
+    // `TestCollector`, which the helpers extend.
+    api(libs.sage.testing.testSupport)
     implementation(libs.kotlinx.coroutines.core)
 }

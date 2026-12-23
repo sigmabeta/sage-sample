@@ -85,10 +85,9 @@ core/settings/              KMP preference vocabulary shared by every app
 core/telemetry/             KMP Telemetry shared by every app, over SAGE's :common:telemetry
   SampleTelemetryScreen.kt  the screens an Event can name
   SampleAction.kt           the allowed actions and settings
-  ScreenViewRecorder.kt     one screen_view per screen that stays on display
   SampleTelemetryBindings.kt  the reporter, over the app's SampleTelemetryPlatform
   SampleTelemetryLaunch.kt  Android and desktop launch: crash handler, reporter, earlier crashes
-  fake/                     TestCollector for the apps' launch tests
+  fake/                     runs an app's launch against SAGE's TestCollector
 core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
   SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
@@ -517,7 +516,7 @@ The sample is an example of SAGE's shared Telemetry. What it sends, and what it 
 - **The logger counts errors.** Each platform's `Hatchet` is SAGE's Telemetry version. A logged error becomes an `error`
   Event with the logger's tag and nothing else.
 - **One place records screens.** `SampleSignInGateHost` knows the screen on display across all of the gate's surfaces, from the
-  tab shell's routes or its own Login, and gives it to `ScreenViewRecorder`. No screen or view model reports itself.
+  tab shell's routes or its own Login, and gives it to SAGE's `ScreenViewRecorder`. No screen or view model reports itself.
 - **Nothing private fits.** A screen is an object without arguments, an action's detail is an enum or a boolean, and a search
   is only a number. `:uitest`'s `TelemetryTest` reads the request bodies of real use.
 - **The user decides** in Settings' Privacy section, which SAGE's screen adds because `SettingsViewModel` passes it a

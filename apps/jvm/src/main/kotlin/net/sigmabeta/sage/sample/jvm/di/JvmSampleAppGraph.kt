@@ -13,10 +13,10 @@ import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryLaunch
-import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
 import net.sigmabeta.sage.telemetry.TelemetryBindings
 import net.sigmabeta.sage.telemetry.TelemetryEndpoint

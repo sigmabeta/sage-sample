@@ -26,11 +26,11 @@ import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryPlatform
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
-import net.sigmabeta.sage.sample.telemetry.SampleTelemetryPlatform
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
 import net.sigmabeta.sage.telemetry.TelemetryBindings
 import net.sigmabeta.sage.telemetry.TelemetryConsent

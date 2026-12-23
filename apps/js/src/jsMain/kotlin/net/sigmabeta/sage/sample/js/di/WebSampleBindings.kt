@@ -11,12 +11,12 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.appinfo.isDevelopmentBuild
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
-import net.sigmabeta.sage.sample.telemetry.isDevelopmentBuild
 import net.sigmabeta.sage.sample.ui.shell.decodeShellTarget
 import net.sigmabeta.sage.sample.ui.shell.encodeShellTarget
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget

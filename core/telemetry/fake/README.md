@@ -1,5 +1,5 @@
 # `:core:telemetry:fake`
 
-`TestCollector`: a Telemetry collector on the loopback address that keeps the body of every request, and runs an Android
-or desktop graph's launch against itself. Plain `sage.jvm`, and used from test source sets only, with
-`testImplementation`. See [`:core:telemetry`](../../../docs/modules/core-telemetry.md).
+`bodiesOfOneLaunch` and `bodiesOfTwoLaunches`: run an Android or desktop graph's Telemetry launch the way a user would,
+against SAGE's `TestCollector`, and return what it sent. For test source sets only. See
+[`:core:telemetry`](../../../docs/modules/core-telemetry.md).

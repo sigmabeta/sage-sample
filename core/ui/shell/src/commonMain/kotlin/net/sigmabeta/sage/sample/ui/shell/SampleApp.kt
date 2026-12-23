@@ -12,10 +12,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.ThemeMode
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.ui.composables.LocalAnimationScale
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
 import net.sigmabeta.sage.ui.tabshell.ShellTarget

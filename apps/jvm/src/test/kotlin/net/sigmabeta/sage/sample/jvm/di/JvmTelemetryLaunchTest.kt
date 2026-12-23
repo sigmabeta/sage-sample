@@ -3,8 +3,10 @@ package net.sigmabeta.sage.sample.jvm.di
 import dev.zacsweers.metro.createGraphFactory
 import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
-import net.sigmabeta.sage.sample.telemetry.fake.TestCollector
+import net.sigmabeta.sage.sample.telemetry.fake.bodiesOfOneLaunch
+import net.sigmabeta.sage.sample.telemetry.fake.bodiesOfTwoLaunches
 import net.sigmabeta.sage.telemetry.TelemetryEndpoint
+import net.sigmabeta.sage.testing.TestCollector
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

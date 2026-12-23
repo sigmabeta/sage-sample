@@ -5,10 +5,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -22,7 +22,6 @@ import net.sigmabeta.sage.sample.nav.SampleDestination
 import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
@@ -30,9 +29,10 @@ import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.sample.uitest.harness.TestSampleAppGraph
 import net.sigmabeta.sage.sample.uitest.harness.createTestSampleAppGraph
 import net.sigmabeta.sage.settings.GeneralSettingsManager
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.testing.uitest.SageUiTest
-import net.sigmabeta.sage.ui.SageStringId
 import net.sigmabeta.sage.testing.uitest.runSageUiTest
+import net.sigmabeta.sage.ui.SageStringId
 
 /**
  * Runs [block] against the real sample shell over a fresh fake graph. The entry point every spec

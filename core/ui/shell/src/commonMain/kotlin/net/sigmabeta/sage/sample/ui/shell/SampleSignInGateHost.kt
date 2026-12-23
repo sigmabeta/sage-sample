@@ -26,7 +26,7 @@ import net.sigmabeta.sage.sample.nav.gateBackFallsThroughToHost
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
-import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.ui.composables.SageTopBar
 import net.sigmabeta.sage.ui.composables.TopBarLeading
 import net.sigmabeta.sage.ui.composables.rememberTopBarScroll

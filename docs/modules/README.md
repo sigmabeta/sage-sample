@@ -30,7 +30,7 @@ coordinates resolve to the included projects automatically.
 | [`:core:settings`](core-settings.md) | KMP library | Persisted preferences, demo outcome, simulated delay, recent-search history |
 | [`:core:strings:api`](core-strings-api.md) | KMP library | One `SampleStringId` vocabulary for every user-visible string |
 | [`:core:strings:real`](core-strings-real.md) | KMP library | The single id → English table (`SampleStringProvider`) |
-| [`:core:telemetry`](core-telemetry.md) | KMP library | The screens and actions Telemetry can send, the reporter, and the launch code; `:core:telemetry:fake` is its test collector |
+| [`:core:telemetry`](core-telemetry.md) | KMP library | The screens and actions Telemetry can send, the reporter, and the launch code; `:core:telemetry:fake` runs an app's launch in a test |
 | [`:core:ui:components:api`](core-ui-components-api.md) | KMP Compose library | `sampleRenderers` config for SAGE's shared renderer suite |
 | [`:core:ui:previews`](core-ui-previews.md) | Android test-support library | VM-free `ListState` rendering, device matrix and `FakeModelGenerator` |
 | [`:core:ui:shell`](core-ui-shell.md) | KMP Compose library | Shared composition root and Voyager navigation host |
