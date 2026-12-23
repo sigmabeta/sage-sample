@@ -15,7 +15,12 @@ import net.sigmabeta.sage.telemetry.androidTelemetryDevice
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 
-/** Android's own parts of Telemetry; `:core:telemetry` has the rest. */
+/**
+ * Android's own parts of Telemetry; `:core:telemetry` has the rest.
+ *
+ * Both write to `noBackupFilesDir`. Android backs up `filesDir` and copies it to a new device, which would send the
+ * queued Events again, and crash files have whole error messages, which must not leave the device.
+ */
 @BindingContainer
 @ContributesTo(AppScope::class)
 object AndroidTelemetryBindings {
@@ -27,10 +32,11 @@ object AndroidTelemetryBindings {
             device = androidTelemetryDevice(),
             httpClient = { HttpClient(OkHttp) },
             fileSystem = FileSystem.SYSTEM,
-            queuePath = context.filesDir.resolve("telemetry/queue.jsonl").toOkioPath(),
+            queuePath = context.noBackupFilesDir.resolve("telemetry/queue.jsonl").toOkioPath(),
         )
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideCrashDirectory(context: Context): CrashDirectory = CrashDirectory(context.filesDir.resolve("crashes"))
+    fun provideCrashDirectory(context: Context): CrashDirectory =
+        CrashDirectory(context.noBackupFilesDir.resolve("crashes"))
 }

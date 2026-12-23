@@ -57,13 +57,14 @@ address, or any location, in an Event.
 
 ## What stays on your device
 
-- **Unsent Events** wait in a file in the app's own storage. In the browser they are only in memory, so closing the tab
-  loses them.
+- **Unsent Events** wait in a file in the app's own storage, usually for up to a minute. In the
+  browser they are only in memory and are sent every few seconds, so closing the tab loses the last ones.
 - **Crash reports**, with the full error message, are kept in the app's own storage on Android and the desktop: the last
   20, in every build. They are never sent as they are; only the fields above are.
+- **Neither is in Android's backup of the app**, so they don't reach your backup or a new device.
 - **The Install id and your choice** are kept with the app's settings. To get a new Install id, clear the app's data on
-  Android, delete the app's settings on the desktop, or clear the site's data in the browser. Android can include them in
-  a backup of the app, and restoring that on another device gives it the same Install id.
+  Android, delete the app's settings on the desktop, or clear the site's data in the browser. Android can include the
+  settings in a backup of the app, and restoring that on another device gives it the same Install id and choice.
 
 ## The browser app's server
 

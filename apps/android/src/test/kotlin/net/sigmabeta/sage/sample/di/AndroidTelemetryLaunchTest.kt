@@ -18,7 +18,9 @@ import java.nio.file.Files
 
 /** What the Android graph, started as `SampleApplication` starts it, sends to a collector. */
 class AndroidTelemetryLaunchTest {
-    private val filesDir = Files.createTempDirectory("sage-sample-telemetry").toFile()
+    private val directory = Files.createTempDirectory("sage-sample-telemetry").toFile()
+    private val filesDir = File(directory, "files").apply { mkdir() }
+    private val noBackupFilesDir = File(directory, "no_backup").apply { mkdir() }
     private val collector = TestCollector()
 
     @After
@@ -29,7 +31,7 @@ class AndroidTelemetryLaunchTest {
         val sent = collector.bodiesOfTwoLaunches(
             first = graph(collector.endpoint, consent = true),
             next = { graph(collector.endpoint, consent = true) },
-            queue = File(filesDir, "telemetry/queue.jsonl"),
+            queue = File(noBackupFilesDir, "telemetry/queue.jsonl"),
             expected = listOf("screen_view", "\"Browse\"", "\"error\""),
         ) {
             telemetryReporter.telemetry.recordScreenView(SampleTelemetryScreen.Browse)
@@ -45,7 +47,18 @@ class AndroidTelemetryLaunchTest {
         val sent = collector.bodiesOfOneLaunch(silent) { recordSomething() }
 
         assertEquals(emptyList<String>(), sent)
-        assertFalse(File(filesDir, "telemetry").exists())
+        assertFalse(File(noBackupFilesDir, "telemetry").exists())
+    }
+
+    @Test
+    fun `unsent Events and crash files are kept out of backups`() {
+        val application = FakeApplication(filesDir, noBackupFilesDir)
+
+        val queue = AndroidTelemetryBindings.provideTelemetryPlatform(application, collector.endpoint).queuePath
+        val crashes = AndroidTelemetryBindings.provideCrashDirectory(application).file
+
+        assertEquals(File(noBackupFilesDir, "telemetry/queue.jsonl"), queue.toFile())
+        assertEquals(File(noBackupFilesDir, "crashes"), crashes)
     }
 
     @Test
@@ -62,13 +75,15 @@ class AndroidTelemetryLaunchTest {
 
     /** The settings store is one per process, so each test sets the [consent] it needs. */
     private fun graph(endpoint: TelemetryEndpoint, consent: Boolean) = createGraphFactory<SampleAppGraph.Factory>()
-        .create(FakeApplication(filesDir), APP_INFO, endpoint)
+        .create(FakeApplication(filesDir, noBackupFilesDir), APP_INFO, endpoint)
         .apply { telemetryConsent.setEnabled(consent) }
 
-    private class FakeApplication(private val directory: File) : Application() {
+    private class FakeApplication(private val files: File, private val noBackupFiles: File) : Application() {
         override fun getApplicationContext(): Context = this
 
-        override fun getFilesDir(): File = directory
+        override fun getFilesDir(): File = files
+
+        override fun getNoBackupFilesDir(): File = noBackupFiles
     }
 
     private companion object {
