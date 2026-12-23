@@ -39,6 +39,7 @@ include(
     ":core:settings",
     ":core:strings:api",
     ":core:strings:real",
+    ":core:telemetry",
     ":core:ui:components:api",
     ":core:ui:previews",
     ":core:ui:shell",
