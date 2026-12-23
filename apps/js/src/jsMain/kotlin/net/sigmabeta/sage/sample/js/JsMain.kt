@@ -29,8 +29,8 @@ import net.sigmabeta.sage.webshell.removeSplashElement
 
 /**
  * Browser entry point. Mirrors `apps/jvm`'s `main` and Android's `MainActivity.onCreate`: build the
- * app-scoped graph once, start Telemetry and its crash listeners, install its ViewModel factory and strings, then mount the shared shell in
- * a [ComposeViewport].
+ * app-scoped graph once, start Telemetry and its crash listeners, install the graph's ViewModel factory and strings,
+ * then mount the shared shell in a [ComposeViewport].
  *
  * The web client is a release-shaped client: the server owns the data and the generated artwork is
  * drawn directly (not fetched through Coil), so the app only supplies browser seams.

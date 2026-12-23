@@ -50,6 +50,14 @@ graph's launch the way a user would, once or twice over the same files, against 
 
 ## Tests
 
-`SampleEventsTest` (the request a collector gets, a silent build, consent off). The apps' `JvmTelemetryLaunchTest` and
+`SampleEventsTest` (the request a collector gets, a silent build, consent off) is in `commonTest`. CI and
+`scripts/ci/verify.sh` run it on the JVM only; for the browser, run it yourself:
+
+```sh
+./gradlew :core:telemetry:jvmTest
+./gradlew -Psage.js=true :core:telemetry:jsTest
+```
+
+The apps' `JvmTelemetryLaunchTest` and
 `AndroidTelemetryLaunchTest` run their real graphs against `TestCollector`, and `:uitest`'s `TelemetryTest` checks what the
 real screens send.

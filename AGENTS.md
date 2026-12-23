@@ -128,7 +128,8 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   only deliberately). `:apps:js` gets detekt from `sage.js.app`, which reads only
   `detekt-config.yml`, not the shared rules.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
-  test target; `:core:telemetry` uses `src/commonTest`, which runs on JS too); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
+  test target; `:core:telemetry` uses `src/commonTest`, whose JS run neither CI nor `verify.sh` does:
+  `./gradlew -Psage.js=true :core:telemetry:jsTest`); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
   placeholder-art tests live in SAGE;
   `:core:database` round-trips its DAOs over an in-memory bundled-SQLite database in `src/jvmTest`;
   `:core:identity` tests its Room-backed rules and the limiter in `src/jvmTest` with an injected

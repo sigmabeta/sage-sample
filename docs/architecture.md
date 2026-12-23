@@ -27,14 +27,14 @@ apps/android/               Android application
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
+  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (logging, app info, storage, database)
   di/JvmTelemetryBindings.kt  the desktop's part of Telemetry, and where crash files go
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
+  di/WebSampleBindings.kt   browser seams: app info, localStorage, Ktor client, browser history
   di/WebTelemetryBindings.kt  the browser's part of Telemetry
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)
