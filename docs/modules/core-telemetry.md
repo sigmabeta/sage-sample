@@ -21,6 +21,7 @@ plugins {
 | `ScreenViewRecorder` | Records the screen on display once it has stayed for 500 ms, so the screens a deep link passes through don't count. It waits for the stored consent first, or the first screen would be dropped. |
 | `SampleTelemetryPlatform` | What differs between the apps: endpoint, device facts, HTTP client, file system and queue path. Each app provides one. |
 | `SampleTelemetryBindings` | The one `TelemetryReporter`, as `sage-sample`, over that. |
+| `isDevelopmentBuild` | Whether a desktop or browser build is a dev build, which its Events say. |
 | `ErrorForwarderBindings` (Android, desktop) | The one `TelemetryErrorForwarder` the logger and the launch code share. The browser makes its own before its graph exists. |
 | `SampleTelemetryLaunch`, `startTelemetry()` (Android, desktop) | The graph accessors for the launch, and the launch itself: crash handler, reporter, error forwarder, then the crashes of earlier runs. |
 

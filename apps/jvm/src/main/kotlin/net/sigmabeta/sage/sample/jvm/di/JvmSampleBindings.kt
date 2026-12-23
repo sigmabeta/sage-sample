@@ -10,6 +10,7 @@ import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.database.SampleDatabases
 import net.sigmabeta.sage.sample.jvm.DesktopBuildInfo
+import net.sigmabeta.sage.sample.telemetry.isDevelopmentBuild
 import net.sigmabeta.sage.storage.common.PropertiesFileStorage
 import net.sigmabeta.sage.storage.common.Storage
 import net.sigmabeta.sage.telemetry.TelemetryErrorForwarder
@@ -32,14 +33,11 @@ object JvmSampleBindings {
     fun provideHatchet(errorForwarder: TelemetryErrorForwarder): Hatchet =
         TelemetryJvmHatchet(HATCHET_TAG, errorForwarder)
 
-    /**
-     * Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. A desktop build has
-     * no build type, so the dev version stands for debug: Telemetry sends it as the build's environment.
-     */
+    /** Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. */
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = DesktopBuildInfo.VERSION_NAME == DEV_VERSION_NAME,
+        isDebug = isDevelopmentBuild(DesktopBuildInfo.VERSION_NAME),
         versionName = DesktopBuildInfo.VERSION_NAME,
         versionCode = DesktopBuildInfo.VERSION_CODE,
         buildTimeMs = DesktopBuildInfo.BUILD_TIME_MS,
@@ -70,9 +68,6 @@ object JvmSampleBindings {
     }
 
     private const val HATCHET_TAG = "SageSample"
-
-    /** The version of a build that is neither a release nor a nightly. */
-    private const val DEV_VERSION_NAME = "0.0.0-dev"
     private const val DATABASE_FILE_NAME = "sage-sample.db"
 
     private fun settingsFile(): File = SampleDesktopPaths.settingsFile()

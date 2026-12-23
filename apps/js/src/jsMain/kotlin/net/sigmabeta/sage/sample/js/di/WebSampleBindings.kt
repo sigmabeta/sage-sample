@@ -16,6 +16,7 @@ import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
+import net.sigmabeta.sage.sample.telemetry.isDevelopmentBuild
 import net.sigmabeta.sage.sample.ui.shell.decodeShellTarget
 import net.sigmabeta.sage.sample.ui.shell.encodeShellTarget
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
@@ -41,7 +42,7 @@ object WebSampleBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = false,
+        isDebug = isDevelopmentBuild(WebBuildInfo.VERSION_NAME),
         versionName = WebBuildInfo.VERSION_NAME,
         versionCode = WebBuildInfo.VERSION_CODE,
         buildTimeMs = WebBuildInfo.BUILD_TIME_MS,
