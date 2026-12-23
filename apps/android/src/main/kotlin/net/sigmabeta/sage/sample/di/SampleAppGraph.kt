@@ -15,6 +15,7 @@ import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryLaunch
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
@@ -81,6 +82,9 @@ interface SampleAppGraph :
      * so the app-scoped repository is a graph accessor rather than a per-screen view model.
      */
     val identityRepository: IdentityRepository
+
+    /** Records which screens are shown; the shell feeds it. */
+    val screenViewRecorder: ScreenViewRecorder
 
     /** The app's logger; its errors are counted in Telemetry. */
     val hatchet: Hatchet

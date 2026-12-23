@@ -119,6 +119,7 @@ private val sampleStrings: Map<SageStringId, String> = mapOf(
     SampleStringId.SETTINGS_RESET_DEMO_DATA_SUCCESS to "Demo data reset",
     SampleStringId.SETTINGS_RESET_DEMO_DATA_FAILURE to
         "Couldn\u2019t reset demo data. Try again.",
+    SampleStringId.SETTINGS_CAPTION_TELEMETRY to "Screens, device and crashes; never what you type.",
     SampleStringId.SETTINGS_ACCOUNT_SECTION to "Account",
     SampleStringId.SETTINGS_ACCOUNT_SIGNED_IN_AS to "Signed in as",
     SampleStringId.SETTINGS_ACCOUNT_SIGN_OUT to "Sign out",

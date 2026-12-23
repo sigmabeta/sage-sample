@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.feature.search
 import net.sigmabeta.sage.testing.FakeAnalytics
 import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.FakeTelemetry
 import net.sigmabeta.sage.testing.setUpMainDispatcher
 import net.sigmabeta.sage.testing.single
 import net.sigmabeta.sage.testing.tearDownMainDispatcher
@@ -33,6 +34,7 @@ import net.sigmabeta.sage.components.LoadingItemListModel
 import net.sigmabeta.sage.components.SearchHistoryListModel
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -50,6 +52,7 @@ class SearchViewModelTest {
     private lateinit var dispatcher: TestDispatcher
     private lateinit var repository: FakeSearchRepository
     private lateinit var historyManager: FakeSearchHistoryManager
+    private val telemetry = FakeTelemetry()
 
     @Before
     fun setUp() {
@@ -591,6 +594,22 @@ class SearchViewModelTest {
         assertTrue(historyManager.recorded.isEmpty())
     }
 
+    @Test
+    fun `a settled search is recorded once, as its number of results`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceUntilIdle()
+        // Typing on without settling on another query re-emits the same submission.
+        viewModel.sendAction(SageAction.SearchQueryEntered("abcd"))
+        viewModel.sendAction(SageAction.SearchQueryEntered("abc"))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        val shown = listOf(state.listResults, state.gridResults).sumOf { (it as LCE.Content).data.size }
+        assertEquals(listOf(FakeTelemetry.Call.Search(shown, SampleTelemetryScreen.Search)), telemetry.calls)
+    }
+
     private fun List<ListModel>.listNames(): List<String> =
         filterIsInstance<ImageNameCaptionListModel>().map { it.name }
 
@@ -606,6 +625,7 @@ class SearchViewModelTest {
         },
         repository = repository,
         historyManager = historyManager,
+        telemetry = telemetry,
     )
 
     private companion object {

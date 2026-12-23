@@ -18,12 +18,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import cafe.adriel.voyager.navigator.Navigator
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.components.TitleBarModel
 import net.sigmabeta.sage.sample.nav.SampleGateSurface
 import net.sigmabeta.sage.sample.nav.gateBackFallsThroughToHost
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.ui.composables.SageTopBar
 import net.sigmabeta.sage.ui.composables.TopBarLeading
 import net.sigmabeta.sage.ui.composables.rememberTopBarScroll
@@ -44,11 +47,17 @@ import net.sigmabeta.sage.ui.voyager.WithPerScreenViewModelStore
  * 401) disposes every tab's inner navigator together with the screens and view models in it, and
  * the next Sign in opens fresh tab stacks.
  *
+ * It also tells [screenViews] which screen is on display, across all three surfaces.
+ *
  * Back on Blank or Login falls through to the host ([gateBackFallsThroughToHost]), like Back at the
  * shell's home root.
  */
 @Composable
-internal fun SampleSignInGateHost(identityRepository: IdentityRepository, onOuterBack: () -> Unit) {
+internal fun SampleSignInGateHost(
+    identityRepository: IdentityRepository,
+    screenViews: ScreenViewRecorder,
+    onOuterBack: () -> Unit,
+) {
     val holder = rememberSaveable(
         identityRepository,
         saver = SampleSignInGateHolder.saver(identityRepository),
@@ -67,10 +76,22 @@ internal fun SampleSignInGateHost(identityRepository: IdentityRepository, onOute
     val signOutScope = rememberCoroutineScope()
     val browserNavigation = LocalShellBrowserNavigation.current
 
+    // The screen on display, for Telemetry. The shell sets it from its routes; the gate's other surfaces here.
+    val shownScreen = remember { MutableStateFlow<SampleTelemetryScreen?>(null) }
+    LaunchedEffect(screenViews) { screenViews.follow(shownScreen) }
+    LaunchedEffect(gate.surface) {
+        when (gate.surface) {
+            is SampleGateSurface.Shell -> Unit
+            SampleGateSurface.Blank -> shownScreen.value = null
+            SampleGateSurface.Login -> shownScreen.value = SampleTelemetryScreen.Login
+        }
+    }
+
     when (val surface = gate.surface) {
         is SampleGateSurface.Shell -> key(surface.user.id) {
             SampleNavHost(
                 signInGate = holder,
+                onScreenShown = { shownScreen.value = it },
                 onOuterBack = onOuterBack,
                 onSignOut = { signOutScope.launch { holder.signOut(browserNavigation) } },
             )

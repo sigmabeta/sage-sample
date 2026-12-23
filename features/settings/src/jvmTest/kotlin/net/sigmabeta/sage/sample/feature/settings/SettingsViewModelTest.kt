@@ -28,12 +28,15 @@ import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.telemetry.SampleAction
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.testing.FakeAnalytics
 import net.sigmabeta.sage.testing.FakeStorage
 import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.FakeTelemetry
+import net.sigmabeta.sage.testing.FakeTelemetryConsent
 import net.sigmabeta.sage.testing.setUpMainDispatcher
 import net.sigmabeta.sage.testing.single
 import net.sigmabeta.sage.testing.tearDownMainDispatcher
@@ -50,6 +53,8 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
+    private val telemetry = FakeTelemetry()
+    private val consent = FakeTelemetryConsent()
 
     @Before
     fun setUp() {
@@ -59,6 +64,62 @@ class SettingsViewModelTest {
     @After
     fun tearDown() {
         tearDownMainDispatcher()
+    }
+
+    @Test
+    fun `the Privacy row shows the app's caption and turns Telemetry off`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        val row = viewModel.uiStateActual.value.listItems.filterIsInstance<NameCaptionCheckboxListModel>()
+            .single { it.name == SageSettingsStringId.LABEL_SHARE_TELEMETRY.toString() }
+        assertEquals(SampleStringId.SETTINGS_CAPTION_TELEMETRY.toString(), row.caption)
+        viewModel.sendAction(SageSettingsAction.TelemetryToggled)
+        advanceUntilIdle()
+
+        assertEquals(listOf(false), consent.setEnabledCalls)
+    }
+
+    @Test
+    fun `each changed setting is recorded with its new value`() = runTest(dispatcher) {
+        val viewModel = createViewModel(settings = FakeSettingsManager(initialHomeShowsSameContent = false))
+        advanceUntilIdle()
+
+        viewModel.sendAction(SageSettingsAction.ThemeSelected(ThemeMode.DARK))
+        viewModel.sendAction(SettingsAction.FontChoiceSelected(FontChoice.INTER))
+        viewModel.sendAction(SettingsAction.SimulateDelaySelected(SimulateDelay.ONE_SECOND))
+        viewModel.sendAction(SettingsAction.AnimationScaleSelected(AnimationScale.TWO_X))
+        viewModel.sendAction(SettingsAction.DemoOutcomeSelected(DemoOutcome.ERROR))
+        viewModel.sendAction(SettingsAction.HomeShowsSameContentToggled)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                "theme=dark",
+                "font=inter",
+                "simulate_delay=one_second",
+                "animation_scale=two_x",
+                "demo_outcome=error",
+                "home_shows_same_content=on",
+            ),
+            telemetry.calls.map { call ->
+                val change = call as FakeTelemetry.Call.Action
+                assertEquals(SampleAction.SETTING_CHANGED, change.action)
+                change.detail?.wireValue
+            },
+        )
+    }
+
+    @Test
+    fun `picking the value a setting already has records nothing`() = runTest(dispatcher) {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.sendAction(SageSettingsAction.ThemeSelected(ThemeMode.DEFAULT))
+        viewModel.sendAction(SettingsAction.FontChoiceSelected(FontChoice.DEFAULT))
+        advanceUntilIdle()
+
+        assertTrue(telemetry.calls.isEmpty())
     }
 
     @Test
@@ -447,6 +508,8 @@ class SettingsViewModelTest {
         debugSettingsManager = DebugSettingsManager(storage),
         appInfo = appInfo,
         identityRepository = identity,
+        telemetry = telemetry,
+        telemetryConsent = consent,
     )
 
     private fun accountRow(items: List<ListModel>): LabelValueListModel =

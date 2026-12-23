@@ -19,6 +19,8 @@ kotlin {
                 implementation(projects.core.strings.api)
                 // The persisted preferences the screen edits; also exposes the delay seam.
                 api(projects.core.settings)
+                // The Privacy row's consent and the setting changes' action Events.
+                api(projects.core.telemetry)
                 api(libs.metrox.viewmodel)
 
                 api(libs.sage.common.list)

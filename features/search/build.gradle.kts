@@ -21,6 +21,8 @@ kotlin {
                 api(projects.core.viewmodel)
                 // The recent-search list is persisted through the app-scoped settings module.
                 api(projects.core.settings)
+                // `search_performed`, with the result count only.
+                api(projects.core.telemetry)
                 api(libs.metrox.viewmodel)
 
                 api(libs.sage.common.list)

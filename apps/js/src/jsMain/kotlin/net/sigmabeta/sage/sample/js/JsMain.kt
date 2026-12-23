@@ -72,6 +72,7 @@ fun main() {
                 Box(modifier = Modifier.fillMaxSize().arrowKeyFocus()) {
                     SampleApp(
                         identityRepository = graph.identityRepository,
+                        screenViews = graph.screenViewRecorder,
                         settingsManager = graph.settingsManager,
                         generalSettingsManager = graph.generalSettingsManager,
                         browserNavigation = graph.browserNavigation,

@@ -19,10 +19,15 @@ import androidx.compose.ui.test.performTextInput
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.nav.SampleDestination
+import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
+import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
+import net.sigmabeta.sage.sample.ui.shell.toShellTarget
+import net.sigmabeta.sage.sample.uitest.harness.TestSampleAppGraph
 import net.sigmabeta.sage.sample.uitest.harness.createTestSampleAppGraph
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.testing.uitest.SageUiTest
@@ -31,10 +36,14 @@ import net.sigmabeta.sage.testing.uitest.runSageUiTest
 
 /**
  * Runs [block] against the real sample shell over a fresh fake graph. The entry point every spec
- * starts from.
+ * starts from. A spec about the launch itself passes its own [graph], or the route a [deepLink] opens.
  */
 @OptIn(ExperimentalTestApi::class)
-fun runSampleUiTest(block: SampleUiTest.() -> Unit) = runSageUiTest(create = ::SampleUiTest, block = block)
+fun runSampleUiTest(
+    graph: TestSampleAppGraph = createTestSampleAppGraph(),
+    deepLink: SampleRoute? = null,
+    block: SampleUiTest.() -> Unit,
+) = runSageUiTest(create = { compose -> SampleUiTest(compose, graph, deepLink) }, block = block)
 
 /**
  * The sample's UI-test DSL: SAGE's [SageUiTest] verbs plus the few that know this app's shell.
@@ -44,8 +53,12 @@ fun runSampleUiTest(block: SampleUiTest.() -> Unit) = runSageUiTest(create = ::S
  * wording change in `:core:strings:real` does not break a spec.
  */
 @OptIn(ExperimentalTestApi::class)
-class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(compose) {
-    private val graph = createTestSampleAppGraph()
+class SampleUiTest internal constructor(
+    compose: ComposeUiTest,
+    private val graph: TestSampleAppGraph,
+    deepLink: SampleRoute?,
+) : SageUiTest(compose) {
+    private val deepLinks = MutableSampleDeepLinkSource(deepLink?.toShellTarget())
 
     override val hatchet: Hatchet get() = graph.hatchet
     override val viewModelFactory: MetroViewModelFactory get() = graph.metroViewModelFactory
@@ -64,10 +77,12 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
         ) {
             SampleApp(
                 identityRepository = graph.identityRepository,
+                screenViews = graph.screenViewRecorder,
                 settingsManager = graph.settingsManager,
                 generalSettingsManager = graph.generalSettingsManager,
                 // The harness's resumed owner stands in for the window's or activity's foreground.
                 screenLifecycleOwner = lifecycleOwner,
+                deepLinkSource = deepLinks,
             )
         }
     }
@@ -98,6 +113,12 @@ class SampleUiTest internal constructor(compose: ComposeUiTest) : SageUiTest(com
     fun typeSearch(query: String) {
         pauseForObservation()
         compose.onNode(hasSetTextAction()).performTextInput(query)
+        compose.waitForIdle()
+    }
+
+    /** Stays on the current screen for long enough that it counts as shown. */
+    fun stay() {
+        compose.mainClock.advanceTimeBy(ScreenViewRecorder.SETTLE_TIME.inWholeMilliseconds * 2)
         compose.waitForIdle()
     }
 

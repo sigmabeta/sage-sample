@@ -12,6 +12,7 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
@@ -63,6 +64,9 @@ interface WebSampleAppGraph : ViewModelGraph {
 
     /** The client's Session; the Sign-in gate in the shell follows its state. */
     val identityRepository: IdentityRepository
+
+    /** Records which screens are shown; the shell feeds it. */
+    val screenViewRecorder: ScreenViewRecorder
 
     /** Telemetry, which `main` starts, and what it needs to hand over the crashes caught before. */
     val telemetryReporter: TelemetryReporter

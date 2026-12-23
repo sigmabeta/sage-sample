@@ -15,6 +15,7 @@ import net.sigmabeta.sage.sample.nav.SampleNavAction
 import net.sigmabeta.sage.sample.nav.navActionFor
 import net.sigmabeta.sage.ui.composables.text
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
 import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
@@ -30,10 +31,10 @@ import net.sigmabeta.sage.ui.tabshell.ShellTopBarOptions
  * navigator. `ShowSnackbar` is rendered by the shell's snackbar host instead.
  *
  * The shell exists only while Signed in ([SampleSignInGateHost]). [onRouteChanged] reports its
- * active route to [signInGate], so a Session lost mid-use can come back to it, and on opening the
- * gate's route to restore is applied through the shell navigator. With a browser bridge the URL is
- * that request instead: the shell reports routes to the bridge and the bridge applies the loaded
- * URL when the shell is ready.
+ * active route to [signInGate], so a Session lost mid-use can come back to it, and the route's
+ * screen to [onScreenShown] for Telemetry. On opening, the gate's route to restore is applied
+ * through the shell navigator. With a browser bridge the URL is that request instead: the shell
+ * reports routes to the bridge and the bridge applies the loaded URL when the shell is ready.
  *
  * [onOuterBack] is what SAGE's shell calls when its Back policy cannot pop or select the home tab.
  * [onSignOut] runs a feature's [net.sigmabeta.sage.sample.repository.SignOutRequested]. The host
@@ -43,6 +44,7 @@ import net.sigmabeta.sage.ui.tabshell.ShellTopBarOptions
 @Composable
 internal fun SampleNavHost(
     signInGate: SampleSignInGateHolder,
+    onScreenShown: (SampleTelemetryScreen) -> Unit,
     onOuterBack: () -> Unit = {},
     onSignOut: () -> Unit = {},
 ) {
@@ -102,7 +104,12 @@ internal fun SampleNavHost(
             widthClass = widthClass,
             topBar = topBar,
             snackbarHostState = snackbarHostState,
-            onRouteChanged = { target -> target.toSampleRoute()?.let(signInGate::onShellRoute) },
+            onRouteChanged = { target ->
+                target.toSampleRoute()?.let { route ->
+                    signInGate.onShellRoute(route)
+                    onScreenShown(route.screen.telemetryScreen)
+                }
+            },
             onOuterBack = onOuterBack,
         )
     }

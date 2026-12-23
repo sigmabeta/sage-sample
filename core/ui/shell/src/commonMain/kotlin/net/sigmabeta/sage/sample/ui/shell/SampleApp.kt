@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.sample.ui.theme.api.SampleTheme
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.settings.ThemeMode
@@ -27,6 +28,9 @@ import net.sigmabeta.sage.webshell.BrowserNavigation
  *
  * [identityRepository] is the client's Session. The Sign-in gate above the tabs follows its state:
  * nothing while the startup check runs, Login while Signed out, the tabbed shell while Signed in.
+ *
+ * [screenViews] records in Telemetry which screens are shown, Login included. This is the only place that
+ * does; no screen or view model reports itself.
  *
  * [generalSettingsManager] owns the shared theme mode (`setting.general.theme`), so a theme chosen
  * on the shared Settings screen recomposes this root and applies immediately;
@@ -55,6 +59,7 @@ import net.sigmabeta.sage.webshell.BrowserNavigation
 @Composable
 fun SampleApp(
     identityRepository: IdentityRepository,
+    screenViews: ScreenViewRecorder,
     settingsManager: SampleSettingsManager,
     generalSettingsManager: GeneralSettingsManager,
     interFontFamily: FontFamily = FontFamily.Default,
@@ -82,7 +87,11 @@ fun SampleApp(
             darkTheme = themeMode.isDark(isSystemInDarkTheme()),
             fontFamily = fontFamily,
         ) {
-            SampleSignInGateHost(identityRepository = identityRepository, onOuterBack = onOuterBack)
+            SampleSignInGateHost(
+                identityRepository = identityRepository,
+                screenViews = screenViews,
+                onOuterBack = onOuterBack,
+            )
         }
     }
 }

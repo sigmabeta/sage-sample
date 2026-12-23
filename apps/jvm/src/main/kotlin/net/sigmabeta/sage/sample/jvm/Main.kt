@@ -99,6 +99,7 @@ fun main(args: Array<String>) {
                     Box(Modifier.fillMaxSize().arrowKeyFocus()) {
                         SampleApp(
                             identityRepository = graph.identityRepository,
+                            screenViews = graph.screenViewRecorder,
                             settingsManager = graph.settingsManager,
                             generalSettingsManager = graph.generalSettingsManager,
                             interFontFamily = InterFontFamily,

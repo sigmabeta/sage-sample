@@ -26,6 +26,7 @@ import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.settings.DebugSettingsManager
 import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryPlatform
@@ -78,6 +79,7 @@ interface TestSampleAppGraph : ViewModelGraph {
     val listItemOverlayProvider: ListItemOverlayProvider
     val stringProvider: StringProvider
     val identityRepository: IdentityRepository
+    val screenViewRecorder: ScreenViewRecorder
     val hatchet: Hatchet
     val telemetryReporter: TelemetryReporter
     val telemetryConsent: TelemetryConsent

@@ -30,6 +30,7 @@ import net.sigmabeta.sage.search.anyHasContent
 import net.sigmabeta.sage.sample.models.SearchResult
 import net.sigmabeta.sage.sample.settings.SearchHistoryManager
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.telemetry.Telemetry
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.MIN_SEARCH_QUERY_LENGTH
 import net.sigmabeta.sage.sample.repository.SEARCH_GRID_OPERATION_NAME
@@ -58,6 +59,8 @@ internal const val SEARCH_HISTORY_RECORD_DELAY_MILLIS = 3_000L
  * row and clearing the field both go through the pipeline, so the field follows without a
  * separate channel. Recent searches come from [SearchHistoryManager]; clearing the field keeps
  * the history rendered.
+ *
+ * Each settled search is counted in Telemetry by [SearchTelemetryReporter], without its query.
  */
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
@@ -69,6 +72,7 @@ class SearchViewModel(
     override val delayManager: SampleDelayManager,
     private val repository: SearchRepository,
     private val historyManager: SearchHistoryManager,
+    telemetry: Telemetry,
 ) : SampleListViewModel<SearchState>() {
     override val screenIdentifier = AnalyticsScreen.SEARCH
 
@@ -90,6 +94,8 @@ class SearchViewModel(
             historyRecordDelayMillis = SEARCH_HISTORY_RECORD_DELAY_MILLIS,
         ),
     )
+
+    private val searchTelemetry = SearchTelemetryReporter(telemetry)
 
     /** The text of the search field, as the pipeline last received it. */
     val query: StateFlow<String> get() = pipeline.query
@@ -158,6 +164,7 @@ class SearchViewModel(
                         )
                     }
                 }
+                searchTelemetry.onSubmission(submission)
             }
             .launchIn(viewModelScope)
     }

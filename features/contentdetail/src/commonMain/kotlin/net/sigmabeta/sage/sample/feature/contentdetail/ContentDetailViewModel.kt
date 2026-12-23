@@ -22,7 +22,10 @@ import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
+import net.sigmabeta.sage.sample.telemetry.SampleAction
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
+import net.sigmabeta.sage.telemetry.Telemetry
+import net.sigmabeta.sage.telemetry.TelemetryDetail
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.sample.repository.CONTENT_DETAIL_OPERATION_NAME
 import net.sigmabeta.sage.sample.repository.ContentDetailRepository
@@ -57,6 +60,7 @@ class ContentDetailViewModel(
     override val delayManager: SampleDelayManager,
     private val repository: ContentDetailRepository,
     private val favorites: FavoritesRepository,
+    private val telemetry: Telemetry,
 ) : SampleListViewModel<ContentDetailState>() {
     override val screenIdentifier = AnalyticsScreen.NONE
 
@@ -135,7 +139,10 @@ class ContentDetailViewModel(
         if (current.content !is LCE.Content) return
         val wanted = !current.isFavorite
         viewModelScope.launch {
-            if (!favorites.setFavorite(contentId, wanted)) {
+            if (favorites.setFavorite(contentId, wanted)) {
+                // On or off, never which content.
+                telemetry.recordAction(SampleAction.FAVORITE_TOGGLED, TelemetryDetail.of(wanted))
+            } else {
                 emitEvent(
                     SageEvent.ShowSnackbar(
                         message = stringProvider.getString(SampleStringId.CONTENT_DETAIL_FAVORITE_FAILED),
