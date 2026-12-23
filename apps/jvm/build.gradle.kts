@@ -92,9 +92,7 @@ compose.desktop {
             packageName = if (sageAppVersion.nightly.get()) "sage-sample-nightly" else "sage-sample"
             // No packageVersion: sage.desktop.app versions the jpackage tasks from the desktop
             // version, lazily (git runs only when a packaging task needs it).
-            // Bundle the full JDK runtime: the app pulls in java.desktop (Compose Desktop uses
-            // AWT/Swing) and module inference can miss it, surfacing only as a runtime error.
-            includeAllModules = true
+            // No includeAllModules either: sage.desktop.app bundles every module the JDK can link.
         }
     }
 }

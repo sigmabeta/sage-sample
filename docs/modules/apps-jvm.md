@@ -8,7 +8,7 @@ seams.
 plugins {
     alias(libs.plugins.sage.jvm)          // Kotlin/JVM 25, detekt, ktlint
     alias(libs.plugins.sage.di)           // Metro
-    alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version
+    alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version, runtime modules
     alias(libs.plugins.compose.compiler)  // Compose codegen
     alias(libs.plugins.compose.multiplatform) // desktop application DSL
 }
@@ -20,8 +20,9 @@ sageDesktopApp {
 ```
 
 `compose.desktop.application` sets `mainClass = net.sigmabeta.sage.sample.jvm.MainKt`, package name
-`sage-sample`, and targets deb/rpm/msi/dmg with `includeAllModules = true` (Compose Desktop uses
-AWT/Swing, and module inference can miss `java.desktop`).
+`sage-sample`, and targets deb/rpm/msi/dmg. `sage.desktop.app` fills the bundled runtime with every module
+the building JDK can link, so nothing the app reaches only through reflection is missing, and allows
+native access, which Skiko needs on Java 25 to load without a warning.
 
 ## Build info
 
