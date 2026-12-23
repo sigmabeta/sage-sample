@@ -12,7 +12,7 @@ plugins {
 ```
 
 `namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
-`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
+`targetSdk` 36, `minSdk` 26, JVM 25 (all from `sage.android.app`). Version comes from
 `sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
 other build is `0.0.0-dev` with code 1. `sageAndroidApp { buildInfoAsset = true }` packages

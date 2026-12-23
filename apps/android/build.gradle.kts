@@ -2,7 +2,7 @@ import net.sigmabeta.sage.plugins.versioning.VersioningMode
 import net.sigmabeta.sage.plugins.versioning.versioningMode
 
 plugins {
-    // SDK levels, Java 17, Compose, detekt and ktlint come from SAGE's application plugin.
+    // SDK levels, Java 25, Compose, detekt and ktlint come from SAGE's application plugin.
     alias(libs.plugins.sage.compose.android.app)
     // Reads this build's versioning mode (`sageAppVersion`): the nightly build gets its own label.
     alias(libs.plugins.sage.app.versioning)

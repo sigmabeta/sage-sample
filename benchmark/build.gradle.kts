@@ -1,5 +1,5 @@
 plugins {
-    // `com.android.test`, SDK levels, Java 17, detekt and ktlint, the instrumentation runner, the
+    // `com.android.test`, SDK levels, Java 25, detekt and ktlint, the instrumentation runner, the
     // self-instrumenting test APK and the not-debuggable `benchmark` build type that matches the
     // app's variant by name all come from SAGE's benchmark plugin.
     alias(libs.plugins.sage.android.benchmark)

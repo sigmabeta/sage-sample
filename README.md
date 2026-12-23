@@ -27,7 +27,7 @@ screen directly on Android and the desktop, and the browser does the same from i
 
 | Tool | Version |
 |------|---------|
-| JDK | 17 or newer |
+| JDK | 25 or newer |
 | Android SDK | platform 37, with `sdk.dir` set in `local.properties` |
 | Git LFS | 3.x, for the screenshot tests |
 | Node and Yarn | Node 22 and Yarn 1.22, for the browser app only |
