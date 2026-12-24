@@ -25,6 +25,10 @@ sageDesktopApp {
 the building JDK can link, so nothing the app reaches only through reflection is missing, and allows
 native access, which Skiko needs on Java 25 to load without a warning.
 
+The published packages are built with Compose's release tasks (`packageReleaseDeb`, `packageReleaseMsi`,
+`packageReleaseDmg`), which shrink the app with ProGuard; the plain local tasks (`packageDeb`, `packageMsi`,
+`packageDmg`) package it unshrunk. See [SAGE's releasing doc](../../sage/docs/releasing.md#shrunk-desktop-packages).
+
 ## Build info
 
 `sage.desktop.app` generates `DesktopBuildInfo` into the main source set
