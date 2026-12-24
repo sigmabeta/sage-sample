@@ -242,15 +242,21 @@ it (the catalog is SAGE's own `gradle/libs.versions.toml`).
 
 ## Push gate
 
+Agents may push a branch, open a PR against `main`, and merge it, without asking each time.
 `git push` requires all of the following — no exceptions for "tiny changes":
 
 1. `scripts/ci/verify.sh` reports `OVERALL: PASS`.
-2. The human has explicitly approved the push.
+2. The human has approved any changed goldens.
 3. If the `sage` gitlink changed, the pinned commit is already on SAGE's remote.
    Verify with `git -C sage branch -r --contains "$(git rev-parse :sage)"`;
    otherwise CI's submodule checkout fails with `upload-pack: not our ref`.
 
-Don't `git commit` or `git push` unless explicitly asked.
+Merge only when every CI check has passed on the PR's head commit
+(`gh pr merge <n> --squash --match-head-commit <sha>`); never use `--admin` or `--auto`, and never
+push to `main` directly.
+
+Releases stay the human's call: don't push a version tag, touch the `release` branch or run
+**Cut a release** without being asked. Never force-push.
 
 ## Layout
 
