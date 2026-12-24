@@ -85,7 +85,7 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
 seams: `:core:strings:real`, `:core:settings`, `:core:telemetry` with Ktor's OkHttp engine, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
-JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
+JetBrains Compose runtime/foundation/ui, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
 on the AWT event queue), Voyager navigator/screenmodel (for the per-screen store), Coil core, and
 JUnit 4.

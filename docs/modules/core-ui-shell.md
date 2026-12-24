@@ -66,8 +66,8 @@ Re-exported (`api`), because the apps consume these through the shell: `:core:na
 Internal: SAGE `list`, `appcomm`, `ui.components`, `ui.settingsScreen`, `ui.iconsReal`,
 `ui.listScreens`, `ui.voyager`, `ui.searchScreen`, Metro's Compose resolver (`metrox-viewmodel-compose`),
 `androidx.lifecycle.runtimeCompose`, Voyager navigator/screenmodel and coroutines. The desktop
-`jvmMain` source set adds `coil-compose` and compile-only JetBrains `ui-tooling-preview` for the
-preview harness; the Android target adds the AndroidX BOM and compile-only preview artifact.
+`jvmMain` source set adds `coil-compose` and JetBrains `ui-tooling-preview` as `implementation` dependencies
+for the preview harness; the Android target adds the AndroidX BOM and compile-only preview artifact.
 Test-only: JUnit 4 and `kotlinx-coroutines-test`.
 
 ## Tests
