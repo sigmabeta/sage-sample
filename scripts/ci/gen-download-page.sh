@@ -54,11 +54,12 @@ one_channel() {
   # button <label> <url> [extra-classes]
   button() { printf '[%s](%s){ .md-button%s }\n' "$1" "$2" "${3:-}"; }
 
-  local apk_universal apk_arm64 apk_x86_64 deb msi dmg
+  local apk_universal apk_arm64 apk_x86_64 deb rpm msi dmg
   apk_universal=$(pick 'universal\.apk$')
   apk_arm64=$(pick 'arm64-v8a\.apk$')
   apk_x86_64=$(pick 'x86_64\.apk$')
   deb=$(pick '\.deb$')
+  rpm=$(pick '\.rpm$')
   msi=$(pick '\.msi$')
   dmg=$(pick '\.dmg$')
 
@@ -78,7 +79,7 @@ one_channel() {
   fi
 
   printf '\n### Desktop\n\nWindows and macOS installers bundle a Java runtime. Linux packages use Java 25 or newer from the system, which apt and dnf install automatically; a plain `dpkg -i` or `rpm -i` needs it already installed.\n'
-  if [ -z "$deb" ] && [ -z "$msi" ] && [ -z "$dmg" ]; then
+  if [ -z "$deb$rpm$msi$dmg" ]; then
     printf '\nNo desktop installer in this release.\n\n'
     return 0
   fi
@@ -86,9 +87,10 @@ one_channel() {
     printf '\n#### Windows\n\n'
     button ':material-microsoft-windows: Download the .msi :material-download:' "$msi" ' .md-button--primary'
   fi
-  if [ -n "$deb" ]; then
+  if [ -n "$deb" ] || [ -n "$rpm" ]; then
     printf '\n#### Linux\n\n'
-    button ':material-debian: Download the .deb :material-download:' "$deb" ' .md-button--primary'
+    [ -n "$deb" ] && button ':material-debian: Download the .deb :material-download:' "$deb" ' .md-button--primary'
+    [ -n "$rpm" ] && button ':material-redhat: Download the .rpm :material-download:' "$rpm"
   fi
   if [ -n "$dmg" ]; then
     printf '\n#### macOS\n\n'

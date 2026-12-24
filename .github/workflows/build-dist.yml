@@ -93,23 +93,34 @@ jobs:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           lfs: 'false'
-      # fakeroot and binutils are what jpackage's .deb step needs; Temurin already ships jpackage.
-      - name: Install the .deb toolchain
-        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
-      - name: Build the .deb
+      # fakeroot and binutils are what jpackage's .deb step needs, and rpm (rpmbuild) its .rpm step; Temurin
+      # already ships jpackage.
+      - name: Install the .deb and .rpm toolchains
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils rpm
+      - name: Build the .deb and the .rpm
         env:
           SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
           SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
-        run: ./gradlew :apps:jvm:packageReleaseDeb --build-cache --no-daemon --max-workers=4
-      - name: Name the installer
+        run: ./gradlew :apps:jvm:packageReleaseDeb :apps:jvm:packageReleaseRpm --build-cache --no-daemon --max-workers=4
+      # jpackage writes its real error to a log file rather than stdout; surface it so a failure here
+      # is diagnosable.
+      - name: Show jpackage logs on failure
+        if: failure()
         run: |
-          d=apps/jvm/build/compose/binaries/main-release/deb
-          mv "$d"/*.deb "$d/${DIST_NAME}-amd64.deb"
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      - name: Name the installers
+        run: |
+          d=apps/jvm/build/compose/binaries/main-release
+          mv "$d"/deb/*.deb "$d/deb/${DIST_NAME}-amd64.deb"
+          mv "$d"/rpm/*.rpm "$d/rpm/${DIST_NAME}-x86_64.rpm"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.mode }}-linux
           compression-level: 0
-          path: apps/jvm/build/compose/binaries/main-release/deb/*.deb
+          path: |
+            apps/jvm/build/compose/binaries/main-release/deb/*.deb
+            apps/jvm/build/compose/binaries/main-release/rpm/*.rpm
 
   windows:
     runs-on: windows-latest
