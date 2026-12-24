@@ -21,6 +21,7 @@ fun <G : SampleTelemetryLaunch> TestCollector.bodiesOfTwoLaunches(
     val texts = expected.toTypedArray()
     first.launched {
         await("app_open")
+        awaitQueueEmpty(queue)
         use()
         await(*texts, queue = queue)
     }
