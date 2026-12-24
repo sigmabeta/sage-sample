@@ -479,7 +479,8 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
   in `:core:settings`' `SettingsManagerBindings`.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
   The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
-  hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
+  keeps a store per navigator and screen, so a screen keeps its view model while it stays in the back stack. A popped
+  screen's view model is cleared once its closing slide ends.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
 - **Back and lifecycle:** SAGE's `DesktopShellPlatformBack`, provided through

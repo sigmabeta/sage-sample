@@ -51,7 +51,7 @@ dependency. `jvmTest` holds the shared shell tests.
 the font and animation scale; `identityRepository` drives the gate. Per-screen view-model stores
 and the foreground `Resume`/`Pause` pair come from SAGE's
 `:common:ui:voyager`: the tabs and the Login surface wrap every screen in `WithPerScreenViewModelStore`
-(a passthrough on Android, a `ScreenModel`-held store on desktop and web), `SampleApp` provides
+(a store per navigator and screen on every target), `SampleApp` provides
 `screenLifecycleOwner` as `LocalScreenLifecycleOwner`, and `SampleListScreen` runs
 `ScreenLifecycleEffect`.
 
