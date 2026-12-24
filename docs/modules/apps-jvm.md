@@ -58,9 +58,9 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 
 - **Per-screen view models.** Voyager's per-screen `ViewModelStoreOwner` plumbing is Android-only. On
   desktop every screen would share the window's store. The shared shell wraps each screen in SAGE's
-  `WithPerScreenViewModelStore` (`:common:ui:voyager`), which hangs a `ViewModelStore` off a Voyager
-  `ScreenModel` (disposed when the screen leaves the stack) off Android, so desktop and web need no
-  app-side wrapper.
+  `WithPerScreenViewModelStore` (`:common:ui:voyager`), which off Android keeps a
+  `ViewModelStore` per navigator and screen (cleared once a popped screen's closing slide ends), so
+  desktop and web need no app-side wrapper.
 - **Window focus lifecycle.** SAGE's `rememberWindowFocusLifecycleOwner()` builds a `LifecycleOwner` from window
   focus and `Main` passes it as `screenLifecycleOwner`, so the foreground `Resume`/`Pause` pair follows
   focus exactly as Android follows the activity.

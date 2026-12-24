@@ -67,8 +67,8 @@ an old navigation event; a collector only sees events emitted while it is subscr
 ### Lifecycle
 
 The instance lives in the Voyager screen's `ViewModelStore` (Voyager supplies one per screen on
-Android; on desktop and web the shell's SAGE `WithPerScreenViewModelStore` hangs one off a Voyager `ScreenModel`). It is retained while
-the screen stays in the back stack and cleared when popped, which cancels `viewModelScope` — and
+Android; on desktop and web the shell's SAGE `WithPerScreenViewModelStore` keeps one per navigator and screen). It is retained while
+the screen stays in the back stack and cleared once a popped screen's closing slide ends, which cancels `viewModelScope` — and
 therefore every `runInBackground` collector and the `scheduler`.
 
 ## Dependencies
