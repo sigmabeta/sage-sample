@@ -34,8 +34,8 @@ Gradle 9. Nothing depends on this module.
 | `ComponentLibraryColumns` | The same default state in `ComponentLibraryLayout.COLUMNS` (detail-style layout) |
 
 Each state is rendered through `ListScreenPreview` inside `ComponentLibraryHost(state.config.style)`;
-the viewport shows the Controls section and the first showcase rows. The sample's form rows sit
-farther down the list and are covered by unit tests rather than the goldens.
+the viewport shows the Controls section and the first showcase rows. The catalog's form rows sit
+farther down the list and are covered by SAGE unit tests rather than the goldens.
 
 ## Files
 

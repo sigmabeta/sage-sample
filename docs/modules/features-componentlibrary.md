@@ -14,18 +14,13 @@ plugins {
 
 ## State and rows
 
-The state is SAGE's `ComponentLibraryState(config, titleOf, extraRowsOf)`; the sample builds it with
+The state is SAGE's `ComponentLibraryState(config, titleOf)`; the sample builds it with
 `sampleComponentLibraryState(config)` (`SampleComponentLibrary.kt`):
 
-- `titleOf` is `NAV_COMPONENT_LIBRARY` with back shown.
-- `extraRowsOf` is `sampleFormRows`. SAGE's state compares both functions by reference, so each is held
-  in one property and every state shares it.
-- SAGE's state reports the layout's column type and returns `componentLibraryItems(config, extras)`.
-
-`sampleFormRows` adds one of each shared SAGE form row from `:common:ui:components`
-(`TextFieldListModel`, `ButtonListModel`, and `FormMessageListModel` in both tones), with text from
-existing Login ids and explicit `dataId`s from `componentLibraryExtraId(n)`, which cannot collide
-with the catalog's. They render through SAGE's built-in renderers.
+- `titleOf` is `NAV_COMPONENT_LIBRARY` with back shown. SAGE's state compares it by reference, so it
+  is held in one property and every state shares it.
+- SAGE's state reports the layout's column type and returns SAGE's component catalog, including its
+  form rows. The sample adds no rows of its own (no `extraRowsOf`).
 
 ## View model
 
@@ -48,5 +43,6 @@ SAGE's Component library row, and the shell maps `SageSettingsEvent.OpenComponen
 
 ## Tests
 
-`ComponentLibraryStateTest` (column type per layout, title, form rows, unique `dataId`s with the
-extras, shared function references) and `ComponentLibraryViewModelTest` (actions reach the config, the carried style and the rows).
+`ComponentLibraryStateTest` (column type per layout, title, unique `dataId`s, shared title
+function) and `ComponentLibraryViewModelTest` (actions reach the config, the carried style and the
+rows).
