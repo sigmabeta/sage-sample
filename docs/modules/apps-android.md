@@ -11,7 +11,7 @@ plugins {
 }
 ```
 
-`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
+`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37.1,
 `targetSdk` 36, `minSdk` 26, JVM 25 (all from `sage.android.app`). Version comes from
 `sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every

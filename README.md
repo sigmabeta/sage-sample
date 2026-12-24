@@ -33,7 +33,7 @@ and Settings turns it off. A build you make yourself sends nothing. [Privacy](do
 | Tool | Version |
 |------|---------|
 | JDK | 25 or newer |
-| Android SDK | platform 37, with `sdk.dir` set in `local.properties` |
+| Android SDK | platform 37.1, with `sdk.dir` set in `local.properties` |
 | Git LFS | 3.x, for the screenshot tests |
 | Node and Yarn | Node 22 and Yarn 1.22, for the browser app only |
 

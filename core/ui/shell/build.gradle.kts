@@ -85,7 +85,7 @@ dependencies {
     add("androidMainImplementation", platform(libs.androidx.compose.bom))
     add("androidMainCompileOnly", libs.androidx.compose.ui.tooling.preview)
     add(
-        "jvmMainCompileOnly",
+        "jvmMainImplementation",
         "org.jetbrains.compose.ui:ui-tooling-preview:" +
             libs.versions.composeMultiplatform.get(),
     )
