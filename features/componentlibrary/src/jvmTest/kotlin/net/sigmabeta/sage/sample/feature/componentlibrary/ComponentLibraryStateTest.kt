@@ -1,11 +1,7 @@
 package net.sigmabeta.sage.sample.feature.componentlibrary
 
 import net.sigmabeta.sage.testing.FakeStringProvider
-import net.sigmabeta.sage.components.ButtonListModel
-import net.sigmabeta.sage.components.FormMessageListModel
-import net.sigmabeta.sage.components.FormMessageTone
 import net.sigmabeta.sage.components.ListModel
-import net.sigmabeta.sage.components.TextFieldListModel
 import net.sigmabeta.sage.list.ColumnType
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryConfig
@@ -26,8 +22,8 @@ class ComponentLibraryStateTest {
 
     @Test
     fun `two states with the same config are equal`() {
-        // SAGE's state compares its title and row functions by reference, so the sample shares one
-        // instance of each; a new lambda per state would make every update look like a change.
+        // SAGE's state compares its title function by reference, so the sample shares one instance;
+        // a new lambda per state would make every update look like a change.
         assertEquals(sampleComponentLibraryState(), sampleComponentLibraryState())
     }
 
@@ -40,23 +36,7 @@ class ComponentLibraryStateTest {
     }
 
     @Test
-    fun `the sample form rows follow the catalog in every layout`() {
-        ComponentLibraryLayout.entries.forEach { layout ->
-            val items = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
-                .toListItems(FakeStringProvider.ids())
-
-            assertEquals(1, items.filterIsInstance<TextFieldListModel>().size)
-            assertEquals(1, items.filterIsInstance<ButtonListModel>().size)
-            val messages = items.filterIsInstance<FormMessageListModel>()
-            assertEquals(
-                setOf(FormMessageTone.ERROR, FormMessageTone.INFO),
-                messages.map { it.tone }.toSet(),
-            )
-        }
-    }
-
-    @Test
-    fun `no two rows share a dataId, extras included`() {
+    fun `no two rows share a dataId`() {
         ComponentLibraryLayout.entries.forEach { layout ->
             val items: List<ListModel> = sampleComponentLibraryState(ComponentLibraryConfig(layout = layout))
                 .toListItems(FakeStringProvider.ids())

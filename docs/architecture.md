@@ -114,7 +114,7 @@ features/search/            query + two deterministic generated result sets (lis
 features/search/screenshot/ Paparazzi goldens for Search
 features/settings/          contribution to SAGE's shared Settings screen: font, Account and Simulation rows
 features/settings/screenshot/  Paparazzi goldens for the shared Settings screen
-features/componentlibrary/  SAGE component gallery (debug tool) plus the shared form rows as extras
+features/componentlibrary/  SAGE component gallery (debug tool)
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
