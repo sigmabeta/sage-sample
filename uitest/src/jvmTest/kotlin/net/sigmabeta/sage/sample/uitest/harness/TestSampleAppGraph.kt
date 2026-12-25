@@ -6,10 +6,12 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metro.createGraphFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
+import net.sigmabeta.sage.debug.ListItemOverlayProvider
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.logging.JvmHatchet
@@ -24,10 +26,23 @@ import net.sigmabeta.sage.sample.repository.demo.DemoFavoritesRepository
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityBindings
 import net.sigmabeta.sage.sample.repository.demo.DemoIdentityRepository
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
+import net.sigmabeta.sage.sample.telemetry.SampleTelemetryPlatform
+import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.settings.GeneralSettingsManager
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.ScreenViewRecorder
+import net.sigmabeta.sage.telemetry.StoredTelemetryConsentBindings
+import net.sigmabeta.sage.telemetry.TelemetryBindings
+import net.sigmabeta.sage.telemetry.TelemetryConsent
+import net.sigmabeta.sage.telemetry.TelemetryDevice
+import net.sigmabeta.sage.telemetry.TelemetryEndpoint
+import net.sigmabeta.sage.telemetry.TelemetryPlatform
+import net.sigmabeta.sage.telemetry.TelemetryReporter
 import net.sigmabeta.sage.testing.FakeStorage
 import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
+import okio.Path.Companion.toPath
+import okio.fakefilesystem.FakeFileSystem
 
 /**
  * The app graph the UI specs run the real shell over: the desktop app's graph with its
@@ -47,6 +62,8 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
         JvmDispatcherBindings::class,
         AppScopeBindings::class,
         ViewModelFactoryBindings::class,
+        TelemetryBindings::class,
+        StoredTelemetryConsentBindings::class,
         TestSampleBindings::class,
     ],
     excludes = [
@@ -57,18 +74,38 @@ import net.sigmabeta.sage.viewmodel.factory.ViewModelFactoryBindings
 )
 interface TestSampleAppGraph : ViewModelGraph {
     val settingsManager: SampleSettingsManager
+    val generalSettingsManager: GeneralSettingsManager
+    val debugSettingsManager: DebugSettingsManager
+    val listItemOverlayProvider: ListItemOverlayProvider
     val stringProvider: StringProvider
     val identityRepository: IdentityRepository
+    val screenViewRecorder: ScreenViewRecorder
     val hatchet: Hatchet
+    val telemetryReporter: TelemetryReporter
+    val telemetryConsent: TelemetryConsent
 
     @DependencyGraph.Factory
     fun interface Factory {
-        fun create(): TestSampleAppGraph
+        fun create(@Provides telemetryPlatform: SampleTelemetryPlatform): TestSampleAppGraph
     }
 }
 
-/** A new, independent graph. */
-fun createTestSampleAppGraph(): TestSampleAppGraph = createGraphFactory<TestSampleAppGraph.Factory>().create()
+/**
+ * A new, independent graph. It sends no Telemetry unless given an [endpoint], and then through [httpClient] once the
+ * spec starts the graph's reporter.
+ */
+fun createTestSampleAppGraph(
+    endpoint: TelemetryEndpoint = TelemetryEndpoint(url = "", token = ""),
+    httpClient: () -> HttpClient = { error("A silent graph makes no client") },
+): TestSampleAppGraph = createGraphFactory<TestSampleAppGraph.Factory>().create(
+    SampleTelemetryPlatform(
+        endpoint = endpoint,
+        device = TelemetryDevice(TelemetryPlatform.DESKTOP, osVersion = "", modelIdentifier = "", abi = ""),
+        httpClient = httpClient,
+        fileSystem = FakeFileSystem(),
+        queuePath = "/telemetry/queue.jsonl".toPath(),
+    ),
+)
 
 /**
  * An [IdentityRepository] that is already signed in as [user], so the shell opens on its tabs rather

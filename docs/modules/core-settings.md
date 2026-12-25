@@ -17,7 +17,7 @@ plugins {
 
 | Type | Values / contract |
 |---|---|
-| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Persisted under `setting.appearance.theme` by `enumFlow`/`saveEnum`. |
+| `ThemeMode` | SAGE's `net.sigmabeta.sage.settings.ThemeMode` (`:common:settings:general`): `LIGHT`, `DARK`, `SYSTEM` (default), `isDark(systemDark)`, `darkOverride`. Owned by SAGE's `GeneralSettingsManager` under `setting.general.theme`; the legacy `setting.appearance.theme` value is copied there lazily on first theme read when the shared key is unset. |
 | `FontChoice` | `STANDARD` (platform family, default), `INTER` (bundled). Compose-free: each app maps it to a `FontFamily`. |
 | `SimulateDelay` | `NONE` (default), `ONE_SECOND`, `TWO_SECONDS`, `FIVE_SECONDS`, each with `millis`. |
 | `AnimationScale` | `ONE_X` (default), `TWO_X`, `THREE_X`, `FIVE_X`, each with its `Float` multiplier. The shell supplies it as the renderers' `LocalAnimationScale`. |
@@ -25,21 +25,39 @@ plugins {
 
 ### `SampleSettingsManager`
 
-A `StateFlow`-based interface for `themeMode`, `fontChoice`, `simulateDelay`,
-`animationScale`, `homeShowsSameContent`, and `demoOutcome`, plus a setter for each. `StateFlow`
-because the composition roots read the current value without collecting, while screens still react
-to changes.
+A `StateFlow`-based interface for `fontChoice`, `simulateDelay`, `animationScale`,
+`homeShowsSameContent`, and `demoOutcome`, plus a setter for each. `StateFlow` because the
+composition roots read the current value without collecting, while screens still react to changes.
+The shared theme is not part of this interface: SAGE's `GeneralSettingsManager` owns it.
 
 `StorageSampleSettingsManager` (`@SingleIn(AppScope)`, `@ContributesBinding`) implements it over
-SAGE's key-value `Storage`, one string key per preference (`setting.appearance.theme`,
+SAGE's key-value `Storage`, one string key per preference (`setting.appearance.font`,
 `setting.debug.animation_scale`, …). Missing or unrecognised values fall back to each preference's
-default instead of failing a screen.
+default instead of failing a screen. Theme is not one of its keys; the legacy theme copy lives in
+the general settings provider below.
+
+### Shared settings managers
+
+`SettingsManagerBindings` (`@BindingContainer`, `@ContributesTo(AppScope::class)`) provides the
+plain SAGE classes every app and test graph needs, since they carry no Metro annotations:
+
+- SAGE's `migratedGeneralSettingsManager(storage, legacyThemeKey = "setting.appearance.theme")`
+  supplies `GeneralSettingsManager` — the shared theme mode and general preferences. Its `Storage`
+  wrapper copies a valid legacy `setting.appearance.theme` value into `setting.general.theme`
+  lazily when the theme flow is first collected and the shared key is unset. The copy happens
+  before the first theme emission, so Android's system bars cannot observe the default first, and a
+  stored shared value always wins.
+- `DebugSettingsManager(storage)` — developer visibility and list-item overlay switches.
+- `ListItemOverlayProvider(debugSettingsManager, scope, dispatchers)` — the effective overlay flag
+  (`setting.debug.listitem.overlay` AND developer options visible) collected by `ProvideSampleText`
+  for the composition roots and passed to `SageRenderers.showListItemDebugOverlay`.
 
 ### Delay seam
 
-`SampleDelayManager : DelayManager` adds `delayMillis()`. `SettingsDelayManager` reads the
-persisted `SimulateDelay` **when a load starts**, so a change affects the next load, not one in
-flight. `:core:viewmodel`'s `runInBackground` is the only consumer of the duration.
+`SampleDelayManager : DelayManager` derives `shouldDelay()` from the duration: a positive
+`delayMillis()` delays, zero does not. `SettingsDelayManager` overrides `delayMillis()` and reads
+the persisted `SimulateDelay` **when a load starts**, so a change affects the next load, not one in
+flight. SAGE's `runInBackground` is the consumer of the duration.
 
 ### `SearchHistoryManager`
 
@@ -59,20 +77,29 @@ running it off the main thread is the caller's job (Settings does this).
 | Dependency | Why |
 |---|---|
 | `sage.common.storage.common` (`api`) | The key-value `Storage` seam |
+| `sage.common.settings.general` (`api`) | `ThemeMode` and the shared settings managers |
 | `sage.common.list` (`api`) | `DelayManager`, which `SampleDelayManager` extends |
 | `sage.common.di` (`api`) | `AppScope` for the scoped bindings |
+| `sage.common.debug` (`api`) | `ListItemOverlayProvider`, provided in the graph and in the provider's public signature |
+| `sage.common.coroutines` (`api`) | `SageDispatchers`, injected into the overlay provider and in its public signature |
 | `kotlinx-coroutines-core` | Flows, scopes, mutex |
 
 ## Runtime wiring
 
 The concrete managers are `@SingleIn(AppScope::class)` + `@ContributesBinding(AppScope::class)`, so
 Metro binds each interface to its implementation without a module listing them. Each app supplies
-the `Storage` and `CoroutineScope`: Android uses Preferences DataStore
-(SAGE's `DataStoreStorage`), desktop a properties file (SAGE's `PropertiesFileStorage`).
+the `Storage` and `CoroutineScope`: Android uses Preferences DataStore (SAGE's `DataStoreStorage`),
+desktop a properties file (SAGE's `PropertiesFileStorage`), the browser `LocalStorageStorage`.
+`SettingsManagerBindings` contributes the shared managers and overlay provider to the same scope;
+each app graph exposes `generalSettingsManager`, `debugSettingsManager` and
+`listItemOverlayProvider` for the composition roots and tests.
 
 ## Tests
 
 - `SettingsModelsTest` — entry payloads and `DemoOutcome.select`.
-- `StorageSampleSettingsManagerTest` — persistence, defaults, fallback parsing.
+- `StorageSampleSettingsManagerTest` — persistence, defaults and fallback parsing.
+- `MigratedGeneralSettingsManagerTest` — the sample's real legacy `setting.appearance.theme` key
+  and each `ThemeMode` value migrate through SAGE's shared migration, and the bindings provider
+  passes that key.
 - `StorageSearchHistoryManagerTest` — ordering, dedupe, cap, escaping, persistence round-trip.
 - `DemoDataResetterTest` — reset sequencing and defaults.

@@ -4,6 +4,12 @@ Read during review (the `code-review` skill or any review agent). ktlint, detekt
 lint already enforce formatting and the mechanical rules; these are the judgement calls they
 cannot.
 
+## UI follows the shared guidelines
+
+Follow [`sage/docs/ui-guidelines.md`](sage/docs/ui-guidelines.md) for the SAGE scaffold and top
+bar, screens, lists, settings, theme and components. The sample is the worked reference, so a
+deviation is a fix in the shared component or the app, not a local variant.
+
 ## Closed-set logic gets a table test
 
 Any pure function that maps a closed set — an enum, a sealed type, `ColumnType`, `WidthClass`,

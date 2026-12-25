@@ -86,10 +86,10 @@ data class SampleSignInGate(
 }
 
 /**
- * Back on a gated surface: Blank and Login fall through to the host (Android finishes the
- * activity; desktop has nothing above). `null` for the shell, whose own [backActionFor] applies.
+ * Whether Back on a gated surface falls through to the host (Android finishes the activity;
+ * desktop has nothing above). Blank and Login do; the shell keeps its own Back policy.
  */
-fun gateBackActionFor(surface: SampleGateSurface): SampleBackAction? = when (surface) {
-    SampleGateSurface.Blank, SampleGateSurface.Login -> SampleBackAction.Outer
-    is SampleGateSurface.Shell -> null
+fun gateBackFallsThroughToHost(surface: SampleGateSurface): Boolean = when (surface) {
+    SampleGateSurface.Blank, SampleGateSurface.Login -> true
+    is SampleGateSurface.Shell -> false
 }

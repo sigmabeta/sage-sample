@@ -1,7 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
-    // Same pure-JVM base as the feature modules: Kotlin/JVM, JVM 17, detekt and ktlint.
+    // Same pure-JVM base as the feature modules: Kotlin/JVM, JVM 25, detekt and ktlint.
     alias(libs.plugins.sage.jvm)
     // Metro: this module owns the desktop graph and aggregates every feature's ViewModel.
     alias(libs.plugins.sage.di)
@@ -9,9 +9,14 @@ plugins {
     // jpackage tasks' `packageVersion`. Only the build-info package has to be declared below.
     alias(libs.plugins.sage.desktop.app)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
-    // the JetBrains plugin supplies `compose.desktop.currentOs` and `compose.desktop.application`.
+    // the JetBrains plugin supplies `compose.desktop.application`.
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
+}
+
+sageJvm {
+    // Desktop only: the Compose Desktop app, which no Android module depends on.
+    androidApiCheck = false
 }
 
 sageDesktopApp {
@@ -19,6 +24,9 @@ sageDesktopApp {
     // What the About rows show for the branch when git is unavailable. The generated values
     // otherwise come from git: the build's version name and code, the commit's time and the branch.
     fallbackBranch.set("desktop")
+    // TelemetryBuildConfig: where a published build sends Telemetry. Blank, and the app silent, unless
+    // the build was given SAGE_TELEMETRY_BUILD_URL and SAGE_TELEMETRY_BUILD_TOKEN.
+    telemetryEndpoint = true
 }
 
 dependencies {
@@ -34,6 +42,8 @@ dependencies {
     implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
+    // Telemetry and crash reporting, minus the desktop's own parts (JvmTelemetryBindings).
+    implementation(projects.core.telemetry)
     implementation(projects.core.ui.components.api)
 
     // Metro's ViewModel map (`ViewModelGraph`) and the factory installed above the window.
@@ -45,21 +55,21 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModelCompose)
 
     implementation(libs.sage.common.appinfo)
-    implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.app.dirs)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.coroutines.bindings)
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.storage.common)
+    // The engine Telemetry is sent with.
+    implementation(libs.ktor.client.okhttp)
     implementation(libs.sage.common.ui.desktopWindow)
     implementation(libs.sage.common.ui.keyboardFocus)
 
-    // Platform-agnostic Compose from the catalog; the per-OS Skia native comes from
-    // `compose.desktop.currentOs` above.
+    // `ui` brings the Skia natives of every desktop OS; packaging keeps those of the one it is for.
     implementation(libs.jetbrains.compose.runtime)
+    implementation(libs.jetbrains.compose.foundation)
     implementation(libs.jetbrains.compose.ui)
-    implementation(compose.desktop.currentOs)
 
     implementation(libs.kotlinx.coroutines.core)
     // Dispatchers.Main on the desktop target is the AWT event queue. ViewModels launch onto it,
@@ -74,6 +84,7 @@ dependencies {
     implementation(libs.voyager.screenmodel)
 
     testImplementation(libs.junit4)
+    testImplementation(projects.core.telemetry.fake)
 }
 
 compose.desktop {
@@ -87,9 +98,7 @@ compose.desktop {
             packageName = if (sageAppVersion.nightly.get()) "sage-sample-nightly" else "sage-sample"
             // No packageVersion: sage.desktop.app versions the jpackage tasks from the desktop
             // version, lazily (git runs only when a packaging task needs it).
-            // Bundle the full JDK runtime: the app pulls in java.desktop (Compose Desktop uses
-            // AWT/Swing) and module inference can miss it, surfacing only as a runtime error.
-            includeAllModules = true
+            // No includeAllModules either: sage.desktop.app bundles every module the JDK can link.
         }
     }
 }

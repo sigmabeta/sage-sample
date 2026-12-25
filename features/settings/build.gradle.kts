@@ -17,11 +17,10 @@ kotlin {
                 // the implementation is the in-process demo source or the HTTP client.
                 api(projects.core.repository.api)
                 implementation(projects.core.strings.api)
-                // The Account section's Sign out button is the sample's ButtonListModel.
-                api(projects.core.ui.components.models)
-                api(projects.core.viewmodel)
                 // The persisted preferences the screen edits; also exposes the delay seam.
                 api(projects.core.settings)
+                // The Privacy row's consent and the setting changes' action Events.
+                api(projects.core.telemetry)
                 api(libs.metrox.viewmodel)
 
                 api(libs.sage.common.list)
@@ -29,14 +28,13 @@ kotlin {
                 api(libs.sage.common.appinfo)
                 api(libs.sage.common.analytics)
                 api(libs.sage.common.logging)
+                // The shared form rows (the Account section's Sign out button).
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
-                // formatBuildDate, the shared ISO build-date formatter.
-                implementation(libs.sage.common.time)
-
-                // Localized build-date formatting used to come from java.time; the shared date
-                // range now uses kotlinx-datetime so the browser compiles it too.
-                implementation(libs.kotlinx.datetime)
+                // The shared settings screen: state, contribution API, ViewModel base and strings.
+                // Public API: SettingsViewModel extends SageSettingsViewModel and
+                // sampleSettingsContribution returns SageSettingsContribution, so consumers see it.
+                api(libs.sage.common.ui.settingsScreen)
             }
         }
 
@@ -44,6 +42,7 @@ kotlin {
             dependencies {
                 implementation(libs.sage.testing.testSupport)
                 implementation(projects.core.identity.fake)
+                implementation(libs.sage.common.storage.common)
                 implementation(libs.junit4)
                 implementation(libs.kotlinx.coroutines.test)
             }

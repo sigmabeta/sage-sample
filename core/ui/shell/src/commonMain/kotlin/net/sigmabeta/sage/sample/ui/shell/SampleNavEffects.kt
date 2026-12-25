@@ -10,7 +10,7 @@ import net.sigmabeta.sage.appcomm.SageEvent
  * `SageEvent.NavigateTo` or `SageEvent.ShowSnackbar`) and never touch Voyager or Compose.
  * Screens forward their view model's
  * [net.sigmabeta.sage.sample.viewmodel.SampleListViewModel.uiEvents] here, and
- * [SampleNavHost] decides what each event means for the back stack or the snackbar host.
+ * [SampleNavHost] decides what each event means for the shell navigator or the snackbar host.
  */
 fun interface SampleNavEffects {
     fun onEvent(event: SageEvent)

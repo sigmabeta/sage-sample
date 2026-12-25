@@ -11,18 +11,20 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.browser.window
 import kotlinx.serialization.json.Json
 import net.sigmabeta.sage.appinfo.AppInfo
+import net.sigmabeta.sage.appinfo.isDevelopmentBuild
 import net.sigmabeta.sage.di.AppScope
-import net.sigmabeta.sage.logging.ConsoleHatchet
-import net.sigmabeta.sage.logging.Hatchet
 import net.sigmabeta.sage.sample.js.WebBuildInfo
 import net.sigmabeta.sage.sample.nav.SampleRoute
-import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.repository.remote.RemoteSessionState
 import net.sigmabeta.sage.sample.repository.remote.SampleApiClient
-import net.sigmabeta.sage.sample.ui.shell.SampleBrowserNavigation
+import net.sigmabeta.sage.sample.ui.shell.decodeShellTarget
+import net.sigmabeta.sage.sample.ui.shell.encodeShellTarget
+import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.storage.common.LocalStorageStorage
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.webshell.BrowserHistoryBridge
+import net.sigmabeta.sage.webshell.BrowserNavigation
 import net.sigmabeta.sage.webshell.WindowHistory
 
 /**
@@ -36,15 +38,11 @@ import net.sigmabeta.sage.webshell.WindowHistory
 @BindingContainer
 @ContributesTo(AppScope::class)
 object WebSampleBindings {
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = ConsoleHatchet("SageSample")
-
     /** Version info shown in Settings' About section. */
     @Provides
     @SingleIn(AppScope::class)
     fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = false,
+        isDebug = isDevelopmentBuild(WebBuildInfo.VERSION_NAME),
         versionName = WebBuildInfo.VERSION_NAME,
         versionCode = WebBuildInfo.VERSION_CODE,
         buildTimeMs = WebBuildInfo.BUILD_TIME_MS,
@@ -76,11 +74,11 @@ object WebSampleBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    fun provideBrowserNavigation(): SampleBrowserNavigation = BrowserHistoryBridge(
+    fun provideBrowserNavigation(): BrowserNavigation<ShellTarget> = BrowserHistoryBridge(
         history = WindowHistory(),
         stateTag = "sagesample",
-        encode = SampleRouteUrl::encode,
-        decode = SampleRouteUrl::decode,
-        fallback = SampleRoute.HOME,
+        encode = ::encodeShellTarget,
+        decode = ::decodeShellTarget,
+        fallback = SampleRoute.HOME.toShellTarget(),
     )
 }

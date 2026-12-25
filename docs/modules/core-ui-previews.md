@@ -2,9 +2,9 @@
 
 Paparazzi / `@Preview` scaffolding: renders a screen's SAGE `ListState` through the real list
 pipeline with no ViewModels or DI, so a snapshot is deterministic and meaningful. The device matrix,
-the `ScreenshotTest` base class, `@DevicePreviews` and the list-screen preview itself come from SAGE's
-`:testing:screenshot-harness` (re-exported as `api`); this module adds the sample's theme, text and
-fixtures on top.
+the `ScreenshotTest` base class, `@DevicePreviews`, the VM-free top bar and the list-screen preview
+come from SAGE's `:testing:screenshot-harness` (re-exported as `api`); this module adds the
+sample's theme, text, width-class helper and fixtures on top.
 
 ```kotlin
 plugins {
@@ -14,41 +14,45 @@ plugins {
 ```
 
 It is Android-only because Paparazzi renders an Android window, and it is a **test-support leaf**:
-only `:features:*:screenshot` modules depend on it, so the Paparazzi runtime never reaches either
+only `:features:*:screenshot` modules depend on it, so the Paparazzi runtime never reaches a
 shipped app.
 
-## The main seam
+## The public surface
 
-`ScreenPreview.kt` exposes two composables:
+`ScreenPreview.kt` exposes:
 
-| Composable | Use |
+| API | Use |
 |---|---|
-| `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | A thin wrapper over the harness's `ListScreenPreview` with the sample's theme and `SampleStringProvider`. The harness calls `ListState.toActual`, then `AdaptiveListScreen`, as the app's `SampleListScreen` does. |
-| `ScreenPreview(darkTheme, content)` | The harness's `ScreenPreview` with the same theme. For a screen that owns its presentation (Search draws its own field over an adaptive grid); gives `content` the shared `StringProvider` so it can turn a `ListStateActual` into items itself. |
+| `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | Wraps the harness's list-screen preview with `SampleStringProvider` and the sample's theme. The harness drives the real list pipeline as the app's navigation entry would, with the VM-free `TopBarChrome`; the nav bars/rail are intentionally omitted because they are app-shell concerns. |
+| `ScreenPreview(darkTheme, content)` | The harness's screen preview with the same theme and shared text provider, no top bar. Hands `content` the `StringProvider` for screens that own their presentation (Search draws its own field over an adaptive grid; Settings renders `SageSettingsContent` as the real host does). |
+| `previewWidthClass()` | Derives the preview `WidthClass` from `LocalWindowInfo` and `LocalDensity` the way the app does, used as the `@Preview` default. |
 
-Both install:
+Both previews install `:core:ui:theme:api`'s `SampleTheme` (light/dark color schemes plus
+`sampleTypography`, with `FontFamily.Default`), `SampleStringProvider` through `ProvideSampleText`,
+and `LocalInspectionMode = true` (the harness's inspection-mode rendering) so `CrossfadeImage`
+renders the shared `:common:images-coil` (SAGE) generated art instead of fetching through Coil. The
+preview and the running app therefore resolve identical text and theme.
 
-- `:core:ui:theme:api`'s `SampleTheme` (light/dark schemes + `sampleTypography`),
-- `LocalInspectionMode = true`, so `CrossfadeImage` renders the shared `:common:images-coil` (SAGE) generated
-  art instead of trying (and failing) to fetch through Coil,
-- `LocalSampleStringProvider` backed by `:core:strings:real`'s `SampleStringProvider`, so the
-  preview and the running app resolve identical text.
+`fake/FakeModelGenerator.kt` is the deterministic domain-model generator fixture rows come from.
+Given a `seed` (default `1234`), it owns its own `Random` and SAGE `StringGenerator` and resets the
+random to `seed + n` per call, so every call is reproducible independently:
 
-`ListScreenPreview` also wraps the content in the harness's VM-free `TopBarChrome`: a Material 3 top bar
-showing the state's title. The nav bar/rail and the scrolling top bar are app-shell concerns and
-are intentionally not snapshot.
-
-## Other public surface
-
-| File | Contents |
+| Function | Shape |
 |---|---|
-| `fake/FakeModelGenerator.kt` | Deterministic `HomeItem` / `SampleItem` / `SearchResult` / `ContentDetail` generator seeded once per call. |
+| `loadingName()` | One generated name |
+| `randomSampleItems(count = 12)` | `SampleItem` rows with ids 1..count |
+| `randomSearchResults(prefix, count = 4)` | `SearchResult` rows named `"$prefix <Title>"` |
+| `randomHomeItems(count = 5)` | `HomeItem` rows |
+| `randomContentDetail(id = ContentId("screenshot:content-detail"))` | A full `ContentDetail`: 4 fields, 2 CTAs from generic icons, 5 related rows, 6 item rows |
+
+Feature fixtures build their states by hand from this generator and the shared string provider,
+never from a ViewModel or repository, so a golden cannot drift with DI, the clock or the demo delay.
 
 ## Writing a screenshot test
 
-A screenshot test class extends the harness's `ScreenshotTest` and keeps its package, class name and
-method names: Paparazzi derives each golden's file name from them, so renaming any of them renames the
-golden.
+A screenshot test class extends the harness's `ScreenshotTest` and keeps its package, class name
+and method names: Paparazzi derives each golden's file name from them, so renaming any of them
+renames the golden.
 
 ```kotlin
 class HomeScreenshots : ScreenshotTest() {
@@ -56,8 +60,6 @@ class HomeScreenshots : ScreenshotTest() {
     fun home() = snapshot { Home(syntheticWidthClass = widthClass) }
 }
 ```
-
-## Using it
 
 ```kotlin
 @DevicePreviews
@@ -74,18 +76,29 @@ internal fun Home(
 }
 ```
 
-Fixtures are hand-built states, never ViewModels collected from DI or repositories: the goldens
-must not depend on time, the demo delay, or a repository seed. `FakeModelGenerator` supplies the
-domain rows so a fixture does not hardcode names and captions.
+Check goldens with `./gradlew :features:<x>:screenshot:verifyPaparazziDebug`; record only for an
+intentional UI change with `recordPaparazziDebug`. See `sage/CODING_STANDARDS.md` for the review
+workflow (`scripts/dev/paparazzi-diff.sh`).
+
+## Dependencies
+
+| Dependency | Why |
+|---|---|
+| `:core:ui:components:api` (`api`) | `ProvideSampleText` and the re-exported SAGE renderer suite (`ListModel.Content`) |
+| `libs.sage.testing.screenshotHarness` (`api`) | Device matrix, `ScreenshotTest`, `@DevicePreviews`, list/screen previews |
+| `:core:models:api` (`implementation`) | Types the generator returns |
+| `:core:strings:real` (`implementation`) | The shared `SampleStringProvider` |
+| `:core:ui:theme:api` (`implementation`) | `SampleTheme` |
+| SAGE `list`, `appcomm`, `ui.listScreens`, `ui.components`, `ui.iconsApi`, `ui.strings` (`implementation`) | State/models, `ListState`, renderers, `StringProvider` |
+| Compose & Material 3 (via `sage.compose.android`) | The preview composables |
+
+The module has no tests of its own; it is exercised by every `:features:*:screenshot` module's
+Paparazzi goldens.
 
 ## Module facts
 
-- **Plugin:** `sage.android` + `sage.compose.android` (not the screenshot convention — this module
-  uses Paparazzi's `DeviceConfig` but is not itself a test module).
-- **Targets:** Android only.
-- **Source set:** `src/main/java`.
-- **Dependencies:** `:core:ui:components:api` (`api`, for `ProvideSampleText` and the re-exported
-  SAGE renderer suite, including `ListModel.Content`),
-  `:core:models:api` (generator types), `:core:strings:real` (shared text), `:core:ui:theme:api`
-  (theme), SAGE `list`, `appcomm`, `ui.listScreens`, `ui.components`, `ui.strings`, Compose via the
-  convention, and `paparazzi.runtime` for `DeviceConfig`/`NightMode`, and `libs.sage.testing.screenshotHarness` (`api`).
+- **Plugins:** `sage.android` + `sage.compose.android` (not the screenshot convention; this module
+  uses the harness but is not itself a test module)
+- **Targets:** Android only
+- **Source set:** `src/main/java`
+- **Consumers:** every `:features:*:screenshot` module (test-only leaves)

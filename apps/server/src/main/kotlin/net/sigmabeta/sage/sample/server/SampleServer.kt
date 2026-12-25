@@ -34,6 +34,7 @@ import net.sigmabeta.sage.server.ClasspathSource
 import net.sigmabeta.sage.server.MissingBundleResponse
 import net.sigmabeta.sage.server.SpaBundle
 import net.sigmabeta.sage.server.apiNotFound
+import net.sigmabeta.sage.server.metrics.SageMetrics
 import net.sigmabeta.sage.server.spaBundle
 
 /**
@@ -46,15 +47,19 @@ import net.sigmabeta.sage.server.spaBundle
  *
  * [identity] backs `/api/session` and the Session gate in front of every other `/api` route but
  * health; [secureCookie] marks the Session cookie `Secure`; [favorites] backs `/api/me/favorites`
- * (`main()` passes the Room store, so the default in-memory one only serves tests). The same function is mounted by `main()`
- * (over Room) and by the route tests (over fakes or an in-memory database), so tests exercise the
- * shipped stack.
+ * (`main()` passes the Room store, so the default in-memory one only serves tests). [metrics], when
+ * given, installs the HTTP and JVM meters; the exposition itself is served only by the listener
+ * `SageMetrics.start()` opens, never by this application's routes. The same function is mounted by
+ * `main()` (over Room) and by the route tests (over fakes or an in-memory database), so tests
+ * exercise the shipped stack.
  */
 fun Application.configureSampleServer(
     identity: ServerIdentity,
     secureCookie: Boolean = false,
     favorites: FavoritesStore = InMemoryFavoritesStore(),
+    metrics: SageMetrics? = null,
 ) {
+    metrics?.install(this)
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
     }

@@ -7,12 +7,16 @@ name: Build the distributions
 #
 # The files are renamed from what the tools write because jpackage names installers by the numeric
 # package version (`sage-sample_26.12.10-1_amd64.deb`), not by the build's identity. The APKs keep
-# `collectReleaseApks`' names, `sage-sample-<versionName>-<abi>.apk`: that name already carries the
-# identity, which is the tag in a release and the date in a nightly.
+# `collectReleaseApks`' names, `sage-sample-<versionName>-<abi>.apk` (`sage-sample-nightly-<date>-<abi>.apk`
+# for a nightly): that name already carries the identity, which is the tag in a release and
+# `nightly-<date>` in a nightly.
 #
 # The versioning switch comes from `mode`, not from the caller's env: a called workflow does not
 # inherit it. `SAGE_RELEASE` is on only when it is exactly `true`, and a blank `SAGE_NIGHTLY_DATE`
 # is "unset", so each mode leaves the other switch empty.
+#
+# The Telemetry endpoint is set only on the four Gradle steps that build what people install, so no other step or
+# action sees the token.
 
 on:
   workflow_call:
@@ -29,7 +33,14 @@ on:
         description: The commit or ref to build. Empty builds the caller's own.
         type: string
         default: ''
+      telemetry-url:
+        description: The collector these builds send Telemetry to. Empty, with an empty token, builds apps that send nothing.
+        type: string
+        default: ''
     secrets:
+      telemetry-token:
+        description: The collector's write token. A build fails when only one of the token and telemetry-url is set.
+        required: false
       keystore-password:
         description: The release keystore's password. Without it a build here fails (the APK is signed).
         required: false
@@ -55,12 +66,15 @@ jobs:
       SAMPLE_KEYSTORE_PASSWORD: ${{ secrets.keystore-password }}
       SAMPLE_KEY_PASSWORD: ${{ secrets.key-password }}
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v15
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           lfs: 'false'
       - name: Build the signed release APKs
+        env:
+          SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
+          SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
         run: ./gradlew :apps:android:collectReleaseApks --build-cache --no-daemon --max-workers=4
       - uses: actions/upload-artifact@v7
         with:
@@ -74,30 +88,44 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v15
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           lfs: 'false'
-      # fakeroot and binutils are what jpackage's .deb step needs; Temurin 21 already ships jpackage.
-      - name: Install the .deb toolchain
-        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils
-      - name: Build the .deb
-        run: ./gradlew :apps:jvm:packageDeb --build-cache --no-daemon --max-workers=4
-      - name: Name the installer
+      # fakeroot and binutils are what jpackage's .deb step needs, and rpm (rpmbuild) its .rpm step; Temurin
+      # already ships jpackage.
+      - name: Install the .deb and .rpm toolchains
+        run: sudo apt-get update && sudo apt-get install -y fakeroot binutils rpm
+      - name: Build the .deb and the .rpm
+        env:
+          SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
+          SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
+        run: ./gradlew :apps:jvm:packageReleaseDeb :apps:jvm:packageReleaseRpm --build-cache --no-daemon --max-workers=4
+      # jpackage writes its real error to a log file rather than stdout; surface it so a failure here
+      # is diagnosable.
+      - name: Show jpackage logs on failure
+        if: failure()
         run: |
-          d=apps/jvm/build/compose/binaries/main/deb
-          mv "$d"/*.deb "$d/${DIST_NAME}-amd64.deb"
+          find apps/jvm/build/compose/logs -name '*.txt' -print -exec cat {} \; 2>/dev/null \
+            || echo "no jpackage logs found"
+      - name: Name the installers
+        run: |
+          d=apps/jvm/build/compose/binaries/main-release
+          mv "$d"/deb/*.deb "$d/deb/${DIST_NAME}-amd64.deb"
+          mv "$d"/rpm/*.rpm "$d/rpm/${DIST_NAME}-x86_64.rpm"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-linux
           compression-level: 0
-          path: apps/jvm/build/compose/binaries/main/deb/*.deb
+          path: |
+            apps/jvm/build/compose/binaries/main-release/deb/*.deb
+            apps/jvm/build/compose/binaries/main-release/rpm/*.rpm
 
   windows:
     runs-on: windows-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v15
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -131,22 +159,25 @@ jobs:
           Write-Host "WiX bin: $wixBin"
       - name: Build the .msi
         shell: bash
-        run: ./gradlew :apps:jvm:packageMsi --build-cache --no-daemon --max-workers=4
+        env:
+          SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
+          SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
+        run: ./gradlew :apps:jvm:packageReleaseMsi --build-cache --no-daemon --max-workers=4
       - name: Name the installer
         shell: bash
         run: |
-          d=apps/jvm/build/compose/binaries/main/msi
+          d=apps/jvm/build/compose/binaries/main-release/msi
           mv "$d"/*.msi "$d/${DIST_NAME}-x64.msi"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-windows
           compression-level: 0
-          path: apps/jvm/build/compose/binaries/main/msi/*.msi
+          path: apps/jvm/build/compose/binaries/main-release/msi/*.msi
 
   macos:
     runs-on: macos-latest
     steps:
-      - uses: sigmabeta/sage/.github/actions/setup@v13
+      - uses: sigmabeta/sage/.github/actions/setup@v15
         with:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
@@ -154,7 +185,10 @@ jobs:
       # The .dmg ships unsigned: there is no Developer ID certificate or notarization, so Gatekeeper
       # warns on the first launch. macos-latest is Apple Silicon, so the .dmg is arm64.
       - name: Build the .dmg
-        run: ./gradlew :apps:jvm:packageDmg --build-cache --no-daemon --max-workers=4
+        env:
+          SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
+          SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
+        run: ./gradlew :apps:jvm:packageReleaseDmg --build-cache --no-daemon --max-workers=4
       # jpackage writes its real error to a log file rather than stdout; surface it so a failure here
       # is diagnosable.
       - name: Show jpackage logs on failure
@@ -164,10 +198,10 @@ jobs:
             || echo "no jpackage logs found"
       - name: Name the installer
         run: |
-          d=apps/jvm/build/compose/binaries/main/dmg
+          d=apps/jvm/build/compose/binaries/main-release/dmg
           mv "$d"/*.dmg "$d/${DIST_NAME}-arm64.dmg"
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.mode }}-macos
           compression-level: 0
-          path: apps/jvm/build/compose/binaries/main/dmg/*.dmg
+          path: apps/jvm/build/compose/binaries/main-release/dmg/*.dmg

@@ -2,7 +2,7 @@ import net.sigmabeta.sage.plugins.versioning.VersioningMode
 import net.sigmabeta.sage.plugins.versioning.versioningMode
 
 plugins {
-    // SDK levels, Java 17, Compose, detekt and ktlint come from SAGE's application plugin.
+    // SDK levels, Java 25, Compose, detekt and ktlint come from SAGE's application plugin.
     alias(libs.plugins.sage.compose.android.app)
     // Reads this build's versioning mode (`sageAppVersion`): the nightly build gets its own label.
     alias(libs.plugins.sage.app.versioning)
@@ -13,6 +13,15 @@ plugins {
 
 /** The build's versioning mode: a release, a nightly, or a dev build. */
 val buildMode: VersioningMode = versioningMode()
+
+// Packages build-info.properties (branch and commit time) for SAGE's readAppInfo.
+sageAndroidApp {
+    buildInfoAsset = true
+    // Packages telemetry.properties: where a published release sends Telemetry. Blank, and the app
+    // silent, in every other build type and unless the build was given SAGE_TELEMETRY_BUILD_URL and
+    // SAGE_TELEMETRY_BUILD_TOKEN.
+    telemetryEndpoint = true
+}
 
 // Release signing. The keystore is committed, so only its passwords are secrets; the key alias and
 // the keystore's path are constants, and an environment variable can override each
@@ -36,9 +45,6 @@ android {
         // The launcher label: `@string/app_name`, or this app's nightly name below.
         manifestPlaceholders["appLabel"] = "@string/app_name"
 
-        // Settings' About section displays these. The timestamp is captured when the build's
-        // BuildConfig is generated, so it reflects the build rather than the install.
-        buildConfigField("long", "BUILD_TIME_MS", "${System.currentTimeMillis()}L")
         // True only for the `benchmark` build type: MainActivity then reports the app fully drawn
         // when its first image cell composes, which the startup macrobenchmark records.
         buildConfigField("boolean", "BENCHMARK", "false")
@@ -61,7 +67,6 @@ android {
             isMinifyEnabled = false
         }
         getByName("release") {
-            isMinifyEnabled = false
             // Signed when the passwords are present; otherwise the APK is unsigned, as a local build
             // wants. A release or nightly build fails without them: see `checkReleaseSigningForRelease`.
             if (signRelease) signingConfig = signingConfigs.getByName("release")
@@ -89,8 +94,12 @@ android {
         getByName("test").kotlin.directories.add("src/testShared/kotlin")
     }
 
+    // The graph's host tests run the real logger and device facts over Android's stubs.
+    testOptions.unitTests.isReturnDefaultValues = true
+
     buildFeatures {
-        // BuildConfig.VERSION_NAME / VERSION_CODE / BUILD_TIME_MS feed the Settings About rows.
+        // BuildConfig.BENCHMARK and BuildConfig.DEBUG are read in code; Settings' About rows read
+        // SAGE's AppInfo from `readAppInfo` and its build-info.properties asset instead.
         buildConfig = true
     }
 }
@@ -122,6 +131,8 @@ dependencies {
     implementation(libs.sage.common.images.coil)
     implementation(projects.core.strings.real)
     implementation(projects.core.settings)
+    // Telemetry and crash reporting, minus Android's own parts (AndroidTelemetryBindings).
+    implementation(projects.core.telemetry)
     implementation(projects.core.ui.components.api)
 
     // The AppScope marker (net.sigmabeta.sage.di.AppScope) used by the app graph.
@@ -132,16 +143,16 @@ dependencies {
     implementation(libs.metrox.viewmodel.compose)
 
     implementation(libs.sage.common.appinfo)
-    implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)
     implementation(libs.sage.common.viewmodel.factory)
     implementation(libs.sage.common.ui.perfCompose)
     implementation(libs.sage.common.ui.strings)
     implementation(libs.sage.common.storage.common)
+    // The engine Telemetry is sent with.
+    implementation(libs.ktor.client.okhttp)
 
     implementation(libs.sage.android.coroutines)
-    implementation(libs.sage.android.logging)
     implementation(libs.sage.android.ui.strings)
     // Edge-to-edge system bars whose icons follow the app's Theme setting.
     implementation(libs.sage.android.ui.themes)
@@ -158,6 +169,7 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(projects.core.telemetry.fake)
 }
 
 // A release or nightly build is distributed, so its release variant must be signed: when the

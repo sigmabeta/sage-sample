@@ -240,12 +240,17 @@ fun ContentItemDto.toDomain(): ContentItem = ContentItem(id = id, name = name, c
 /** The stable wire name for an icon; the reverse mapping is [iconFromWireName]. */
 fun Icon.wireName(): String = when (this) {
     Icon.Album -> "album"
+    Icon.Android -> "android"
     Icon.Back -> "back"
+    Icon.Bedtime -> "bedtime"
     Icon.Browse -> "browse"
     Icon.Calendar -> "calendar"
     Icon.Caret -> "caret"
+    Icon.CheckCircle -> "check-circle"
+    Icon.CheckCircleOutline -> "check-circle-outline"
     Icon.Chip -> "chip"
     Icon.Clear -> "clear"
+    Icon.CloudOff -> "cloud-off"
     Icon.Computer -> "computer"
     Icon.Delete -> "delete"
     Icon.CrossOut -> "cross-out"
@@ -254,11 +259,13 @@ fun Icon.wireName(): String = when (this) {
     Icon.Description -> "description"
     Icon.Difficulty -> "difficulty"
     Icon.Edit -> "edit"
+    Icon.Error -> "error"
     Icon.FavoriteEmpty -> "favorite-empty"
     Icon.FavoriteFilled -> "favorite-filled"
     Icon.Forward -> "forward"
     Icon.Home -> "home"
     Icon.Library -> "library"
+    Icon.Lock -> "lock"
     Icon.Menu -> "menu"
     Icon.Minus -> "minus"
     Icon.MusicNote -> "music-note"
@@ -276,9 +283,11 @@ fun Icon.wireName(): String = when (this) {
     Icon.Save -> "save"
     Icon.Search -> "search"
     Icon.SearchYoutube -> "search-youtube"
+    Icon.Settings -> "settings"
     Icon.Shuffle -> "shuffle"
     Icon.SkipNext -> "skip-next"
     Icon.SkipPrevious -> "skip-previous"
+    Icon.Smartphone -> "smartphone"
     Icon.Tag -> "tag"
     Icon.Visibility -> "visibility"
     Icon.VisibilityOff -> "visibility-off"
@@ -288,12 +297,17 @@ fun Icon.wireName(): String = when (this) {
 /** Resolves a wire icon name, or `null` when a newer server sent one this client lacks. */
 fun iconFromWireName(name: String): Icon? = when (name) {
     "album" -> Icon.Album
+    "android" -> Icon.Android
     "back" -> Icon.Back
+    "bedtime" -> Icon.Bedtime
     "browse" -> Icon.Browse
     "calendar" -> Icon.Calendar
     "caret" -> Icon.Caret
+    "check-circle" -> Icon.CheckCircle
+    "check-circle-outline" -> Icon.CheckCircleOutline
     "chip" -> Icon.Chip
     "clear" -> Icon.Clear
+    "cloud-off" -> Icon.CloudOff
     "computer" -> Icon.Computer
     "delete" -> Icon.Delete
     "cross-out" -> Icon.CrossOut
@@ -302,11 +316,13 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "description" -> Icon.Description
     "difficulty" -> Icon.Difficulty
     "edit" -> Icon.Edit
+    "error" -> Icon.Error
     "favorite-empty" -> Icon.FavoriteEmpty
     "favorite-filled" -> Icon.FavoriteFilled
     "forward" -> Icon.Forward
     "home" -> Icon.Home
     "library" -> Icon.Library
+    "lock" -> Icon.Lock
     "menu" -> Icon.Menu
     "minus" -> Icon.Minus
     "music-note" -> Icon.MusicNote
@@ -324,9 +340,11 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "save" -> Icon.Save
     "search" -> Icon.Search
     "search-youtube" -> Icon.SearchYoutube
+    "settings" -> Icon.Settings
     "shuffle" -> Icon.Shuffle
     "skip-next" -> Icon.SkipNext
     "skip-previous" -> Icon.SkipPrevious
+    "smartphone" -> Icon.Smartphone
     "tag" -> Icon.Tag
     "visibility" -> Icon.Visibility
     "visibility-off" -> Icon.VisibilityOff

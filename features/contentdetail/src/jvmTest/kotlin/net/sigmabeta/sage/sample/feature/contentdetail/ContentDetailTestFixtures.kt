@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.feature.contentdetail
 import net.sigmabeta.sage.sample.models.ContentId
 import net.sigmabeta.sage.sample.repository.ContentDetailRepository
+import net.sigmabeta.sage.sample.repository.FavoriteChange
 import net.sigmabeta.sage.sample.repository.FavoritesRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import net.sigmabeta.sage.sample.models.ContentItem
@@ -11,14 +12,8 @@ import net.sigmabeta.sage.sample.models.ContentDetail
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.AnalyticsScreenId
 import net.sigmabeta.sage.appcomm.LCE
-import net.sigmabeta.sage.appcomm.SageAction
-import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.ui.Icon
-import net.sigmabeta.sage.ui.SageStringId
-import net.sigmabeta.sage.ui.StringProvider
 
 /**
  * Repository seam used by the view model tests.
@@ -50,7 +45,11 @@ internal class FakeContentDetailRepository : ContentDetailRepository {
 
 /** A [FavoritesRepository] held in memory; [accept] `false` makes every change fail. */
 internal class FakeFavoritesRepository : FavoritesRepository {
+    /** What [favorites] emits. */
     val held = MutableStateFlow<Set<ContentId>>(emptySet())
+
+    /** What is saved; differs from [held] while the favorites have not loaded. */
+    var stored = emptySet<ContentId>()
     var accept = true
 
     /** Every `setFavorite` call, in order. */
@@ -58,11 +57,13 @@ internal class FakeFavoritesRepository : FavoritesRepository {
 
     override val favorites: Flow<Set<ContentId>> = held
 
-    override suspend fun setFavorite(contentId: ContentId, favorite: Boolean): Boolean {
+    override suspend fun setFavorite(contentId: ContentId, favorite: Boolean): FavoriteChange {
         requests += contentId to favorite
-        if (!accept) return false
-        held.value = if (favorite) held.value + contentId else held.value - contentId
-        return true
+        if (!accept) return FavoriteChange.FAILED
+        val before = stored
+        stored = if (favorite) before + contentId else before - contentId
+        held.value = stored
+        return if (stored == before) FavoriteChange.UNCHANGED else FavoriteChange.CHANGED
     }
 }
 

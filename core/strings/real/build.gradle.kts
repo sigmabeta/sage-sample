@@ -15,14 +15,13 @@ kotlin {
             dependencies {
                 api(projects.core.strings.api)
                 implementation(libs.sage.common.di)
-                implementation(libs.sage.common.analytics)
-                implementation(libs.sage.common.logging)
             }
         }
 
         named("jvmTest") {
             dependencies {
                 implementation(libs.junit4)
+                implementation(libs.sage.testing.testSupport)
             }
         }
     }

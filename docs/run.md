@@ -14,8 +14,8 @@ sample from source. It uses a modern, fully multiplatform Kotlin stack.
 
 | Tool | Version |
 |------|---------|
-| JDK | 17 or newer |
-| Android SDK | platform 37, with `sdk.dir` set in `local.properties` |
+| JDK | 25 or newer |
+| Android SDK | platform 37.1, with `sdk.dir` set in `local.properties` |
 | Git LFS | 3.x, for the screenshot tests |
 | Node and Yarn | Node 22 and Yarn 1.22, for the browser app only |
 
@@ -72,7 +72,10 @@ Build the browser bundle and serve it with the Ktor server at <http://localhost:
 ```
 
 The browser deep-links from its address bar, for example `/browse/list-items`.
-`SAGE_SAMPLE_PORT` and `SAGE_SAMPLE_BIND_HOST` change the listen address.
+`SAGE_SAMPLE_PORT` and `SAGE_SAMPLE_BIND_HOST` change the listen address;
+`SAGE_METRICS_PORT` and `SAGE_METRICS_BIND_HOST` configure the separate `/metrics` listener; a
+second server on the same host needs its own `SAGE_METRICS_PORT`, or `off`, because a port clash
+stops startup.
 
 ## Checks
 

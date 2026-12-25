@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.feature.contentdetail
 import net.sigmabeta.sage.testing.FakeAnalytics
 import net.sigmabeta.sage.testing.FakeStringProvider
+import net.sigmabeta.sage.testing.FakeTelemetry
 import net.sigmabeta.sage.testing.setUpMainDispatcher
 import net.sigmabeta.sage.testing.single
 import net.sigmabeta.sage.testing.tearDownMainDispatcher
@@ -26,6 +27,8 @@ import net.sigmabeta.sage.components.SectionListModel
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.list.ListStateActual
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
+import net.sigmabeta.sage.sample.telemetry.SampleAction
+import net.sigmabeta.sage.telemetry.TelemetryDetail
 import net.sigmabeta.sage.ui.Icon
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,6 +41,7 @@ class ContentDetailViewModelTest {
     private lateinit var dispatcher: TestDispatcher
     private lateinit var repository: FakeContentDetailRepository
     private lateinit var favorites: FakeFavoritesRepository
+    private val telemetry = FakeTelemetry()
 
     @Before
     fun setUp() {
@@ -278,6 +282,33 @@ class ContentDetailViewModelTest {
         assertEquals(Icon.FavoriteEmpty, toggleOf(state.value).icon)
 
         assertEquals(listOf(id to true, id to false), favorites.requests)
+        assertEquals(
+            listOf(
+                FakeTelemetry.Call.Action(SampleAction.FAVORITE_TOGGLED, TelemetryDetail.of(true)),
+                FakeTelemetry.Call.Action(SampleAction.FAVORITE_TOGGLED, TelemetryDetail.of(false)),
+            ),
+            telemetry.calls,
+        )
+    }
+
+    @Test
+    fun `a tap that changes nothing is not recorded`() = runTest {
+        val viewModel = createViewModel()
+        val state = viewModel.uiStateActual
+        val events = collectEvents(viewModel)
+        val id = ContentId("list-items:7")
+        favorites.stored = setOf(id) // saved earlier, but not loaded, so the screen shows it as no favorite
+        viewModel.sendAction(SageAction.InitWithString(id.value))
+        advanceUntilIdle()
+        repository.emit(id, LCE.Content(CONTENT_DETAIL_FIXTURE.copy(id = id)))
+        advanceUntilIdle()
+
+        viewModel.sendAction(ContentDetailAction.ToggleFavorite)
+        advanceUntilIdle()
+
+        assertEquals(Icon.FavoriteFilled, toggleOf(state.value).icon)
+        assertTrue(events.none { it is SageEvent.ShowSnackbar })
+        assertTrue(telemetry.calls.isEmpty())
     }
 
     @Test
@@ -296,6 +327,7 @@ class ContentDetailViewModelTest {
 
         val snackbar = events.filterIsInstance<SageEvent.ShowSnackbar>().single()
         assertEquals("str-CONTENT_DETAIL_FAVORITE_FAILED", snackbar.message)
+        assertTrue(telemetry.calls.isEmpty())
     }
 
     @Test
@@ -332,5 +364,6 @@ class ContentDetailViewModelTest {
         },
         repository = repository,
         favorites = favorites,
+        telemetry = telemetry,
     )
 }

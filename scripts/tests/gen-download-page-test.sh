@@ -84,12 +84,17 @@ assert_contains "both: the stable section names the release" "$OUT" \
 assert_contains "both: the stable APK is the primary button" "$OUT" \
   "]($RELEASES/download/3.1.0/sage-sample-3.1.0-universal.apk){ .md-button .md-button--primary }"
 assert_contains "both: the .deb is linked" "$OUT" "sage-sample-3.1.0-amd64.deb"
+assert_contains "both: the .rpm is linked" "$OUT" "sage-sample-3.1.0-x86_64.rpm"
 assert_contains "both: the .msi is linked" "$OUT" "sage-sample-3.1.0-x64.msi"
 assert_contains "both: the unsigned .dmg is linked and said to be unsigned" "$OUT" "Gatekeeper warns"
+assert_contains "both: the desktop wording names the system runtime for Linux" "$OUT" \
+  "Linux packages use Java 25 or newer from the system"
+assert_not_contains "both: the desktop wording no longer says every installer bundles Java" "$OUT" \
+  "Self-contained installers with a bundled Java runtime"
 assert_not_contains "both: the R8 mapping is never a platform link" "$OUT" "mapping.txt.gz"
 assert_contains "both: the nightly section names its tag" "$OUT" "Version **[nightly]($RELEASES/tag/nightly)**"
 assert_contains "both: the nightly's per-ABI APKs are linked" "$OUT" \
-  "sage-sample-261210-arm64-v8a.apk"
+  "sage-sample-nightly-261210-arm64-v8a.apk"
 assert_contains "both: the nightly's desktop installers carry its name" "$OUT" \
   "sage-sample-nightly-261210-x64.msi"
 assert_not_contains "both: nothing says a channel is missing" "$OUT" "yet"

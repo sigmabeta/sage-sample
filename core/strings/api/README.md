@@ -1,0 +1,1 @@
+../../../docs/modules/core-strings-api.md

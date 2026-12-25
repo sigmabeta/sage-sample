@@ -10,12 +10,11 @@ import net.sigmabeta.sage.ui.Icon
  * The app's destinations, described with SAGE's navigation vocabulary.
  *
  * [isTopLevel] marks the destinations rendered as bottom-bar / rail items — Settings is reached
- * from the hamburger instead. It also supplies the top bar's pre-report fallback: once a screen
- * reports its SAGE `ListStateActual.title`, the reported `shouldShowBack` decides between the
- * hamburger and the back arrow.
+ * from the menu instead. Once a screen reports its SAGE `ListStateActual.title`, the reported
+ * `shouldShowBack` decides between the menu and the back arrow.
  *
  * The label is a [SampleStringId], not an Android resource: the shared strings module owns the
- * text and both apps resolve it through `SampleStringId.text()`.
+ * text and both apps resolve it through SAGE's `SageStringId.text()` helper.
  */
 enum class SampleDestination(
     override val destName: String,

@@ -7,8 +7,9 @@ import net.sigmabeta.sage.ui.SageStringId
  *
  * One vocabulary for features, the shared renderer suite and the app shell. Values live in
  * `:core:strings:real`; neither the features nor the renderers know about `R.string`, and the apps
- * are no longer string owners. The two apps install the shared [net.sigmabeta.sage.ui.StringProvider]
- * into `LocalSampleStringProvider`, and the composition roots only load the chosen font.
+ * are no longer string owners. The apps install the shared [net.sigmabeta.sage.ui.StringProvider]
+ * into SAGE's `LocalSageStringProvider` through `ProvideSageRenderers`, and the composition roots
+ * only load the chosen font.
  *
  * The constant names are stable: `:core:strings:real` maps every entry, and a feature emits one of
  * these ids rather than a literal.
@@ -85,13 +86,7 @@ enum class SampleStringId : SageStringId {
     SEARCH_SECTION_LIST,
     SEARCH_SECTION_GRID,
 
-    // Settings.
-    SETTINGS_TITLE,
-    SETTINGS_SECTION_APPEARANCE,
-    SETTINGS_LABEL_THEME,
-    SETTINGS_THEME_LIGHT,
-    SETTINGS_THEME_DARK,
-    SETTINGS_THEME_SYSTEM,
+    // Settings: app-contributed rows and sections. SAGE owns the shared titles and labels.
     SETTINGS_LABEL_FONT,
     SETTINGS_FONT_STANDARD,
     SETTINGS_FONT_INTER,
@@ -116,13 +111,7 @@ enum class SampleStringId : SageStringId {
     SETTINGS_CAPTION_RESET_DEMO_DATA,
     SETTINGS_RESET_DEMO_DATA_SUCCESS,
     SETTINGS_RESET_DEMO_DATA_FAILURE,
-    SETTINGS_SECTION_ABOUT,
-    SETTINGS_LABEL_APP_VERSION,
-    SETTINGS_LABEL_BUILD_DATE,
-
-    // Settings: Developer section.
-    SETTINGS_SECTION_DEVELOPER,
-    SETTINGS_OPEN_COMPONENT_LIBRARY,
+    SETTINGS_CAPTION_TELEMETRY,
 
     // Settings: Account section (sign-in).
     SETTINGS_ACCOUNT_SECTION,

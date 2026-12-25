@@ -1,5 +1,4 @@
 package net.sigmabeta.sage.sample.feature.settings
-import net.sigmabeta.sage.sample.strings.api.SampleStringId
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,7 +11,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
-import net.sigmabeta.sage.components.toggleExpandedDropdown
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
@@ -22,119 +20,139 @@ import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignOutRequested
-import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoDataResetter
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
-import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
-import net.sigmabeta.sage.time.formatBuildDate
+import net.sigmabeta.sage.sample.strings.api.SampleStringId
+import net.sigmabeta.sage.sample.telemetry.SampleAction
+import net.sigmabeta.sage.sample.telemetry.SampleSetting
+import net.sigmabeta.sage.settings.DebugSettingsManager
+import net.sigmabeta.sage.settings.GeneralSettingsManager
+import net.sigmabeta.sage.telemetry.Telemetry
+import net.sigmabeta.sage.telemetry.TelemetryConsent
+import net.sigmabeta.sage.telemetry.TelemetryDetail
 import net.sigmabeta.sage.ui.StringProvider
-import kotlinx.datetime.TimeZone
+import net.sigmabeta.sage.ui.settings.SageSettingsAction
+import net.sigmabeta.sage.ui.settings.SageSettingsViewModel
+import net.sigmabeta.sage.ui.settings.SageTelemetrySetting
 
 /**
- * Settings' view model.
+ * Settings' view model, on SAGE's shared settings base.
  *
- * The selected values live in [SampleSettingsManager] (app-scoped, persisted through SAGE's
- * `Storage` seam); this view model mirrors them into `ListState` and writes selections back. The
- * app version and build date come from SAGE's [AppInfo] seam and are display-only.
- * The Account section follows [IdentityRepository.state]; Sign out is only a request (see [SignOutRequested]).
+ * SAGE owns the screen title, the shared theme, the Privacy section's Telemetry switch, developer
+ * options (the five-tap unlock and the list-item overlay) and the About rows; it writes the theme through [GeneralSettingsManager]
+ * and the developer switches through [DebugSettingsManager]. This class mirrors the sample's own
+ * preferences from [SampleSettingsManager], follows [IdentityRepository.state] for the Account
+ * section and handles the sample's [SettingsAction]s, including the demo-data reset. Sign out is
+ * only a request (see [SignOutRequested]).
+ *
+ * A changed setting is recorded in Telemetry as its [SampleSetting] and new value.
  */
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 @ViewModelKey
 @Inject
 class SettingsViewModel(
-    override val stringProvider: StringProvider,
+    stringProvider: StringProvider,
     override val analytics: Analytics,
-    override val dispatchers: SageDispatchers,
+    dispatchers: SageDispatchers,
     override val delayManager: SampleDelayManager,
     private val settingsManager: SampleSettingsManager,
     private val demoDataResetter: DemoDataResetter,
-    private val appInfo: AppInfo,
+    generalSettingsManager: GeneralSettingsManager,
+    debugSettingsManager: DebugSettingsManager,
+    appInfo: AppInfo,
     private val identityRepository: IdentityRepository,
-) : SampleListViewModel<SettingsState>() {
+    private val telemetry: Telemetry,
+    telemetryConsent: TelemetryConsent,
+) : SageSettingsViewModel<SettingsState>(
+    stringProvider = stringProvider,
+    dispatchers = dispatchers,
+    generalSettingsManager = generalSettingsManager,
+    debugSettingsManager = debugSettingsManager,
+    appInfo = appInfo,
+    contributionOf = sampleSettingsContribution,
+    initialAppState = SettingsState(),
+    telemetrySetting = SageTelemetrySetting(telemetryConsent, SampleStringId.SETTINGS_CAPTION_TELEMETRY),
+) {
     override val screenIdentifier = AnalyticsScreen.SETTINGS
-
-    override fun initialState(): SettingsState = SettingsState(
-        appVersion = appInfo.versionName,
-        buildDate = formatBuildDate(appInfo.buildTimeMs, TimeZone.currentSystemDefault()),
-    )
 
     init {
         sendAction(SageAction.InitNoArgs)
 
         viewModelScope.launch {
             identityRepository.state.collect { identity ->
-                updateState { it.copy(signedInUser = (identity as? IdentityState.SignedIn)?.user) }
-            }
-        }
-        viewModelScope.launch {
-            settingsManager.themeMode.collect { mode ->
-                updateState { it.copy(themeMode = mode) }
+                updateAppState { it.copy(signedInUser = (identity as? IdentityState.SignedIn)?.user) }
             }
         }
         viewModelScope.launch {
             settingsManager.fontChoice.collect { choice ->
-                updateState { it.copy(fontChoice = choice) }
+                updateAppState { it.copy(fontChoice = choice) }
             }
         }
         viewModelScope.launch {
             settingsManager.simulateDelay.collect { delay ->
-                updateState { it.copy(simulateDelay = delay) }
+                updateAppState { it.copy(simulateDelay = delay) }
             }
         }
         viewModelScope.launch {
             settingsManager.animationScale.collect { scale ->
-                updateState { it.copy(animationScale = scale) }
+                updateAppState { it.copy(animationScale = scale) }
             }
         }
         viewModelScope.launch {
             settingsManager.demoOutcome.collect { outcome ->
-                updateState { it.copy(demoOutcome = outcome) }
+                updateAppState { it.copy(demoOutcome = outcome) }
             }
         }
         viewModelScope.launch {
             settingsManager.homeShowsSameContent.collect { showSameContent ->
-                updateState { it.copy(homeShowsSameContent = showSameContent) }
+                updateAppState { it.copy(homeShowsSameContent = showSameContent) }
             }
         }
     }
 
-    override fun handleAction(action: SageAction) {
+    /** SAGE handles the Theme row itself, so its change is recorded on the way there. */
+    override fun sendAction(action: SageAction) {
+        if (action is SageSettingsAction.ThemeSelected) {
+            recordChange(SampleSetting.THEME, state.value.themeMode, action.mode)
+        }
+        super.sendAction(action)
+    }
+
+    override fun handleAppAction(action: SageAction) {
         when (action) {
-            is SettingsAction.DropdownExpandClicked -> updateState {
-                // One open dropdown at a time: re-tapping the open one closes it; tapping any
-                // other replaces it as the single expanded dropdown.
-                it.copy(expandedDropdownId = toggleExpandedDropdown(it.expandedDropdownId, action.settingId))
-            }
-
-            is SettingsAction.ThemeModeSelected -> {
-                settingsManager.setThemeMode(action.mode)
-                collapseDropdown()
-            }
-
             is SettingsAction.FontChoiceSelected -> {
+                recordChange(SampleSetting.FONT, settingsManager.fontChoice.value, action.choice)
                 settingsManager.setFontChoice(action.choice)
-                collapseDropdown()
+                collapseExpandedDropdown()
             }
 
             is SettingsAction.SimulateDelaySelected -> {
+                recordChange(SampleSetting.SIMULATE_DELAY, settingsManager.simulateDelay.value, action.delay)
                 settingsManager.setSimulateDelay(action.delay)
-                collapseDropdown()
+                collapseExpandedDropdown()
             }
 
             is SettingsAction.AnimationScaleSelected -> {
+                recordChange(SampleSetting.ANIMATION_SCALE, settingsManager.animationScale.value, action.scale)
                 settingsManager.setAnimationScale(action.scale)
-                collapseDropdown()
+                collapseExpandedDropdown()
             }
 
             is SettingsAction.DemoOutcomeSelected -> {
+                recordChange(SampleSetting.DEMO_OUTCOME, settingsManager.demoOutcome.value, action.outcome)
                 settingsManager.setDemoOutcome(action.outcome)
-                collapseDropdown()
+                collapseExpandedDropdown()
             }
 
-            SettingsAction.HomeShowsSameContentToggled -> settingsManager.setHomeShowsSameContent(
-                !settingsManager.homeShowsSameContent.value,
-            )
+            SettingsAction.HomeShowsSameContentToggled -> {
+                val wanted = !settingsManager.homeShowsSameContent.value
+                telemetry.recordAction(
+                    SampleAction.SETTING_CHANGED,
+                    TelemetryDetail.of(SampleSetting.HOME_SHOWS_SAME_CONTENT, wanted),
+                )
+                settingsManager.setHomeShowsSameContent(wanted)
+            }
 
             SettingsAction.ResetDemoDataClicked -> resetDemoData()
 
@@ -142,18 +160,14 @@ class SettingsViewModel(
             // sign-out (so the next Sign in opens Home), and it ends the Session itself.
             SettingsAction.SignOutClicked -> emitEvent(SignOutRequested(source = "SettingsViewModel"))
 
-            SettingsAction.OpenComponentLibraryClicked -> emitEvent(
-                SageEvent.NavigateTo(
-                    // Route contract with the app: this must stay in sync with
-                    // SampleDestination.COMPONENT_LIBRARY.destName. SampleDestinationTest guards
-                    // the mapping, so changing either side alone fails a test.
-                    destination = "component-library",
-                    source = "SettingsViewModel",
-                ),
-            )
-
             else -> Unit
         }
+    }
+
+    /** Records that [setting] became [new]; picking the value it already has is no change. */
+    private fun recordChange(setting: SampleSetting, old: Enum<*>?, new: Enum<*>) {
+        if (new == old) return
+        telemetry.recordAction(SampleAction.SETTING_CHANGED, TelemetryDetail.of(setting, new))
     }
 
     /**
@@ -166,10 +180,10 @@ class SettingsViewModel(
     @Suppress("TooGenericExceptionCaught")
     private fun resetDemoData() {
         val operationName = stringProvider.getString(SampleStringId.SETTINGS_LABEL_RESET_DEMO_DATA)
-        if (state.value.resetStatus is LCE.Loading) {
+        if (state.value.appState.resetStatus is LCE.Loading) {
             return
         }
-        updateStateNow { it.copy(resetStatus = LCE.Loading(operationName)) }
+        updateStateNow { it.copy(appState = it.appState.copy(resetStatus = LCE.Loading(operationName))) }
 
         viewModelScope.launch(dispatchers.disk) {
             val outcome = try {
@@ -188,7 +202,7 @@ class SettingsViewModel(
             // Back on the main dispatcher so the state update and the snackbar are ordered and
             // other main-confined state edits cannot interleave between them.
             withContext(dispatchers.main) {
-                updateStateNow { it.copy(resetStatus = outcome.status) }
+                updateStateNow { it.copy(appState = it.appState.copy(resetStatus = outcome.status)) }
                 emitEvent(
                     SageEvent.ShowSnackbar(
                         message = stringProvider.getString(outcome.snackbarId),
@@ -204,6 +218,4 @@ class SettingsViewModel(
         val status: LCE<Unit>,
         val snackbarId: SampleStringId,
     )
-
-    private fun collapseDropdown() = updateState { it.copy(expandedDropdownId = null) }
 }

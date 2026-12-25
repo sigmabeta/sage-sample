@@ -30,15 +30,15 @@ coordinates resolve to the included projects automatically.
 | [`:core:settings`](core-settings.md) | KMP library | Persisted preferences, demo outcome, simulated delay, recent-search history |
 | [`:core:strings:api`](core-strings-api.md) | KMP library | One `SampleStringId` vocabulary for every user-visible string |
 | [`:core:strings:real`](core-strings-real.md) | KMP library | The single id → English table (`SampleStringProvider`) |
-| [`:core:ui:components:api`](core-ui-components-api.md) | KMP Compose library | Sample-owned rows + `SampleRenderers` for SAGE's shared renderer suite |
-| [`:core:ui:components:models`](core-ui-components-models.md) | KMP library | Compose-free form models (text field, button, message) that features build |
+| [`:core:telemetry`](core-telemetry.md) | KMP library | The screens and actions Telemetry can send, the reporter, and the launch code; `:core:telemetry:fake` runs an app's launch in a test |
+| [`:core:ui:components:api`](core-ui-components-api.md) | KMP Compose library | `sampleRenderers` config for SAGE's shared renderer suite |
 | [`:core:ui:previews`](core-ui-previews.md) | Android test-support library | VM-free `ListState` rendering, device matrix and `FakeModelGenerator` |
 | [`:core:ui:shell`](core-ui-shell.md) | KMP Compose library | Shared composition root and Voyager navigation host |
 | [`:core:ui:theme:api`](core-ui-theme-api.md) | KMP Compose library | `SampleTheme` + the shared type scale |
-| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base every feature screen builds on |
+| [`:core:viewmodel`](core-viewmodel.md) | KMP library | `SampleListViewModel`: the base feature screens build on (Settings uses SAGE's `SageSettingsViewModel`) |
 | [`:features:browse`](features-browse.md) | KMP feature | Static destination list that opens the demo screens |
 | [`:features:browse:screenshot`](features-browse-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Browse |
-| [`:features:componentlibrary`](features-componentlibrary.md) | KMP feature | SAGE's debug component gallery plus the sample's form rows; reached from Settings |
+| [`:features:componentlibrary`](features-componentlibrary.md) | KMP feature | SAGE's debug component gallery; reached from Settings |
 | [`:features:componentlibrary:screenshot`](features-componentlibrary-screenshot.md) | Android screenshot leaf | Paparazzi goldens for the Component Library (list, grid, columns) |
 | [`:features:contentdetail`](features-contentdetail.md) | KMP feature | Parameterized detail screen over seeded generated content |
 | [`:features:contentdetail:screenshot`](features-contentdetail-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Content detail |
@@ -50,7 +50,7 @@ coordinates resolve to the included projects automatically.
 | [`:features:login:screenshot`](features-login-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Login |
 | [`:features:search`](features-search.md) | KMP feature | Debounced search, two result sets, persisted recent searches |
 | [`:features:search:screenshot`](features-search-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Search |
-| [`:features:settings`](features-settings.md) | KMP feature | Preferences, demo controls, reset action, About rows |
+| [`:features:settings`](features-settings.md) | KMP feature | Contribution to SAGE's shared settings screen: font, Account and Simulation rows |
 | [`:features:settings:screenshot`](features-settings-screenshot.md) | Android screenshot leaf | Paparazzi goldens for Settings |
 
 The benchmark harness is not a sample module: the result schema (`:sage:testing:perfbench-core`), the on-device driver
@@ -74,10 +74,10 @@ apps/server ──┘ (DemoContent)
         └─ core/ui/shell ─┬─ features/* ── core/repository:api ── core/models
                           │        │
                           │        ├─ core/strings:api
-                          │        ├─ core/ui/components:models (form rows)
-                          │        └─ core/ui/components:api (renderers)
+                          │        └─ core/ui/components:api (renderer config)
                           ├─ core/nav         (shared shell policy + URL codec)
                           ├─ core/strings:real (text)
+                          ├─ core/telemetry   (screens and actions; SAGE telemetry + crash)
                           ├─ core/ui/theme:api (SampleTheme)
 
 core/repository:demo  ── core/repository:api + core/settings + SAGE ui.strings (StringGenerator)
@@ -119,9 +119,9 @@ Rules that hold across the graph:
 
 | Convention | Applied by | Effect |
 |---|---|---|
-| `sage.jvm` | `:core:repository:demo`, `:apps:jvm`, `:apps:server` | Kotlin/JVM 17, detekt, ktlint |
+| `sage.jvm` | `:core:repository:demo`, `:core:telemetry:fake`, `:apps:jvm`, `:apps:server` | Kotlin/JVM 25, detekt, ktlint |
 | `sage.di` | `:apps:jvm` | Metro compiler plugin (KMP modules apply `metro` directly) |
-| `sage.kmp` + `sage.kmp.js` | features, `:core:models:api`, `:core:nav`, `:core:settings`, `:core:viewmodel`, `:core:repository:api`, `:core:repository:remote`, `:common:images-coil` (SAGE), `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Kotlin Multiplatform (Android + JVM, plus JS under `-Psage.js`) |
+| `sage.kmp` + `sage.kmp.js` | features, `:core:models:api`, `:core:nav`, `:core:settings`, `:core:viewmodel`, `:core:repository:api`, `:core:repository:remote`, `:common:images-coil` (SAGE), `:core:strings:api`, `:core:strings:real`, `:core:telemetry`, `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Kotlin Multiplatform (Android + JVM, plus JS under `-Psage.js`) |
 | `sage.compose.kmp` | `:common:images-coil` (SAGE), `:core:ui:components:api`, `:core:ui:shell`, `:core:ui:theme:api` | Compose Multiplatform for the KMP targets |
 | `sage.screenshot` | `:features:*:screenshot` | `sage.android` + `sage.compose.android` + Paparazzi; derives the namespace from the module path; adds `:core:ui:previews`, `:core:strings:real`, SAGE `appcomm`/`list`; disables JUnit HTML/XML reports (Paparazzi alpha's reporter is not Gradle-9 compatible) |
 
@@ -146,7 +146,8 @@ scripts/ci/verify.sh --web            # ...including the browser bundle + server
 ```
 
 Unit tests live beside each module: JVM-only modules use `src/test/kotlin`; converted KMP modules
-use `src/jvmTest/kotlin` (there is no JS test target). `:core:nav` owns the pure shell policy and
+use `src/jvmTest/kotlin` (there is no JS test target), except `:core:telemetry`, whose `src/commonTest` also runs
+with `-Psage.js=true :core:telemetry:jsTest`. `:core:nav` owns the pure shell policy and
 URL codec tests, `:core:ui:shell` owns the tab/chrome tests, `:core:repository:remote` covers the
 HTTP client against Ktor's MockEngine, `:apps:server` mounts the shipped route stack in
 `testApplication`, and the apps keep only host-local tests. The screenshot modules are Android unit tests (`src/test/java`) that Paparazzi

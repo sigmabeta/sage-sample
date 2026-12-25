@@ -53,10 +53,12 @@ VERIFY_GRADLE_FLAGS=(--build-cache --configuration-cache --console=plain)
 # name | kind | command. Order = cheapest feedback first, then the jobs that need the Android SDK.
 # Mirrors the CI jobs: static-analysis, unit-test, screenshot, android-lint + apk.
 VERIFY_TASKS=(
+  # Every SAGE repo copies SAGE's daemon JVM args verbatim so builds share daemons.
+  "daemon-args|shell|sage/scripts/check-daemon-args.sh"
   # A user-facing SAGE event must take its text from a string resource, never a Kotlin literal
-  # (sage/scripts/check-user-facing-strings.md). Cheapest check there is, so it goes first.
+  # (sage/scripts/check-user-facing-strings.md). Cheapest check there is, so it runs early.
   "strings|shell|sage/scripts/check-user-facing-strings.sh --string-id-type SampleStringId"
-  "static-analysis|gradle|ktlintCheck detekt --continue"
+  "static-analysis|gradle|ktlintCheck detekt androidApiCheck --continue"
   # Compiling the test APK is the only CI-sized check the benchmark module has; it is not run on a
   # device here (that is the opt-in device-* tasks below).
   "benchmark|gradle|:benchmark:compileBenchmarkKotlin"
@@ -66,7 +68,7 @@ VERIFY_TASKS=(
   # device-side logic, and the device script against stub adb/gradlew) live in SAGE and run
   # through the included build; the device script test needs bash and jq. :uitest:jvmTest drives
   # the real shell on the desktop (headless); its device half is a manual run, see uitest/README.md.
-  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
+  "unit-test|gradle|test -x :features:browse:screenshot:test -x :features:contentdetail:screenshot:test -x :features:home:screenshot:test -x :features:listitems:screenshot:test -x :features:search:screenshot:test -x :features:login:screenshot:test -x :features:settings:screenshot:test :core:models:api:jvmTest :core:nav:jvmTest :core:settings:jvmTest :core:viewmodel:jvmTest :core:repository:api:jvmTest :core:repository:cache:jvmTest :core:repository:remote:jvmTest :core:database:jvmTest :core:identity:jvmTest :core:strings:real:jvmTest :core:telemetry:jvmTest :core:ui:shell:jvmTest :features:browse:jvmTest :features:contentdetail:jvmTest :features:home:jvmTest :features:listitems:jvmTest :features:login:jvmTest :features:search:jvmTest :features:settings:jvmTest :uitest:jvmTest :sage:testing:perfbench-core:jvmTest :sage:testing:perfbench-device:jvmTest :sage:testing:perfbench:deviceScriptTest :apps:server:test --continue"
   "screenshot|gradle|verifyPaparazziDebug --continue"
   "android-lint|gradle|:apps:android:lintRelease"
   "apk|gradle|:apps:android:assembleDebug :apps:android:assembleRelease"

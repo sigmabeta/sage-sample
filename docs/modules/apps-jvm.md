@@ -6,9 +6,9 @@ seams.
 
 ```kotlin
 plugins {
-    alias(libs.plugins.sage.jvm)          // Kotlin/JVM 17, detekt, ktlint
+    alias(libs.plugins.sage.jvm)          // Kotlin/JVM 25, detekt, ktlint
     alias(libs.plugins.sage.di)           // Metro
-    alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version
+    alias(libs.plugins.sage.desktop.app)  // version, DesktopBuildInfo, jpackage version, runtime modules
     alias(libs.plugins.compose.compiler)  // Compose codegen
     alias(libs.plugins.compose.multiplatform) // desktop application DSL
 }
@@ -16,12 +16,18 @@ plugins {
 sageDesktopApp {
     buildInfoPackage.set("net.sigmabeta.sage.sample.jvm")
     fallbackBranch.set("desktop")
+    telemetryEndpoint = true
 }
 ```
 
 `compose.desktop.application` sets `mainClass = net.sigmabeta.sage.sample.jvm.MainKt`, package name
-`sage-sample`, and targets deb/rpm/msi/dmg with `includeAllModules = true` (Compose Desktop uses
-AWT/Swing, and module inference can miss `java.desktop`).
+`sage-sample`, and targets deb/rpm/msi/dmg. `sage.desktop.app` fills the bundled runtime with every module
+the building JDK can link, so nothing the app reaches only through reflection is missing, and allows
+native access, which Skiko needs on Java 25 to load without a warning.
+
+The published packages are built with Compose's release tasks (`packageReleaseDeb`, `packageReleaseRpm`,
+`packageReleaseMsi`, `packageReleaseDmg`), which shrink the app with ProGuard; the plain local tasks (`packageDeb`,
+`packageRpm`, `packageMsi`, `packageDmg`) package it unshrunk. See [SAGE's releasing doc](../../sage/docs/releasing.md#shrunk-desktop-packages).
 
 ## Build info
 
@@ -43,9 +49,10 @@ came from.
 
 | File | Role |
 |---|---|
-| `Main.kt` | Creates `JvmSampleAppGraph`, registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
-| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `stringProvider`, `storage` and `identityRepository` (passed to `SampleApp` for the Sign-in gate). |
-| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `JvmHatchet`, `AppInfo`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope, the string provider or analytics (the last two are `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
+| `Main.kt` | Creates `JvmSampleAppGraph` with the endpoint from the generated `TelemetryBuildConfig`, starts Telemetry and crash reporting (`startTelemetry()`), registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
+| `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `storage`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors. The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
+| `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `TelemetryJvmHatchet`, `AppInfo` (`isDebug` in a dev build), SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file) and nothing for dispatchers, scope or the string provider (the last is `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
+| `di/JvmTelemetryBindings.kt` | The desktop's `SampleTelemetryPlatform` (OkHttp) and `CrashDirectory`: `telemetry/queue.jsonl` and `crashes/` beside the settings file. |
 | `ui/WindowDefaults.kt` | The window's default size (1000×800 dp) and its stored keys (`window.width`/`window.height`), handed to SAGE's persisted window state. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
@@ -55,27 +62,30 @@ Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFa
 
 - **Per-screen view models.** Voyager's per-screen `ViewModelStoreOwner` plumbing is Android-only. On
   desktop every screen would share the window's store. The shared shell wraps each screen in SAGE's
-  `WithPerScreenViewModelStore` (`:common:ui:voyager`), which hangs a `ViewModelStore` off a Voyager
-  `ScreenModel` (disposed when the screen leaves the stack) off Android, so desktop and web need no
-  app-side wrapper.
+  `WithPerScreenViewModelStore` (`:common:ui:voyager`), which off Android keeps a
+  `ViewModelStore` per navigator and screen (cleared once a popped screen's closing slide ends), so
+  desktop and web need no app-side wrapper.
 - **Window focus lifecycle.** SAGE's `rememberWindowFocusLifecycleOwner()` builds a `LifecycleOwner` from window
   focus and `Main` passes it as `screenLifecycleOwner`, so the foreground `Resume`/`Pause` pair follows
   focus exactly as Android follows the activity.
-- **Back keys.** `ui/DesktopPlatformBack.kt` feeds Escape/Backspace (SAGE's `BackKeyHandler`) and
-  mouse Back (`backMouseButton`) into the same `SamplePlatformBack` seam as Android's `BackHandler`.
-- **Chrome and layout.** `:core:ui:shell` hosts the Compose/Voyager shell; its policy comes from the
-  shared `:core:nav` (`SampleDestination`, `navActionFor`, `backActionFor`, `topBarState`,
-  route/screen keys); top bar vs. rail and list vs. grid use the same width
-  classes.
-- **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`; this app passes
-  Inter loaded from the classpath (`resources/fonts/`) rather than `res/font`.
+- **Back keys.** `Main` feeds Escape/Backspace (SAGE's `BackKeyHandler`) into SAGE's
+  `DesktopShellPlatformBack` and provides it through `LocalShellPlatformBack`. That seam supplies the
+  mouse back button and the shared Back policy for both the shell and the Sign-in gate.
+- **Chrome and layout.** `:core:ui:shell` hosts SAGE's `SageTabShell`; its policy comes from SAGE's
+  tab shell and the shared `:core:nav` (`SampleDestination`, `navActionFor`, routes, screen keys);
+  top bar vs. rail and list vs. grid use the same width classes.
+- **Theme/font.** The shared `SampleApp` uses `:core:ui:theme:api`'s `SampleTheme`, with the theme
+  from `GeneralSettingsManager.getThemeMode()`; this app passes Inter loaded from the classpath
+  (`resources/fonts/`) rather than `res/font`, and `Main` passes the graph's
+  `ListItemOverlayProvider` to `ProvideSampleText`, which collects the overlay flow.
 
 ## Dependencies
 
 `:core:ui:shell` (which re-exports the features and shared core modules), the in-process data
 source `:core:repository:demo` (its Metro bindings supply every `*Repository`), and the desktop
-seams: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`, `:common:images-coil` (SAGE),
-JetBrains Compose runtime/ui + `compose.desktop.currentOs`, `androidx.lifecycle`
+seams: `:core:strings:real`, `:core:settings`, `:core:telemetry` with Ktor's OkHttp engine, `:core:ui:components:api`,
+`:common:images-coil` (SAGE),
+JetBrains Compose runtime/foundation/ui, `androidx.lifecycle`
 viewmodel/viewModelCompose/runtimeCompose, `kotlinx-coroutines-swing` (provides `Dispatchers.Main`
 on the AWT event queue), Voyager navigator/screenmodel (for the per-screen store), Coil core, and
 JUnit 4.
@@ -85,6 +95,7 @@ JUnit 4.
 JVM tests beside the module:
 
 - `JvmSampleAppGraphTest` — the graph resolves its entry points and ViewModel factory.
+- `JvmTelemetryLaunchTest` — what the graph sends to a collector, and that it sends nothing without an endpoint or consent.
 - `InterFontResourcesTest` — bundled font resources are present.
 - `WindowSizeContractTest` — the stored window keys and default size stay as they were, and a
   size saved by an earlier build restores. Back-key and window-state behaviour is tested in SAGE's

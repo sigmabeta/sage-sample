@@ -22,24 +22,32 @@ A test-only module: no main source, and nothing depends on it. It is built from 
    network.
 3. Subclass `SageUiTest` once (`SampleUiTest.kt`): `Content()` is the app's composition root exactly
    as the apps host it, and the subclass adds the verbs only this app can define.
-4. Write specs as `@Test fun name() = runSampleUiTest { ... }`.
+4. Write specs as `@Test fun name() = runSampleUiTest { ... }`, or
+   `runSampleUiTest(deepLink = "sagesample://...") { ... }` to launch on a screen.
 
 ## Contents
 
 | File | What it is |
 | --- | --- |
-| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `assertTitle(id)`, `assertTabSelected`, and `text(id)` to look text up in the shared table. |
-| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, no-op analytics and fixed app info. The Room-backed identity and favorites contributions are excluded. |
+| `SampleUiTest.kt` | `runSampleUiTest { }` and the DSL: SAGE's verbs plus `openTab`, `openSettings`, `navigateBack`, `typeSearch`, `stay`, `assertTitle(id)`, `assertTabSelected`, `generalSettingsManager`, and `text(id)` (any `SageStringId`) to look text up in the shared table. The optional `deepLink` is app link text, decoded through the same parser and shell-target adapter as the desktop and Android hosts; an unknown link fails the spec. |
+| `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, silent Telemetry (or a mock collector, for a spec that asks), fixed app info, the shared settings managers and `ListItemOverlayProvider`. The Room-backed identity and favorites contributions are excluded. |
 | `harness/InMemoryFavoritesSource.kt` | An in-memory favorites source under the real User-keyed cache. The signed-in identity is the shared `FakeIdentityRepository` from `:core:identity:fake`. |
 | `TabsTest.kt` | Opens on Home; selects each tab. |
-| `DetailNavigationTest.kt` | Pushes content detail from Browse and pops it with the back arrow. |
-| `SearchTest.kt` | Types a query and gets results. |
-| `SettingsTest.kt` | Opens Settings from the menu, picks the Dark theme, and checks the stored setting. |
+| `DetailNavigationTest.kt` | Clicks Browse's content-detail row, then pops the pushed screen with the back arrow to check the back stack; opens Settings from the top bar's menu and returns Home with the back arrow. |
+| `ContentDetailTest.kt` | Launches Content detail straight from an app link, asserts its favourite button and Details header, and checks Back lands on the Home root the link canonicalises to. |
+| `SearchTest.kt` | Launches Search by link, types a query and gets results. |
+| `TelemetryTest.kt` | Reads the request bodies of real use: each screen once, no search text, content id or user name, a changed setting opened by link, a deep link, Login, and nothing with consent off. |
+| `SettingsTest.kt` | Launches the shared Settings screen by link, picks the Dark theme, and checks the value stored in `GeneralSettingsManager`. |
 
 ## Writing a spec
 
-- Look text up with `text(SampleStringId.X)`, never as a literal, so a wording change does not break
-  a spec.
+- Launch straight to the screen under test with `deepLink`, the app link text a user or host
+  supplies, rather than starting at Home and tapping through tabs, menus or rows. Keep the
+  click-through only where the path itself is under test: a push and its back stack, tab
+  switching, the sign-in gate holding a link, or a row's destination. After a link launch, assert
+  the screen's title or content first so a link that did nothing fails there.
+- Look text up with `text(SampleStringId.X)` or `text(SageSettingsStringId.X)`, never as a literal,
+  so a wording change does not break a spec.
 - Content that loads off the Compose clock (every demo repository load) needs `waitForContent` before
   asserting; `waitForIdle` does not wait for it.
 - A tab root's title reads the same as its tab label; use the app's `assertTitle(id)`, which skips the
@@ -53,6 +61,7 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 - On a device the app under test must stay in the foreground and RESUMED for the whole run. A locked
   phone or a screen that times out mid-run makes every query fail with "No compose hierarchies
   found", whatever the spec does. Wake and unlock the phone and keep it awake while the run lasts.
+- A screen counts in Telemetry only once it has stayed: call `stay()` before asserting on a `screen_view`.
 - Name specs without spaces: backtick names with spaces need minSdk 30 on the device tree.
 - Each spec gets a fresh graph, so nothing it changes reaches the next spec.
 

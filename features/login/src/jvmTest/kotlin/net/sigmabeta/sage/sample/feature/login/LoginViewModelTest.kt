@@ -10,20 +10,18 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
+import net.sigmabeta.sage.components.ButtonListModel
+import net.sigmabeta.sage.components.FormMessageListModel
+import net.sigmabeta.sage.components.FormMessageTone
 import net.sigmabeta.sage.components.ListModel
+import net.sigmabeta.sage.components.TextFieldListModel
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
-import net.sigmabeta.sage.sample.strings.api.SampleStringId
-import net.sigmabeta.sage.sample.ui.components.models.ButtonListModel
-import net.sigmabeta.sage.sample.ui.components.models.FormMessageListModel
-import net.sigmabeta.sage.sample.ui.components.models.FormMessageTone
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldChanged
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldDone
-import net.sigmabeta.sage.sample.ui.components.models.TextFieldListModel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -92,10 +90,10 @@ class LoginViewModelTest {
     fun `typing into both fields fills the form and enables Sign in`() = runTest(dispatcher) {
         val viewModel = createViewModel()
 
-        viewModel.sendAction(TextFieldChanged(USERNAME_FIELD_ID, "demo"))
+        viewModel.sendAction(SageAction.TextFieldChanged(USERNAME_FIELD_ID, "demo"))
         assertFalse("a username alone is not enough", button(items(viewModel)).enabled)
 
-        viewModel.sendAction(TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
+        viewModel.sendAction(SageAction.TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
 
         val items = items(viewModel)
         assertEquals("demo", username(items).text)
@@ -107,7 +105,7 @@ class LoginViewModelTest {
     fun `a password alone does not enable Sign in`() = runTest(dispatcher) {
         val viewModel = createViewModel()
 
-        viewModel.sendAction(TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
+        viewModel.sendAction(SageAction.TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
 
         assertFalse(button(items(viewModel)).enabled)
     }
@@ -117,7 +115,7 @@ class LoginViewModelTest {
         val viewModel = createViewModel()
         viewModel.fill()
 
-        viewModel.sendAction(TextFieldChanged(USERNAME_FIELD_ID, ""))
+        viewModel.sendAction(SageAction.TextFieldChanged(USERNAME_FIELD_ID, ""))
 
         assertFalse(button(items(viewModel)).enabled)
     }
@@ -148,7 +146,7 @@ class LoginViewModelTest {
 
         viewModel.sendAction(LoginAction.SubmitClicked)
         viewModel.sendAction(LoginAction.SubmitClicked)
-        viewModel.sendAction(TextFieldDone(PASSWORD_FIELD_ID))
+        viewModel.sendAction(SageAction.TextFieldDone(PASSWORD_FIELD_ID))
 
         assertEquals(1, repository.signInCalls.size)
     }
@@ -157,10 +155,10 @@ class LoginViewModelTest {
     fun `Sign in on an incomplete form does nothing`() = runTest(dispatcher) {
         val repository = FakeIdentityRepository()
         val viewModel = createViewModel(repository)
-        viewModel.sendAction(TextFieldChanged(USERNAME_FIELD_ID, "demo"))
+        viewModel.sendAction(SageAction.TextFieldChanged(USERNAME_FIELD_ID, "demo"))
 
         viewModel.sendAction(LoginAction.SubmitClicked)
-        viewModel.sendAction(TextFieldDone(PASSWORD_FIELD_ID))
+        viewModel.sendAction(SageAction.TextFieldDone(PASSWORD_FIELD_ID))
 
         assertEquals(emptyList<Pair<String, String>>(), repository.signInCalls)
         assertEquals("LOGIN_SUBMIT", button(items(viewModel)).label)
@@ -172,7 +170,7 @@ class LoginViewModelTest {
         val viewModel = createViewModel(repository)
         viewModel.fill()
 
-        viewModel.sendAction(TextFieldDone(PASSWORD_FIELD_ID))
+        viewModel.sendAction(SageAction.TextFieldDone(PASSWORD_FIELD_ID))
 
         assertEquals(listOf("demo" to "sage"), repository.signInCalls)
     }
@@ -183,7 +181,7 @@ class LoginViewModelTest {
         val viewModel = createViewModel(repository)
         viewModel.fill()
 
-        viewModel.sendAction(TextFieldDone(USERNAME_FIELD_ID))
+        viewModel.sendAction(SageAction.TextFieldDone(USERNAME_FIELD_ID))
 
         assertEquals(emptyList<Pair<String, String>>(), repository.signInCalls)
     }
@@ -246,7 +244,7 @@ class LoginViewModelTest {
             viewModel.fill()
             viewModel.sendAction(LoginAction.SubmitClicked)
 
-            viewModel.sendAction(TextFieldChanged(fieldId, "changed"))
+            viewModel.sendAction(SageAction.TextFieldChanged(fieldId, "changed"))
 
             assertEquals(
                 "field $fieldId",
@@ -264,7 +262,7 @@ class LoginViewModelTest {
         viewModel.sendAction(LoginAction.SubmitClicked)
 
         repository.outcome = SignInOutcome.Accepted(DEMO_USER)
-        viewModel.sendAction(TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
+        viewModel.sendAction(SageAction.TextFieldChanged(PASSWORD_FIELD_ID, "sage"))
         viewModel.sendAction(LoginAction.SubmitClicked)
 
         assertEquals(listOf("demo" to "wrong", "demo" to "sage"), repository.signInCalls)
@@ -295,8 +293,8 @@ class LoginViewModelTest {
     }
 
     private fun LoginViewModel.fill(username: String = "demo", password: String = "sage") {
-        sendAction(TextFieldChanged(USERNAME_FIELD_ID, username))
-        sendAction(TextFieldChanged(PASSWORD_FIELD_ID, password))
+        sendAction(SageAction.TextFieldChanged(USERNAME_FIELD_ID, username))
+        sendAction(SageAction.TextFieldChanged(PASSWORD_FIELD_ID, password))
     }
 
     private fun items(viewModel: LoginViewModel): List<ListModel> = viewModel.uiStateActual.value.listItems

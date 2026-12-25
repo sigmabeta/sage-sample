@@ -40,3 +40,9 @@ _Avoid_: Test user, admin, default user
 The rule that a **Signed out** client sees only the Login screen and the server refuses its content
 requests.
 _Avoid_: Auth wall, login wall, guard
+
+### Telemetry
+
+**Telemetry**, **Event**, **Install id**, **Telemetry consent** and **Reporting build** mean what
+[SAGE's glossary](sage/GLOSSARY.md) says. SAGE also calls one run of an app a Session; here that word is a client's proof of
+Sign in, so say **run** for the other.

@@ -5,6 +5,11 @@ plugins {
     application
 }
 
+sageJvm {
+    // Server only: the Ktor server, which no Android module depends on.
+    androidApiCheck = false
+}
+
 application {
     mainClass.set("net.sigmabeta.sage.sample.server.MainKt")
     applicationName = "sage-sample-server"
@@ -30,6 +35,7 @@ dependencies {
 
     // Env reads, the loopback check, the SPA bundle and the JSON API 404.
     implementation(libs.sage.common.server.support)
+    implementation(libs.sage.common.server.metrics)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.content.negotiation)

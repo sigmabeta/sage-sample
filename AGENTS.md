@@ -20,11 +20,13 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   submodule is a detached HEAD at a pinned commit — this repo is what pins it.
 - On a fresh clone, initialise the submodule: `git submodule update --init --recursive`.
 - Read the `README.md` of every SAGE module you depend on (`sage/<module>/README.md`).
-- `local.properties` (gitignored) must point at an Android SDK with platform 37;
-  `settings.gradle.kts` copies it into `sage/local.properties`. JDK 17+ (CI uses Temurin 21).
+- `local.properties` (gitignored) must point at an Android SDK with platform 37.1;
+  `settings.gradle.kts` copies it into `sage/local.properties`. JDK 25+ (CI uses Temurin 25).
 
 ## Read before changing behaviour
 
+- [`sage/docs/ui-guidelines.md`](sage/docs/ui-guidelines.md) — the shared UI guidelines: the SAGE
+  scaffold and top bar, screens, lists, settings and components.
 - [`docs/architecture.md § How the wiring works`](docs/architecture.md#how-the-wiring-works) — Metro DI, screens as
   ViewModels, Voyager navigation, the composite build, the version catalog.
 - [`docs/architecture.md § Screens`](docs/architecture.md#screens) — feature-owns-state / app-owns-rendering, text
@@ -57,36 +59,43 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `SampleRoute`/`SampleRouteUrl`, so URLs are derived from one pure codec.
 - **Features emit `SageEvent`s; the app owns navigation.** The pure policy lives in `:core:nav`:
   `navActionFor` decides `ShowTopLevel` (select that tab),
-  `Push` (onto the active tab), or `Pop` (the shared Back policy). Don't navigate from a feature
+  `Push` (onto the active tab), or `Pop` (the shell's Back policy). Don't navigate from a feature
   module.
-- **Back is one policy:** `backActionFor(tab, canPop)` is shared by the top-bar arrow, platform
-  Back, and `SageEvent.NavigateBack`. A pushed screen pops inside the active tab; Search root
-  returns Home; Home/Browse roots fall through to the host.
+- **Back is one policy** in SAGE's tab shell: a pushed screen pops inside the active tab, a
+  non-home tab root selects Home, and the home root falls through to the host (Android system
+  Back finishes the activity). The top-bar arrow, platform Back and `SageEvent.NavigateBack` all
+  run it.
 - **Chrome comes from the active screen's `ListStateActual.title`** (`title` +
-  `shouldShowBack`), with the destination as the pre-report fallback. Navigation-tab labels and
-  icons stay app-owned.
+  `shouldShowBack`) reported with SAGE's `ReportShellTitle`, with the tab label as the
+  pre-report fallback. Screens hide parts of the chrome by implementing SAGE's `ShellChromeScreen`.
+  Navigation-tab labels and icons stay app-owned.
 - **Layout is derived:** SAGE's `AdaptiveListScreen` (`adaptiveLayoutFor(columnType, widthClass)`) keeps `ListScreen` at one or
   zero columns and uses `GridScreen` (staggered when the column type asks) above that.
 - **One foreground pair:** the shared screen sends `Resume`/`Pause`; SAGE's list screens also
   send `Resume` on title change, coalesced by SAGE's `ListViewModel.sendAction` (the base of `SampleListViewModel`).
 - **Text lives in `:core:strings:real`.** Every UI-bearing module emits a `SampleStringId`
   (`:core:strings:api`); `SampleStringProvider` is the single id → text table. Demo/repository
-  content included. The apps bind it into their graph and install it through `ProvideSampleText`;
-  they own no text table (Android keeps only `app_name` for the manifest). The renderer suite's
-  accessibility labels are SAGE's eight `SageComponentStringId`s, mapped in the same table.
+  content included. The apps bind it into their graph and install it through `ProvideSampleText`
+  over SAGE's `ProvideSageRenderers`; they own no text table (Android keeps only `app_name` for
+  the manifest). The renderer suite's accessibility labels are SAGE's eight
+  `SageComponentStringId`s, mapped in the same table.
 - **Renderers are shared, not per-app.** SAGE's `:common:ui:composables` owns the renderer suite:
-  `ListModel.Content` dispatches every SAGE model to a renderer, customisable through
-  `SageRenderers`. `:core:ui:components:api` keeps only the sample-owned rows (`FormListItems`,
-  `LocalSampleStringProvider`) plus `SampleRenderers`, whose
-  `contentFor` maps the form models to their rows and whose `previewImage` draws `:common:images-coil` (SAGE)
-  art. Both apps supply `ListModel.Content` to `ListScreen`/`GridScreen`; don't reintroduce
-  app-local `ListItemContent` — add an app-owned row through `SampleRenderers.contentFor`.
-- **The composition root and Compose/Voyager shell live in `:core:ui:shell`.** That module owns
-  `SampleApp`, the tabs, screens, nav host/scaffold/top bar, chrome and screen lifecycle. An app
-  keeps only its entry point, Metro graph/bindings, storage, and platform seams: a
-  `SamplePlatformBack`, a
-  screen lifecycle owner, and its Inter family. Don't re-add a navigation host or a
-  destination-to-screen mapping to an app.
+  `ListModel.Content` dispatches every SAGE model (form rows included) to a renderer, customisable
+  through `SageRenderers`. `:core:ui:components:api` keeps only `sampleRenderers` (with
+  `ProvideSampleText` as a thin wrapper over SAGE's `ProvideSageRenderers`, with an overload that
+  takes the app root's `ListItemOverlayProvider` and collects its overlay flow), whose `previewImage`
+  draws `:common:images-coil` (SAGE) art and whose `showListItemDebugOverlay` comes from that flow.
+  Both apps supply `ListModel.Content` to
+  `ListScreen`/`GridScreen`; don't reintroduce app-local `ListItemContent` — add an app-owned row
+  through `sampleRenderers().contentFor`.
+- **The composition root and navigation wiring live in `:core:ui:shell`.** That module owns
+  `SampleApp`, the tabs, screens, route mapping and screen lifecycle over SAGE's `SageTabShell`. An
+  app keeps only its entry point, Metro graph/bindings, storage, and platform seams: its
+  `LocalShellPlatformBack` where needed, a screen lifecycle owner, and its Inter family. Don't
+  re-add a navigation host or a destination-to-screen mapping to an app.
+- **Telemetry lives in `:core:telemetry`** ([its page](docs/modules/core-telemetry.md)). Only the shell records screens; a
+  feature records an action through `SampleAction`, with an enum or a boolean. Never pass text, an id or a user name.
+  Anything new that is sent goes in `docs/privacy.md` in the same change.
 - **Component Library is the reference integration of `:common:ui:component-library`.** `:features:componentlibrary`
   holds the gallery config in its state and forwards `ComponentLibraryAction`s to SAGE's reducer; the shell wraps its
   screen in `ComponentLibraryHost`. Settings' Developer row reaches it by emitting a `NavigateTo`.
@@ -94,7 +103,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   `:core:settings`, `:core:repository:api`, `:core:repository:cache` and `:core:repository:remote` apply `sage.kmp` +
   `sage.kmp.js` (the ones with Metro bindings also apply `metro` directly — `sage.di`'s
   top-level `implementation` does not fit KMP source sets). `:common:images-coil` (SAGE),
-  `:core:strings:api`, `:core:strings:real`, `:core:ui:components:models`, `:core:ui:components:api`, `:core:ui:shell` and
+  `:core:strings:api`, `:core:strings:real`, `:core:telemetry`, `:core:ui:components:api`, `:core:ui:shell` and
   `:core:ui:theme:api` apply `sage.kmp` + `sage.kmp.js` (the UI/renderer modules also
   `sage.compose.kmp`). `:core:repository:demo` is JVM-only (`sage.jvm` + `metro`) because SAGE's
   `StringGenerator` lives in a JVM source set. `:core:database` applies `sage.kmp` + `ksp` (Room's
@@ -102,7 +111,7 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   depend on it. `:core:identity` applies `sage.kmp` only (no JS, for the same reason); its JDK
   crypto and Room implementations sit in the convention's `jvmSharedMain` source set, which Android
   and the JVM share. `:core:identity:fake` is plain `sage.jvm`, consumed from test source sets only
-  (`testImplementation`, `jvmTest`, and `:uitest`'s harness). `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
+  (`testImplementation`, `jvmTest`, and `:uitest`'s harness), and so is `:core:telemetry:fake`. `:uitest` applies `sage.kmp` + `sage.compose.uitest` + `metro` (test source sets only).
   `:features:*:screenshot` applies SAGE's
   `sage.screenshot` convention, which layers `sage.android` +
   `sage.compose.android` + Paparazzi; `:apps:jvm` applies `sage.jvm` + `sage.di` + Compose Desktop
@@ -119,13 +128,15 @@ copied by real SAGE apps, so prefer the conventional SAGE way over a local short
   only deliberately). `:apps:js` gets detekt from `sage.js.app`, which reads only
   `detekt-config.yml`, not the shared rules.
 - **Tests live beside their module:** converted KMP modules use `src/jvmTest` (JUnit 4, no JS
-  test target); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
+  test target; `:core:telemetry` uses `src/commonTest`, whose JS run neither CI nor `verify.sh` does:
+  `./gradlew -Psage.js=true :core:telemetry:jsTest`); `:apps:server` and `:apps:jvm` use `src/test`; the seeded
   placeholder-art tests live in SAGE;
   `:core:database` round-trips its DAOs over an in-memory bundled-SQLite database in `src/jvmTest`;
   `:core:identity` tests its Room-backed rules and the limiter in `src/jvmTest` with an injected
   clock and a low PBKDF2 iteration count; `:core:identity:fake` uses `src/test`;
-  `:core:nav` owns the pure shell policy tests and `:core:ui:shell` owns the tab/chrome tests in
-  its `jvmTest` source set; the apps keep only host-local tests; `:features:*:screenshot` uses
+  `:core:nav` owns the pure destination/route policy tests and `:core:ui:shell` owns the
+  route-mapping, gate and screen tests in its `jvmTest` source set; SAGE's tab shell owns the
+  navigation/chrome policy tests; the apps keep only host-local tests; `:features:*:screenshot` uses
   Paparazzi over committed LFS goldens; `:uitest` runs Compose specs over the real shell and a fake
   graph, headless on the desktop in `unit-test` and on a device as a manual gate. No emulator or
   native code.
@@ -199,7 +210,7 @@ scripts/ci/verify.sh --web                # ...plus the browser bundle + server 
 - **CI mirrors the script; change them together.** CI has `static-analysis`, `unit-test`,
   `screenshot` (Paparazzi, LFS checkout), `android` (lint + debug/release APK), `jvm-app`
   (desktop jar), and `web` (Node 22 + Yarn 1.x, JS lint/bundle, server distribution) jobs, on
-  Temurin 21 and SDK platform 37. Kotlin/JS uses the system Node/Yarn (`-Psage.js=true`); the root
+  Temurin 25 and SDK platform 37.1. Kotlin/JS uses the system Node/Yarn (`-Psage.js=true`); the root
   build (SAGE's `js-toolchain.gradle.kts`) disables the plugin's own download because `FAIL_ON_PROJECT_REPOS` rejects its project
   repositories.
 - Gradle prints thousands of task lines: redirect a long run to a file and grep it
@@ -231,22 +242,28 @@ it (the catalog is SAGE's own `gradle/libs.versions.toml`).
 
 ## Push gate
 
+Agents may push a branch, open a PR against `main`, and merge it, without asking each time.
 `git push` requires all of the following — no exceptions for "tiny changes":
 
 1. `scripts/ci/verify.sh` reports `OVERALL: PASS`.
-2. The human has explicitly approved the push.
+2. The human has approved any changed goldens.
 3. If the `sage` gitlink changed, the pinned commit is already on SAGE's remote.
    Verify with `git -C sage branch -r --contains "$(git rev-parse :sage)"`;
    otherwise CI's submodule checkout fails with `upload-pack: not our ref`.
 
-Don't `git commit` or `git push` unless explicitly asked.
+Merge only when every CI check has passed on the PR's head commit
+(`gh pr merge <n> --squash --match-head-commit <sha>`); never use `--admin` or `--auto`, and never
+push to `main` directly.
+
+Releases stay the human's call: don't push a version tag, touch the `release` branch or run
+**Cut a release** without being asked. Never force-push.
 
 ## Layout
 
 See [`docs/architecture.md § Layout`](docs/architecture.md#layout) for the file-by-file map. Top level: `apps/android/`
 (Android application), `apps/jvm/` (Compose Desktop application), `benchmark/` (Android device
-macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/` (sample-owned
-rows + `SampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
+macrobenchmarks), `uitest/` (Compose UI specs, desktop + device), `core/ui/components/api/`
+(`sampleRenderers`; the renderer suite itself is SAGE's `:common:ui:composables`),
 `core/ui/shell/` (KMP Compose composition root + navigation host), `core/settings/`
 and `core/viewmodel/`, `features/*` (pure JVM), `scripts/benchmark/` (thin per-axis device
 wrappers), `scripts/ci/verify.sh` (CI mirror), `scripts/dev/` (agent tooling), `docs/agents/` (domain docs), `sage/` (submodule).

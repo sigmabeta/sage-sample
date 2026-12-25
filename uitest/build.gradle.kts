@@ -29,9 +29,12 @@ val harnessDependencies: KotlinDependencyHandler.() -> Unit = {
     implementation(projects.core.repository.demo)
     implementation(projects.core.repository.cache)
     implementation(projects.core.strings.real)
+    // Telemetry, over an in-memory queue and Ktor's mock engine.
+    implementation(projects.core.telemetry)
+    implementation(libs.ktor.client.mock)
+    implementation(libs.okio.fakefilesystem)
 
     implementation(libs.sage.common.di)
-    implementation(libs.sage.common.analytics)
     implementation(libs.sage.common.appinfo)
     implementation(libs.sage.common.logging)
     implementation(libs.sage.common.coroutines)

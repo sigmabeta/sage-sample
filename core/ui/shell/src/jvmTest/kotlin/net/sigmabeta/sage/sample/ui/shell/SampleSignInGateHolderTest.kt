@@ -14,6 +14,10 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
+import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
+import net.sigmabeta.sage.ui.tabshell.ShellTarget
+import net.sigmabeta.sage.webshell.BrowserNavigation
+import net.sigmabeta.sage.webshell.ShellNavigation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -54,11 +58,11 @@ class SampleSignInGateHolderTest {
     fun `a deep link offered while Signed out is held and opened after sign in`() =
         runTest(UnconfinedTestDispatcher()) {
             val identity = FakeIdentity(IdentityState.SignedOut)
-            val deepLinks = MutableSampleDeepLinkSource()
+            val deepLinks = MutableShellDeepLinkSource()
             val holder = SampleSignInGateHolder(identity)
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 
-            deepLinks.offer(listItems)
+            deepLinks.offer(listItems.toShellTarget())
 
             assertNull("the gate took the link off the source", deepLinks.pending.value)
             identity.state.value = IdentityState.SignedIn(ada)
@@ -66,9 +70,29 @@ class SampleSignInGateHolderTest {
         }
 
     @Test
+    fun `a second deep link offered while gated replaces the held one`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val identity = FakeIdentity(IdentityState.SignedOut)
+            val deepLinks = MutableShellDeepLinkSource()
+            val holder = SampleSignInGateHolder(identity)
+            backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
+
+            deepLinks.offer(listItems.toShellTarget())
+            assertEquals(listItems, holder.gate.value.routeToRestore)
+            assertNull(deepLinks.pending.value)
+
+            deepLinks.offer(settings.toShellTarget())
+            assertEquals(settings, holder.gate.value.routeToRestore)
+            assertNull(deepLinks.pending.value)
+
+            identity.state.value = IdentityState.SignedIn(ada)
+            assertEquals(settings, holder.gate.value.routeToRestore)
+        }
+
+    @Test
     fun `a deep link already waiting at launch is held while checking`() =
         runTest(UnconfinedTestDispatcher()) {
-            val deepLinks = MutableSampleDeepLinkSource(initial = listItems)
+            val deepLinks = MutableShellDeepLinkSource(initial = listItems.toShellTarget())
             val holder = SampleSignInGateHolder(FakeIdentity(IdentityState.Checking))
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 
@@ -83,31 +107,31 @@ class SampleSignInGateHolderTest {
         // so a decision made on that stale "gated" view would take a link the gate then refuses to
         // hold, and the shell would open on Home.
         val identity = FakeIdentity(IdentityState.Checking)
-        val deepLinks = MutableSampleDeepLinkSource()
+        val deepLinks = MutableShellDeepLinkSource()
         val holder = SampleSignInGateHolder(identity)
         backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
         runCurrent()
 
-        deepLinks.offer(listItems)
+        deepLinks.offer(listItems.toShellTarget())
         identity.state.value = IdentityState.SignedIn(ada)
         runCurrent()
 
         assertEquals(SampleGateSurface.Shell(ada), holder.gate.value.surface)
         val heldByGate = holder.gate.value.routeToRestore
-        val leftForShell = deepLinks.pending.value
+        val leftForShell = deepLinks.pending.value?.toSampleRoute()
         assertEquals("the link reaches the shell", listItems, heldByGate ?: leftForShell)
     }
 
     @Test
     fun `a deep link while the shell is open is left for the shell`() =
         runTest(UnconfinedTestDispatcher()) {
-            val deepLinks = MutableSampleDeepLinkSource()
+            val deepLinks = MutableShellDeepLinkSource()
             val holder = SampleSignInGateHolder(FakeIdentity(IdentityState.SignedIn(ada)))
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 
-            deepLinks.offer(listItems)
+            deepLinks.offer(listItems.toShellTarget())
 
-            assertEquals(listItems, deepLinks.pending.value)
+            assertEquals(listItems.toShellTarget(), deepLinks.pending.value)
             assertNull(holder.gate.value.routeToRestore)
         }
 
@@ -153,7 +177,10 @@ class SampleSignInGateHolderTest {
             holder.onShellRoute(settings)
             holder.signOut(browser)
 
-            assertEquals(listOf(Report(SampleRoute.HOME, push = false, signedIn = true)), browser.reports)
+            assertEquals(
+                listOf(Report(SampleRoute.HOME.toShellTarget(), push = false, signedIn = true)),
+                browser.reports,
+            )
             assertEquals(1, identity.signOuts)
         }
 
@@ -190,17 +217,17 @@ class SampleSignInGateHolderTest {
         assertNull(restored.gate.value.routeToRestore)
     }
 
-    private data class Report(val route: SampleRoute, val push: Boolean, val signedIn: Boolean)
+    private data class Report(val route: ShellTarget, val push: Boolean, val signedIn: Boolean)
 
     /** Records route reports, and whether the Session was still open (bridge still attached). */
     private class RecordingBrowserNavigation(
         private val identity: IdentityRepository,
-    ) : SampleBrowserNavigation {
+    ) : BrowserNavigation<ShellTarget> {
         val reports = mutableListOf<Report>()
 
-        override fun onShellReady(shell: SampleShellNavigation) = Unit
+        override fun onShellReady(shell: ShellNavigation<ShellTarget>) = Unit
 
-        override fun onRouteChanged(route: SampleRoute, push: Boolean) {
+        override fun onRouteChanged(route: ShellTarget, push: Boolean) {
             reports += Report(route, push, signedIn = identity.state.value is IdentityState.SignedIn)
         }
 

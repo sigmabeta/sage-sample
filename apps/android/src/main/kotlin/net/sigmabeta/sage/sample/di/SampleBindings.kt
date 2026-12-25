@@ -7,8 +7,6 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.CoroutineScope
-import net.sigmabeta.sage.android.logging.AndroidHatchet
-import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
 import net.sigmabeta.sage.logging.Hatchet
@@ -18,6 +16,8 @@ import net.sigmabeta.sage.sample.database.SampleDatabase
 import net.sigmabeta.sage.sample.feature.home.HomeDay
 import net.sigmabeta.sage.storage.common.DataStoreStorage
 import net.sigmabeta.sage.storage.common.Storage
+import net.sigmabeta.sage.telemetry.TelemetryAndroidHatchet
+import net.sigmabeta.sage.telemetry.TelemetryErrorForwarder
 
 /**
  * The app's single Preferences DataStore, created once per process by the property delegate. Built
@@ -37,9 +37,11 @@ private val Context.settingsDataStore by preferencesDataStore(name = "sage_sampl
 @BindingContainer
 @ContributesTo(AppScope::class)
 object SampleBindings {
+    /** Writes to logcat in debug builds only; [errorForwarder] counts errors in Telemetry in every build. */
     @Provides
     @SingleIn(AppScope::class)
-    fun provideHatchet(): Hatchet = AndroidHatchet()
+    fun provideHatchet(errorForwarder: TelemetryErrorForwarder): Hatchet =
+        TelemetryAndroidHatchet(enabled = BuildConfig.DEBUG, fallbackTag = "SageSample", forwarder = errorForwarder)
 
     /**
      * SAGE's key-value storage seam. The settings manager persists the theme, font and
@@ -64,17 +66,6 @@ object SampleBindings {
     @Provides
     @SingleIn(AppScope::class)
     fun provideSampleDatabase(context: Context): SampleDatabase = AndroidSampleDatabases.file(context)
-
-    /** Version info shown in Settings' About section. */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = AppInfo(
-        isDebug = BuildConfig.DEBUG,
-        versionName = BuildConfig.VERSION_NAME,
-        versionCode = BuildConfig.VERSION_CODE,
-        buildTimeMs = BuildConfig.BUILD_TIME_MS,
-        buildBranch = "local",
-    )
 
     /**
      * The day Home's hero is picked for. The benchmark build pins it, so every night's Home is the

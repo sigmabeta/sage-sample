@@ -6,8 +6,9 @@ Kotlin/JS browser app (`:apps:js`), and one Ktor server (`:apps:server`) that se
 bundle and the sample's JSON API. Eight multiplatform feature modules sit over shared `:core`
 modules (a module-driven Home that shows a stable plan by default and can randomize 2–10 hero and
 generated-image rows, Browse, a Content detail screen over seeded generated content, List Items —
-as text-only, generated-image, and 50-item generated-image grid variants — Search, and a Settings
-screen with persisted preferences, whose Developer section opens SAGE's Component Library gallery). The data seams are split the way a real app would split them:
+as text-only, generated-image, and 50-item generated-image grid variants — Search, and the sample's
+contribution to SAGE's shared Settings screen, whose Developer section opens SAGE's Component
+Library gallery once unlocked). The data seams are split the way a real app would split them:
 interfaces in `:core:repository:api`, deterministic in-process sources in `:core:repository:demo`
 (Android + desktop), and an HTTP client in `:core:repository:remote` (browser, backed by
 `apps:server`). A per-screen Paparazzi screenshot suite covers a phone/tablet device matrix, and
@@ -17,23 +18,24 @@ SAGE itself is a Git submodule consumed through a Gradle composite build.
 
 ```
 apps/android/               Android application
-  SampleApplication.kt      owns the Metro AppScope graph
+  SampleApplication.kt      builds the Metro AppScope graph in onCreate and starts Telemetry
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
   di/SampleBindings.kt      app-side implementations of SAGE seams
+  di/AndroidTelemetryBindings.kt  Android's part of Telemetry, and where crash files go
   MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
-  ui/AndroidPlatformBack.kt  Android system Back -> the shared Back policy
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
   di/JvmSampleAppGraph.kt   desktop @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (shared strings, logging, dispatchers, storage)
+  di/JvmSampleBindings.kt   JVM implementations of SAGE seams (logging, app info, storage, database)
+  di/JvmTelemetryBindings.kt  the desktop's part of Telemetry, and where crash files go
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
-  ui/DesktopPlatformBack.kt  Escape/Backspace + mouse Back -> the shared Back policy
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
   di/WebSampleAppGraph.kt   browser @DependencyGraph(AppScope::class) : ViewModelGraph
-  di/WebSampleBindings.kt   browser seams: strings, logging, localStorage, dispatchers, Ktor client
+  di/WebSampleBindings.kt   browser seams: app info, localStorage, Ktor client, browser history
+  di/WebTelemetryBindings.kt  the browser's part of Telemetry
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
   src/jsMain/resources/index.html  SPA shell (base href + splash)
 apps/server/                Ktor server; serves the JS bundle and the JSON API
@@ -55,37 +57,39 @@ core/nav/                   KMP destinations, route/Back/layout/chrome policy, U
                             screen keys
 core/strings/api/           SampleStringId: the one id vocabulary for all user-visible text
 core/strings/real/          SampleStringProvider: the single id -> English table
-core/ui/components/models/  Compose-free form models (text field, button, message) features build
-core/ui/components/api/     sample-owned rows + the renderer config for SAGE's shared suite
-  SampleRenderers.kt        contentFor (form rows) + previewImage (:common:images-coil art)
-  FormListItems.kt          text field, button and inline message rows for forms
-  LocalSampleStringProvider.kt  ProvideSampleText: installs both string locals at once
-  (the renderer suite itself — ListModel.Content, rows, subs/, utils/, previews — is SAGE's
-   :common:ui:composables)
+core/ui/components/api/     the renderer config for SAGE's shared suite
+  SampleRenderers.kt        sampleRenderers(): previewImage (:common:images-coil art) and overlay flag
+  ProvideSampleText.kt      wrapper over SAGE's ProvideSageRenderers with sampleRenderers; collects ListItemOverlayProvider's overlay flow
+  (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
+   SAGE's :common:ui:composables)
 core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
-core/ui/shell/              KMP Compose app shell shared by every app
+core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
-  SampleNavHost.kt          TabNavigator shell: tab switch, pushed screens, Back application
+  SampleNavHost.kt          SAGE SageTabShell: tabs, top bar, route reports, gate restore, deep links
   SampleScreens.kt          one Voyager Screen per destination
-  SampleTabs.kt             per-tab retained Navigator, active-tab holder, shared Back local
+  SampleTabs.kt             ShellTab definitions, roots, navigator holder, screenFor
+  SampleShellRoute.kt       SampleRoute <-> ShellTarget mapping and browser URL codec
   SampleNavEffects.kt       one-shot SageEvent -> app navigation seam (CompositionLocal)
-  SampleNavScaffold.kt      SAGE top bar (title/back from the active screen) + bottom bar/rail by WidthClass
-  SampleChrome.kt           Compose chrome controller + locals (policy is in :core:nav)
-  SamplePlatformBack.kt     platform Back seam (Android BackHandler, desktop keys/mouse)
-  SampleBrowserNavigation.kt  browser history seam (null on Android/desktop)
-  SampleDeepLink.kt         native one-shot deep-link seam + the shared host-side source
-  SampleNavHost.kt          also reports routes and applies browser-driven navigation
+  SampleTitleBarSink.kt     width/in-shell/title locals; ReportShellTitle or Login's title sink
+  SampleDeepLink.kt         composition local for SAGE's native deep-link source
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
   fake/FakeModelGenerator.kt  deterministic domain models for fixtures
 core/settings/              KMP preference vocabulary shared by every app
-  ThemeMode.kt              light/dark/system, plus the system-dark resolution
   FontChoice.kt             standard platform family or bundled Inter
   SimulateDelay.kt          none / 1s / 2s / 5s duration for every background load
-  SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam
-  SampleDelayManager.kt     duration-aware extension of SAGE's DelayManager
-core/viewmodel/             KMP ViewModel base shared by every feature
-  SampleListViewModel.kt    ListState -> ListStateActual, ActionSink, delayed background seam
+  SampleSettingsManager.kt  StateFlow preferences over SAGE's Storage seam (theme excluded)
+  StorageSampleSettingsManager.kt  Storage-backed preferences (theme excluded)
+  SettingsManagerBindings.kt  graph providers for SAGE's General/Debug managers and overlay provider
+  SampleDelayManager.kt     delay seam over SAGE's DelayManager, duration from Settings
+core/telemetry/             KMP Telemetry shared by every app, over SAGE's :common:telemetry
+  SampleTelemetryScreen.kt  the screens an Event can name
+  SampleAction.kt           the allowed actions and settings
+  SampleTelemetryBindings.kt  the reporter, over the app's SampleTelemetryPlatform
+  SampleTelemetryLaunch.kt  Android and desktop launch: crash handler, reporter, earlier crashes
+  fake/                     runs an app's launch against SAGE's TestCollector
+core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
+  SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
   HomeState.kt             ListState: one section slot per home module
   HomeViewModel.kt         Metro-contributed ViewModel: fans module flows into their slots
@@ -108,16 +112,16 @@ features/login/             sign-in form over IdentityRepository; emits LoginEve
 features/login/screenshot/  Paparazzi goldens for Login (empty/filled/submitting/refused states)
 features/search/            query + two deterministic generated result sets (list rows, grid)
 features/search/screenshot/ Paparazzi goldens for Search
-features/settings/          theme, font, simulate-delay and same-content rows, app version and build date
-features/settings/screenshot/  Paparazzi goldens for Settings
-features/componentlibrary/  SAGE component gallery (debug tool) plus the sample's form rows as extras
+features/settings/          contribution to SAGE's shared Settings screen: font, Account and Simulation rows
+features/settings/screenshot/  Paparazzi goldens for the shared Settings screen
+features/componentlibrary/  SAGE component gallery (debug tool)
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
 uitest/                     Compose UI specs over the real shell and a fake graph (desktop + device)
-  SampleUiTest.kt           runSampleUiTest { } and the app's verbs over SAGE's SageUiTest
+  SampleUiTest.kt           runSampleUiTest(deepLink = "...") { } and the app's verbs over SAGE's SageUiTest
   harness/                  the fake Metro graph and its in-memory fakes
 scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review
@@ -142,7 +146,15 @@ SAGE's `gradle/libs.versions.toml` and enables type-safe project accessors. The 
 SAGE and its build logic:
 
 ```kotlin
-pluginManagement { includeBuild("sage/sage-build-logic/sage-settings") }
+pluginManagement {
+    // Listed here because sage.settings itself brings the Android and Kotlin plugins.
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    includeBuild("sage/sage-build-logic/sage-settings")
+}
 plugins { id("sage.settings") }
 
 includeBuild("sage/sage-build-logic")
@@ -155,9 +167,9 @@ automatically. Add a module by using its catalog alias, e.g. `libs.sage.common.u
 
 ### Conventions
 
-The root `build.gradle.kts` declares the plugins SAGE's convention plugins apply by id
-(`android.library`, `kotlin.jvm`, `detekt`, `ktlint`) with `apply false`, so their runtime is on
-the shared classpath. A feature module then only declares its convention:
+`sage.settings` puts the Android and Kotlin plugins on the classpath. The root `build.gradle.kts`
+declares the others SAGE's convention plugins apply by id (`detekt`, `ktlint`) with `apply false`, so
+their runtime is on the shared classpath too. A feature module then only declares its convention:
 
 ```kotlin
 plugins {
@@ -204,7 +216,7 @@ app. The entry points:
 - `@Inject` (from `dev.zacsweers.metro`) marks injectable classes/constructors.
 - `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey` puts a
   screen's view model in the ViewModel map, where `metroViewModel<...>()` finds it.
-- `createGraphFactory<SampleAppGraph.Factory>().create(application)` builds it; Activity/Service
+- `createGraphFactory<SampleAppGraph.Factory>().create(…)` builds it in `SampleApplication.onCreate`; Activity/Service
   code reads bindings from the graph rather than receiving member injection.
 
 Every feature module applies SAGE's KMP conventions plus the Metro compiler plugin, so its view
@@ -219,16 +231,16 @@ SAGE splits a screen in two:
 1. The feature owns the state machine. `HomeState : ListState` declares a title and a list of
    `ListModel`s; `HomeViewModel : SampleListViewModel<HomeState>` owns actions and analytics.
    `SampleListViewModel` (`:core:viewmodel`) is a thin subclass of SAGE's `ListViewModel`
-   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that wires in
-   the sample's dispatchers and simulated delay; Metro resolves it per screen, so no graph accessor
-   or shell is needed.
+   (an `androidx.lifecycle.ViewModel` with `uiStateActual` mapped from `ListState`) that supplies
+   the sample's dispatchers and simulated delay; SAGE's base builds the scheduler, derivation and
+   background delay from them. Metro resolves it per screen, so no graph accessor or shell is
+   needed.
 2. The shared shell owns rendering. `:core:ui:shell`'s `SampleScreens` resolves the view model
    with `metroViewModel<HomeViewModel>()`, observes `uiStateActual`, reports its title through
-   `LocalSampleTitleBarSink`, and passes the state to SAGE's `ListScreen` — or to `GridScreen`
+   `SampleScreenTitle` (SAGE's `ReportShellTitle` inside the shell), and passes the state to SAGE's `ListScreen` — or to `GridScreen`
    when `AdaptiveListScreen` sees more than one column. It supplies SAGE's shared `ListModel.Content`
-   renderer (`:common:ui:composables`) to draw each model; the sample's own form rows plug in
-   through `:core:ui:components:api`'s `SampleRenderers.contentFor`. Unknown model types fall
-   through to a spacer, so features can add their own models without breaking either app.
+   renderer (`:common:ui:composables`) to draw each model, SAGE's form rows included. Unknown model
+   types fall through to a spacer, so features can add their own models without breaking either app.
 3. The shared screen owns the foreground pair: `Resume` when it enters composition,
    `Pause` when it leaves. SAGE's `ListViewModel.sendAction` coalesces those transitions,
    so SAGE's extra title-change `Resume` does not run feature side effects twice.
@@ -275,7 +287,7 @@ Content Detail is a generic detail layout driven entirely by generated content. 
 renders a hero image, a column of CTA rows whose text and icons both come from the seed, a block
 of generated label/value rows, a horizontally scrolling "Related" row of `WideItemListModel`s, and
 an "Items" list of `ImageNameCaptionListModel` rows. One `LCE<ContentDetail>` drives every section
-through its own loading shape (`BIG_IMAGE`, no placeholder for the CTAs/details, `WIDE_ITEM` in a
+through its own loading shape (`BIG_IMAGE`, `CTA` for the CTAs, `LABEL_VALUE` under a header for the details, `WIDE_ITEM` in a
 scroller, `TEXT_CAPTION_IMAGE` for the items), and an error replaces the screen with a single
 error row. The demo `ContentDetailRepository` (`:core:repository:demo`) builds the item from a
 seed derived from the ID, so the content is random-looking but identical on every visit — the
@@ -291,10 +303,10 @@ over the User-keyed `CachedFavoritesRepository` in `:core:repository:cache`.
 
 Search keeps the same feature-state / app-rendering split, with a search shell: the
 SAGE's `SearchScreen` (`:common:ui:search-screen`) overlays its `SearchField` on an adaptive results grid, with a status-bar scrim
-and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen` sets
-`SampleScreenChrome(showTopBar = false)` on the app-owned `SampleChromeController`; the scaffold
-animates the top bar away, and `SampleNavHost` resets the chrome to `Default` on every destination
-change, so Search does not restore it on disposal. The field sends SAGE's `SearchQueryEntered` and
+and a back action in the bar. Because the field replaces the top bar, the app's `SearchScreen`
+implements SAGE's `ShellChromeScreen` with `ShellChrome(showTopBar = false)`; the shell resets
+chrome to its default on every route change, so Search does not restore it on disposal. The field
+sends SAGE's `SearchQueryEntered` and
 `SearchClearClicked`; `SearchViewModel` feeds them to SAGE's `SearchPipeline` (`:common:search`), which waits 300 ms
 after typing and ignores queries shorter than three characters.
 A settled query then runs two independent repository calls. The demo `SearchRepository` seeds
@@ -318,74 +330,91 @@ drawn directly by `:common:images-coil` (SAGE) (`LocalForceFakeImages`), so the 
 `DemoContent` generators the demo repositories use. `/api/session` signs in (an HttpOnly,
 `SameSite=Lax` `sage_session` cookie), reads and ends a Session; every other `/api` route except
 `/api/health` is a 401 without one. Unknown `/api` paths are gated too, then a JSON 404, never the
-shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address and
-`SAGE_SAMPLE_SECURE_COOKIE` the cookie's `Secure` flag.
+shell. `SAGE_SAMPLE_PORT` / `SAGE_SAMPLE_BIND_HOST` control the listen address,
+`SAGE_SAMPLE_SECURE_COOKIE` the cookie's `Secure` flag, and `SAGE_METRICS_PORT` /
+`SAGE_METRICS_BIND_HOST` the separate `/metrics` listener (SAGE's `:common:server-metrics`); a
+second server on the same host needs its own `SAGE_METRICS_PORT`, or `off`, because a port clash
+stops startup.
 
 `SampleRoute`/`SampleRouteUrl` (`:core:nav`) is the pure URL model:
 `/home`, `/browse/list-items`, `/home/content-detail/list-items:7`; short links such as `/settings`
-land on Home and are canonicalised. SAGE's `BrowserHistoryBridge` (configured in `WebSampleBindings`) mirrors forward navigation with
-`pushState`, applies `popstate` through `SampleShellNavigation.navigateTo`, and lets Back use
-`history.back()` whenever an app entry exists behind the current URL. Android and desktop pass no
-browser bridge, so their navigation behaviour is unchanged.
+land on Home and are canonicalised. `SampleRouteUrl` is a facade over SAGE's `:common:route-url`
+`RouteUrlCodec<SampleRoute>` (one rule per destination plus a Home canonicalisation hook), and
+`SampleDeepLink` is a `DeepLinkParser` over the same codec. SAGE's `BrowserHistoryBridge<ShellTarget>` (configured in
+`WebSampleBindings` over `encodeShellTarget`/`decodeShellTarget`, provided as
+`LocalShellBrowserNavigation`) mirrors the shell's routes with `pushState`, applies `popstate` by
+driving the shell's navigator, and lets Back use `history.back()` whenever an app entry exists
+behind the current URL. Android and desktop pass no browser bridge.
 
 The same route model carries native deep links. `SampleDeepLink` decodes
 `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
-the web path) and also accepts a bare path for desktop launch arguments. Android claims the scheme
+the web path) and also accepts a bare path for desktop launch arguments, both through SAGE's
+`DeepLinkParser`. Android claims the scheme
 in its manifest and offers the intent URI from `onCreate`/`onNewIntent`; desktop offers its first
-parseable argument. Both use the shared `MutableSampleDeepLinkSource` from `:core:ui:shell`, and
-`SampleNavHost` applies the pending route through the same `navigateTo` a browser URL uses.
+parseable argument. Both map the route to a `ShellTarget` and offer it to SAGE's
+`MutableShellDeepLinkSource` from `:common:ui:tab-shell`; `SampleNavHost` applies the pending target
+through SAGE's `ShellDeepLinkEffect`, which consumes the applied target.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
-the sample uses plus the shared-element and animation-scale plumbing. The sample contributes only
-its own form rows and the `previewImage` art through `:core:ui:components:api`'s `SampleRenderers`.
-Accessibility labels are `SampleStringId`s (plus SAGE's eight `SageComponentStringId`s) from the
-shared strings modules; each composition root installs the graph's `StringProvider` through
-`ProvideSampleText`, which wires both the sample's `LocalSampleStringProvider` and SAGE's renderer
-locals, so the renderers never touch `R.string`.
+the sample uses (form rows included) plus the shared-element and animation-scale plumbing. The
+sample contributes only the `previewImage` art and the list-item debug overlay flag through
+`:core:ui:components:api`'s `sampleRenderers(showListItemDebugOverlay)`. Accessibility labels are
+`SampleStringId`s (plus SAGE's `SageComponentStringId`s and `SageSettingsStringId`s) from the
+shared strings modules; each composition root installs the graph's `StringProvider` and
+`ListItemOverlayProvider` through `ProvideSampleText`, whose overlay-provider overload collects
+`showListItemOverlayFlow` itself and delegates to a thin wrapper over SAGE's
+`ProvideSageRenderers` with `sampleRenderers`, so the renderers never touch `R.string`.
 
 ### Navigation
 
-Navigation uses Voyager's `TabNavigator` (from SAGE's catalog). The shared `:core:ui:shell` owns
-the tabbed shell; each app supplies only its platform seams:
+Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned SAGE). The shared
+`:core:ui:shell` declares the app's tabs and screens; each app supplies only its platform seams:
 
 - **The Sign-in gate sits above the tabs.** `SampleApp` takes the graph's `IdentityRepository`, and
   `SampleSignInGateHost` follows its `state` through `SampleSignInGateHolder` (pure policy:
   `:core:nav`'s `SampleSignInGate`). While the startup check runs (`Checking`) it shows a blank
-  surface; while Signed out it shows only Login: a centred title bar, no tabs, no hamburger, no
-  back arrow. Login is a plain Voyager `Screen` in its own root `Navigator`, not a
+  surface; while Signed out it shows only Login on SAGE's `SageNavScaffold` and centred
+  `SageTopBar` with `TopBarLeading.None`: no tabs, no menu, no back arrow. Login is a plain
+  Voyager `Screen` in its own root `Navigator`, not a
   `SampleDestination`, so no route, URL or deep link names it, and its `LoginEvent`s are not
-  navigation. Platform Back on either surface falls through to the host (`gateBackActionFor`).
+  navigation. Platform Back on either surface falls through to the host
+  (`gateBackFallsThroughToHost`).
 - **Signed in, the shell is keyed on the User.** It is composed only while Signed in, inside
   `key(user.id)`. A Sign out or a Session lost to a 401 removes it from composition, and Voyager
   then disposes every tab's inner navigator with its screens and view models; the next Sign in
   opens fresh tab stacks.
-- **The gate keeps the route to restore.** A deep link that arrives while gated is taken off the
-  `SampleDeepLinkSource`, held (the latest one wins) and consumed; the shell opens on it after
-  Sign in, Home otherwise. While open, the shell reports its active route to the gate, so a 401
+- **The gate keeps the route to restore.** A deep link that arrives while gated is taken off SAGE's
+  `ShellDeepLinkSource`, held (the latest one wins) and consumed with the applied target; the shell
+  opens on it after Sign in, Home otherwise. While open, the shell reports its active route to the gate, so a 401
   restores the screen the user was on. A deliberate sign-out (`SampleSignInGateHolder.signOut`)
-  restores Home instead. The held route survives rotation as its `SampleRouteUrl` string, and the
-  holder is built from the current state, so a Signed-in rotation never flashes the blank surface.
+  restores Home instead. The held route survives process restore as its `SampleRouteUrl` string, and
+  the holder is built from the current state, so a recreated Signed-in shell never flashes the blank
+  surface; known configuration changes recompose the same Activity in place.
 - **On the web the URL is the request.** While gated, the history bridge is detached
   (`onShellDisposed`) and the URL is never rewritten, so `/browse/list-items` opened Signed out is
   still in the address bar at Login and is applied by `onShellReady` after Sign in. The shell
   skips the gate's restore route when a browser bridge is present.
 - **Destinations** are in `SampleDestination`, which implements SAGE's `RouteDescriptor`.
-- **Home, Browse and Search are tabs** (`SampleTabs.kt`), each owning a retained inner
-  `Navigator` and a stable root screen. The `NavigationBar` on compact windows and the
-  `NavigationRail` at 600 dp and wider highlight `tabNavigator.current`, so a pushed screen
-  keeps its owning tab selected. Switching tabs leaves the outgoing tab's stack alone, so the
-  tab-switch slide moves out exactly the screen the user was on; that tab is marked to reopen at
-  its root the next time it is shown, and the reset is applied when it is composed again rather
-  than on screen. Re-tapping the active tab returns it to its root in place. The tab you return to
-  keeps its root view model and UI state (including the Search query and scroll position).
-- **Back is one policy** (`backActionFor`): a pushed screen pops inside the active tab, Search
-  at its root returns Home, and Home/Browse roots fall through to the host (Android finishes
-  the activity; desktop has nothing above the shell). The top-bar arrow, platform Back, and
-  `SageEvent.NavigateBack` all run it. Each app supplies a `SamplePlatformBack`: Android maps it
-  to `BackHandler`, desktop to window Escape/Backspace plus the mouse back button.
-- **Settings** is pushed from the hamburger onto the active tab.
-- **Component Library** is pushed from Settings' Developer section onto the active tab
-  (`component-library`, non-top-level). It is a debug gallery with no debug gate in the sample.
+- **Home, Browse and Search are tabs** (`SampleTabs.kt`), each a SAGE `ShellTab` owning a retained
+  inner `Navigator` and a stable root screen, keyed by the destination's `destName`. SAGE's
+  `SageTabShell` draws the bottom bar on compact windows and the rail from 600 dp, animates tab
+  switches and pushes, leaves a switched-away tab at its root on the next entry, re-taps to pop
+  the selected tab to its root, and keeps each tab's root view model and UI state (including the
+  Search query and scroll position).
+- **Back is SAGE's one policy**: a pushed screen pops inside the active tab, a non-home tab root
+  selects Home, and the home root falls through to the host (Android's system Back finishes the
+  activity; desktop/web call `onOuterBack`). The top-bar arrow, platform Back and
+  `SageEvent.NavigateBack` all run it. Platform Back enters through SAGE's
+  `LocalShellPlatformBack`: Android uses its default `BackHandler`, desktop provides
+  `DesktopShellPlatformBack` (Escape/Backspace plus the mouse back button) and the web host
+  provides `WebPlatformBack` (Escape).
+- **Settings** is SAGE's shared settings screen (`:common:ui:settings-screen`), pushed from the
+  top bar's menu onto the active tab as a tabless screen (`SettingsScreen` implements SAGE's
+  `TablessScreen`). `:features:settings` supplies the app's rows through `SageSettingsContribution`.
+- **Component Library** is pushed from the shared Settings screen's Developer section onto the
+  active tab (`component-library`, non-top-level). The Developer section is hidden until the user
+  unlocks it by tapping Build date five times; its Component library row emits
+  `SageSettingsEvent.OpenComponentLibrary`, which the shell maps to the component-library route.
 - **List Items, List Items with Images, Grid of Images, and Content Detail** are pushed from
   Browse onto the active tab. All four are non-top-level routes, so the back arrow returns to the
   screen they came from rather than resetting the stack. Grid of Images declares
@@ -398,26 +427,23 @@ the tabbed shell; each app supplies only its platform seams:
   `SampleNavEffects`; `SampleNavAction`/`navActionFor` map a known top-level route to
   `ShowTopLevel` (select that tab) and any other route to
   `Push` onto the active tab (Settings and Component Library included), so a feature can reach Settings the same way
-  the hamburger does. `NavigateBack` runs the shared Back policy, and unknown routes or event
-  types are ignored.
+  the top-bar menu does. `NavigateBack` runs the shell's Back policy (`ShellNavigator.back`), and
+  unknown routes or event types are ignored.
 - **Deep links share the browser's route model.** `:core:nav`'s `SampleDeepLink` decodes
   `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
   the web path) and accepts a bare path for desktop launch arguments. Android's manifest claims
   the scheme, `MainActivity` offers the intent URI from `onCreate`/`onNewIntent`, and desktop offers
-  its first parseable argument; each feeds a `MutableSampleDeepLinkSource` in `:core:ui:shell`.
-  `SampleNavHost` applies the pending route through `SampleShellNavigation.navigateTo` — the same
-  path a browser URL takes — and then consumes it, so rotation or a reopened window cannot replay
-  the link. While Signed out the gate takes the link instead and the shell opens on it after Sign
-  in.
-- **The top bar comes from the active route.** The screen reports its SAGE
-  `ListStateActual.title` through `LocalSampleTitleBarSink`; `topBarState` uses the reported
-  `title` and `shouldShowBack` (falling back to the destination label and `isTopLevel` until
-  the screen reports). `shouldShowBack = false` renders the hamburger (opens Settings);
-  otherwise the back arrow pops. Screens may hide the bar with the app-owned
-  `SampleChromeController` (Search does, from a `LaunchedEffect`); the scaffold animates it away,
-  and `SampleNavHost` resets `SampleScreenChrome.Default` whenever the active route (tab plus the
-  active tab's top screen) changes. Navigation-tab labels and icons stay app-owned in
-  `SampleDestination`.
+  its first parseable argument; each maps the result to a `ShellTarget` and offers it to SAGE's
+  `MutableShellDeepLinkSource`. `SampleNavHost` applies the pending target through SAGE's
+  `ShellDeepLinkEffect` and consumes the applied target, so a process restore or other recreation, or a
+  reopened window, cannot replay the link. While Signed out the gate takes the link instead and the
+  shell opens on it after Sign in.
+- **The top bar comes from the active route.** Screens report their SAGE
+  `ListStateActual.title` through `SampleScreenTitle`, which calls SAGE's `ReportShellTitle`
+  inside the shell. The shell shows the reported title and `shouldShowBack` choice (back arrow
+  or the menu that opens Settings), falls back to the tab label, hides the bar when a screen
+  declares `ShellChromeScreen` (Search does), and resets chrome and title on every route change.
+  Navigation-tab labels and icons stay app-owned in `SampleDestination`.
 - **Width classes** are SAGE's: 600 dp (compact → medium) and 840 dp (medium → expanded).
   `SampleNavHost` computes the window's class once and provides it via `LocalSampleWidthClass`,
   so the nav suite (bottom bar vs rail) and list/grid layout agree. A screen's
@@ -428,7 +454,7 @@ the tabbed shell; each app supplies only its platform seams:
 - **Each screen resolves its own view model** with `metroViewModel<...>()`. Voyager gives every
   screen its own `ViewModelStoreOwner`, so a view model is retained while its screen stays in the
   back stack (even while another screen covers it) and is cleared when the screen is popped or
-  removed; popping and re-pushing a screen builds a fresh one. `TabNavigator` keeps each tab's
+  removed; popping and re-pushing a screen builds a fresh one. SAGE's tab shell keeps each tab's
   inner navigator, so a tab root additionally survives switching away and back. Metro contributes
   only the factory (`@ContributesIntoMap` + `@ViewModelKey`); the instance lives in the Voyager
   store, which is why screen view models are not `@SingleIn`.
@@ -442,28 +468,60 @@ the desktop graph/storage and the desktop platform seams. The seams differ:
 - **Text:** every app binds the shared `SampleStringProvider` from `:core:strings:real`; there is no
   desktop text table and no id → `R.string` map.
 - **Theme and font:** the shared `SampleApp` wraps `:core:ui:theme:api`'s
-  `SampleTheme(darkTheme, fontFamily)`, with `darkTheme` selected by the persisted `ThemeMode`
-  (light, dark, or follow the system). `FontChoice` selects `FontFamily.Default` or Inter; each app
-  loads its own copies of the Inter OTFs (Android `res/font`, desktop classpath `fonts/`) and
-  passes the family in. Both choices live in `SampleSettingsManager`, outside any screen's view
-  model.
+  `SampleTheme(darkTheme, fontFamily)`, with `darkTheme` selected by the shared `ThemeMode` from
+  `GeneralSettingsManager.getThemeMode()` (`setting.general.theme`; Android's system bars read the
+  same flow). `SettingsManagerBindings.provideGeneralSettingsManager` wraps `Storage` so a valid
+  legacy `setting.appearance.theme` value is copied lazily on first theme read when the shared key
+  is unset, before any collector observes a theme. `FontChoice` selects `FontFamily.Default` or
+  Inter; each app loads its own copies of the Inter OTFs (Android `res/font`, desktop classpath
+  `fonts/`) and passes the family in. `FontChoice` and `AnimationScale` live in
+  `SampleSettingsManager`, outside any screen's view model; the shared settings managers are bound
+  in `:core:settings`' `SettingsManagerBindings`.
 - **View model stores:** Voyager supplies per-screen `ViewModelStoreOwner`s only on Android.
   The shell wraps every screen in SAGE's `WithPerScreenViewModelStore`, which on desktop and web
-  hangs a store off a Voyager `ScreenModel`, so a screen keeps its view model while it stays in the back stack and clears it when popped.
+  keeps a store per navigator and screen, so a screen keeps its view model while it stays in the back stack. A popped
+  screen's view model is cleared once its closing slide ends.
   Each tab's inner navigator is retained by `TabNavigator`, so a tab root's store survives
   switching tabs here exactly as it does on Android.
-- **Back and lifecycle:** `DesktopPlatformBack` feeds window Escape/Backspace and the mouse back
-  button into the shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into
-  the `Resume`/`Pause` pair screens expect.
+- **Back and lifecycle:** SAGE's `DesktopShellPlatformBack`, provided through
+  `LocalShellPlatformBack`, feeds window Escape/Backspace and the mouse back button into the
+  shared policy, and `rememberWindowFocusLifecycleOwner` turns window focus into the
+  `Resume`/`Pause` pair screens expect.
 - **Window size:** `rememberPersistedWindowState` restores the size the app was closed with
   through the same `Storage` seam, before the platform window exists, and saves it back while the
   window is floating. The position stays the platform's business.
 - **Dispatchers and storage:** `JvmSampleBindings` provides `SageDispatchers` with
   `Dispatchers.Main` backed by `kotlinx-coroutines-swing` (the AWT event queue), plus the JVM
-  `Hatchet`, analytics, `AppInfo`, and a properties-file `Storage` implementation.
+  `Hatchet`, `AppInfo`, and a properties-file `Storage` implementation.
 
 The Metro graph is `JvmSampleAppGraph`; `Main.kt` builds it once and installs its
 `metroViewModelFactory` above the window, exactly as `MainActivity` does on Android.
+
+## Telemetry and crash reporting
+
+The sample is an example of SAGE's shared Telemetry. What it sends, and what it never sends, is in
+[privacy.md](privacy.md).
+
+- **One module, three small parts.** `:core:telemetry` has everything the apps share. Each app adds only a
+  `SampleTelemetryPlatform`: the endpoint, the device facts, the HTTP engine and where the queue lives. On Android and the
+  desktop it also provides the `CrashDirectory`. The server sends nothing.
+- **A build is silent unless it was told where to send.** SAGE's app plugins write the endpoint into the app
+  (`telemetryEndpoint = true`), blank by default. The code is the same either way: a blank endpoint gives a reporter that
+  makes no client and no file.
+- **The graph lists SAGE's containers**: `TelemetryBindings` (which also binds `Analytics`, so the apps have no provider of
+  their own), `StoredTelemetryConsentBindings`, and `CrashBindings` on Android and the desktop, with
+  `ExitInfoCrashBindings` for Android's native crashes and ANRs.
+- **Launch order matters.** `startTelemetry()` runs as soon as the graph exists, before anything else: in
+  `Application.onCreate` on Android and first in the desktop's `main`. The browser puts its crash listeners up even
+  before the graph, so its `main` makes the logger and passes it in.
+- **The logger counts errors.** Each platform's `Hatchet` is SAGE's Telemetry version. A logged error becomes an `error`
+  Event with the logger's tag and nothing else.
+- **One place records screens.** `SampleSignInGateHost` knows the screen on display across all of the gate's surfaces, from the
+  tab shell's routes or its own Login, and gives it to SAGE's `ScreenViewRecorder`. No screen or view model reports itself.
+- **Nothing private fits.** A screen is an object without arguments, an action's detail is an enum or a boolean, and a search
+  is only a number. `:uitest`'s `TelemetryTest` reads the request bodies of real use.
+- **The user decides** in Settings' Privacy section, which SAGE's screen adds because `SettingsViewModel` passes it a
+  `SageTelemetrySetting`.
 
 ## Adding a feature
 
@@ -473,10 +531,12 @@ The Metro graph is `JvmSampleAppGraph`; `Main.kt` builds it once and installs it
    `core/ui/shell/build.gradle.kts` (that is what puts the feature's view model on both app
    graphs).
 3. Write a `<Name>State : ListState` and a `<Name>ViewModel : SampleListViewModel<<Name>State>`,
-   using a `<Name>StringId : SageStringId` enum for text. Annotate the view model with
-   `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` + `@ViewModelKey`, and
-   send `SageAction.InitNoArgs` from `init`.
+   using a `<Name>StringId : SageStringId` enum for text. (A screen built on a SAGE-hosted screen
+   instead extends SAGE's base, as Settings' view model extends `SageSettingsViewModel`.) Annotate
+   the view model with `@ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())` +
+   `@ViewModelKey`, and send `SageAction.InitNoArgs` from `init`.
 4. Map the string ids in `SampleBindings`; no graph accessor is needed for the view model.
 5. To make it reachable, add a `SampleDestination`, a `SampleScreen` (resolving it with
    `metroViewModel`), and a `screenFor` branch in `:core:ui:shell`'s `SampleTabs.kt` — plus a nav
    label in `:core:strings:real` and a `SampleTab` if it becomes a top-level tab.
+   The compiler then asks for its name in Telemetry (`SampleTelemetryScreens.kt`).

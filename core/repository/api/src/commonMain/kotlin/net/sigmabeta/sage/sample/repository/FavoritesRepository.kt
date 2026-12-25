@@ -17,8 +17,20 @@ interface FavoritesRepository {
     val favorites: Flow<Set<ContentId>>
 
     /**
-     * Favorites or un-favorites [contentId] for the current User. Returns `false`, leaving
-     * [favorites] as it was, when the client is Signed out or the change could not be saved.
+     * Favorites or un-favorites [contentId] for the current User, and says what that did. A caller that
+     * read [favorites] before they had loaded can ask for what is already so.
      */
-    suspend fun setFavorite(contentId: ContentId, favorite: Boolean): Boolean
+    suspend fun setFavorite(contentId: ContentId, favorite: Boolean): FavoriteChange
+}
+
+/** What [FavoritesRepository.setFavorite] did. */
+enum class FavoriteChange {
+    /** The User's favorites are now different. */
+    CHANGED,
+
+    /** They already were as asked. */
+    UNCHANGED,
+
+    /** Not saved, or the client is Signed out; the favorites are as they were. */
+    FAILED,
 }

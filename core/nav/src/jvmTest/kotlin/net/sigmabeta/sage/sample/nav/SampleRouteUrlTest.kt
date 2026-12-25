@@ -121,6 +121,34 @@ class SampleRouteUrlTest {
     }
 
     @Test
+    fun `trailing slashes and repeated separators are tolerated`() {
+        assertEquals(
+            SampleRoute(SampleDestination.BROWSE, SampleDestination.BROWSE),
+            SampleRouteUrl.decode("/browse/"),
+        )
+        assertEquals(
+            SampleRoute(SampleDestination.BROWSE, SampleDestination.LIST_ITEMS),
+            SampleRouteUrl.decode("/browse//list-items/"),
+        )
+        assertEquals(
+            SampleRoute(
+                SampleDestination.HOME,
+                SampleDestination.CONTENT_DETAIL,
+                ContentId("list-items:7"),
+            ),
+            SampleRouteUrl.decode("/home/content-detail/list-items:7/"),
+        )
+    }
+
+    @Test
+    fun `a tab-prefixed content-detail route without a valid id is the not-found state`() {
+        assertEquals(
+            SampleRoute(SampleDestination.HOME, SampleDestination.CONTENT_DETAIL),
+            SampleRouteUrl.decode("/home/content-detail/bad id"),
+        )
+    }
+
+    @Test
     fun `malformed paths are rejected`() {
         assertNull(SampleRouteUrl.decode("/browse/search"))
         assertNull(SampleRouteUrl.decode("/browse/list-items/extra"))

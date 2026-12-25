@@ -8,20 +8,13 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.sigmabeta.sage.analytics.Analytics
-import net.sigmabeta.sage.analytics.AnalyticsScreenId
 import net.sigmabeta.sage.appcomm.LCE
-import net.sigmabeta.sage.appcomm.SageAction
-import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.sample.settings.DEFAULT_HOME_SHOWS_SAME_CONTENT
 import net.sigmabeta.sage.sample.settings.AnimationScale
 import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.settings.ThemeMode
-import net.sigmabeta.sage.ui.SageStringId
-import net.sigmabeta.sage.ui.StringProvider
 
 /**
  * Settings seam used by repository tests that read a preference at call time.
@@ -33,14 +26,12 @@ internal class FakeSampleSettingsManager(
     initialDemoOutcome: DemoOutcome = DemoOutcome.DEFAULT,
 ) : SampleSettingsManager {
     private val demoOutcomeState = MutableStateFlow(initialDemoOutcome)
-    private val themeModeState = MutableStateFlow(ThemeMode.DEFAULT)
     private val fontChoiceState = MutableStateFlow(FontChoice.DEFAULT)
     private val simulateDelayState = MutableStateFlow(SimulateDelay.DEFAULT)
     private val animationScaleState = MutableStateFlow(AnimationScale.DEFAULT)
     private val homeShowsSameContentState = MutableStateFlow(DEFAULT_HOME_SHOWS_SAME_CONTENT)
 
     override val demoOutcome: StateFlow<DemoOutcome> = demoOutcomeState.asStateFlow()
-    override val themeMode: StateFlow<ThemeMode> = themeModeState.asStateFlow()
     override val fontChoice: StateFlow<FontChoice> = fontChoiceState.asStateFlow()
     override val simulateDelay: StateFlow<SimulateDelay> = simulateDelayState.asStateFlow()
     override val animationScale: StateFlow<AnimationScale> = animationScaleState.asStateFlow()
@@ -48,10 +39,6 @@ internal class FakeSampleSettingsManager(
 
     override fun setDemoOutcome(outcome: DemoOutcome) {
         demoOutcomeState.value = outcome
-    }
-
-    override fun setThemeMode(mode: ThemeMode) {
-        themeModeState.value = mode
     }
 
     override fun setFontChoice(choice: FontChoice) {

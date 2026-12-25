@@ -15,19 +15,25 @@ and artwork, wherever you open it.
   related items and more items below. Tapping any row, tile or search result opens the item you saw.
 - **Search** returns a list of results and a grid of results. The same query always gives the same
   results.
-- **Settings** picks light, dark or system theme, the system font or Inter, and a simulated loading
-  delay of up to five seconds. Its Developer section opens a gallery of SAGE's UI components.
+- **Settings** uses SAGE's shared settings screen to pick light, dark or system theme, the system
+  font or Inter, and a simulated loading delay of up to five seconds. Unlocking the Developer
+  section reveals the list-item debug overlay and opens a gallery of SAGE's UI components.
 
 The layout adapts to the window. Narrow windows such as phones get a bottom navigation bar; wider ones
 get a side rail and, where a screen allows it, multi-column grids. Links such as `sagesample://browse/list-items` open a
 screen directly on Android and the desktop, and the browser does the same from its address bar.
 
+## Privacy
+
+Published builds can send a little Telemetry: which screens are opened, a few actions, and crashes. Never what you type,
+and Settings turns it off. A build you make yourself sends nothing. [Privacy](docs/privacy.md) lists all of it.
+
 ## Building
 
 | Tool | Version |
 |------|---------|
-| JDK | 17 or newer |
-| Android SDK | platform 37, with `sdk.dir` set in `local.properties` |
+| JDK | 25 or newer |
+| Android SDK | platform 37.1, with `sdk.dir` set in `local.properties` |
 | Git LFS | 3.x, for the screenshot tests |
 | Node and Yarn | Node 22 and Yarn 1.22, for the browser app only |
 
@@ -49,6 +55,7 @@ If you cloned without `--recurse-submodules`, run `git submodule update --init -
 |----------|--------|
 | [Website](https://sigmabeta.github.io/sage-sample/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
 | [Development](docs/development.md) | Setup, deep links, the server, versions, verification and updating SAGE |
+| [Privacy](docs/privacy.md) | What the app sends, which builds send it, and how to turn it off |
 | [Architecture](docs/architecture.md) | How the app is put together on SAGE: layout, wiring, screens, navigation |
 | [Module reference](docs/modules/README.md) | One page per Gradle module |
 | [Benchmarks](benchmark/README.md) | Device scroll and startup benchmarks |

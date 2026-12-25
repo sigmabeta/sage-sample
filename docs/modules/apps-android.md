@@ -11,13 +11,18 @@ plugins {
 }
 ```
 
-`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
-`targetSdk` 36, `minSdk` 26, JVM 17 (all from `sage.android.app`). Version comes from
+`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37.1,
+`targetSdk` 36, `minSdk` 26, JVM 25 (all from `sage.android.app`). Version comes from
 `sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
-other build is `0.0.0-dev` with code 1. `buildConfig` is enabled because Settings'
-About rows read `VERSION_NAME`, `VERSION_CODE` and `BUILD_TIME_MS` (captured at BuildConfig
-generation). All build types are unminified.
+other build is `0.0.0-dev` with code 1. `sageAndroidApp { buildInfoAsset = true }` packages
+`build-info.properties` (branch and commit time) into every variant's assets, and
+`SampleApplication` passes the graph the `AppInfo` SAGE's `readAppInfo(context, isDebug =
+BuildConfig.DEBUG)` builds from it (version from `PackageManager`) for Settings' About rows.
+`buildConfig` is enabled for `BuildConfig.BENCHMARK` and `BuildConfig.DEBUG`. `sage.android.app`
+minifies and shrinks `release` with R8, and `benchmark` inherits that through `initWith(release)`;
+`debug` is unminified. `telemetryEndpoint = true` packages `telemetry.properties`, blank in every type but `release`; the manifest
+asks for `INTERNET` for Telemetry only.
 
 Release signing reads the committed `apps/android/sage-sample-release.jks` and the passwords from
 `SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
@@ -44,10 +49,11 @@ the hook's class is absent, and the benchmark test pins its name.
 
 | File | Role |
 |---|---|
-| `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` lazily; registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the persisted Theme setting (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, `LocalSampleStringProvider` and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. |
-| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `stringProvider` and `identityRepository` (passed to `SampleApp` for the Sign-in gate); provides the application `Context`. |
-| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`), `AppInfo`. The string provider and no-op analytics come from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+| `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` first thing in `onCreate`, from the installed package's `AppInfo` and Telemetry endpoint, and starts Telemetry and crash reporting (`startTelemetry()`); registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links to the shell from `onNewIntent` and a fresh launch in `onCreate`, never when reopened from Recents. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
+| `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors; the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
+| `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`). The `Hatchet` is SAGE's `TelemetryAndroidHatchet`. The string provider comes from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
+| `di/AndroidTelemetryBindings.kt` | Android's `SampleTelemetryPlatform` (OkHttp, `telemetry/queue.jsonl`) and `CrashDirectory` (`crashes`), both in `noBackupFilesDir`, so Android's backup leaves them out. |
 
 Each app graph lists SAGE's `ViewModelFactoryBindings` for the `MetroViewModelFactory` behind
 `metroViewModel()`, so there is no per-app copy.
@@ -59,18 +65,21 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 
 | Seam | Android value |
 |---|---|
-| `platformBack` | `AndroidPlatformBack` (`ui/AndroidPlatformBack.kt`), an `androidx.activity.compose.BackHandler`. |
+| `LocalShellPlatformBack` (SAGE) | not provided: SAGE's Android default is an `androidx.activity.compose.BackHandler`. |
 | `interFontFamily` | the three Inter OTF weights from `res/font`. |
 | `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
-| `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents — a per-Activity source stops an outgoing shell consuming the next launch's route. |
+| `deepLinkSource` | `MainActivity.deepLinks`, a SAGE `MutableShellDeepLinkSource` owned by that Activity and offered its VIEW intents (mapped to a `ShellTarget`) — a per-Activity source stops an outgoing shell consuming the next launch's route. |
 | `onOuterBack` | `finish()`. |
 
 Deep links: the manifest claims the `sagesample` scheme (`singleTop`, so a link tapped while the
 shell is on top arrives in `onNewIntent`). `MainActivity` decodes `intent.dataString` with
-`:core:nav`'s `SampleDeepLink` and offers it to the app-scoped `MutableSampleDeepLinkSource`; the
-shell applies it through the same external-navigation path as a browser URL and consumes it. A
-recreated activity only re-offers the link when `savedInstanceState` is null, so rotation does not
-reset the stack.
+`:core:nav`'s `SampleDeepLink` and offers it to a SAGE `MutableShellDeepLinkSource`; the shell
+applies it through SAGE's `ShellDeepLinkEffect` and consumes the applied target. Only a fresh
+Activity offers the launch link in `onCreate`: when `savedInstanceState` is null and the intent lacks
+`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. So a process restore or other recreation does not reset the
+stack, and reopening a finished task from Recents does not deliver the original VIEW intent as a new
+link. Rotation and other known configuration changes stay in the same Activity because the manifest
+declares `android:configChanges="allKnown"` on `.MainActivity`, and the UI recomposes in place.
 
 ```sh
 adb shell am start -a android.intent.action.VIEW \
@@ -83,9 +92,10 @@ navigation code of its own.
 
 Navigation facts worth knowing:
 
-- Popping the tab root pops the shell (Android finishes the activity).
-- Search hides the top bar; `SampleNavHost` resets chrome on every route change, so Search does not
-  restore it on disposal.
+- Back at the home tab root is left to the system, which finishes the activity; a non-home tab
+  root selects Home, and a pushed screen pops inside its tab.
+- Search hides the top bar by declaring `ShellChromeScreen`; SAGE's shell resets chrome on every
+  route change, so Search does not restore it on disposal.
 - `ContentDetailScreen` keys its Voyager screen with `:core:nav`'s `contentDetailScreenKey`, so each
   ID gets its own view model and load.
 - Layout is derived by SAGE's `AdaptiveListScreen`: `ColumnType.One` or at most one computed column renders
@@ -99,17 +109,18 @@ Navigation facts worth knowing:
 `:core:repository:demo` (its Metro bindings supply every `*Repository`) and the Android seams this
 module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:components:api`,
 `:common:images-coil` (SAGE),
-`metrox-viewmodel(-compose)`, SAGE di/appinfo/analytics/logging/coroutines/ui-strings/perf and the
+`metrox-viewmodel(-compose)`, `:core:telemetry`, Ktor's OkHttp engine, SAGE di/appinfo/logging/coroutines/ui-strings/perf and the
 Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
 Coil core.
 
 ## Tests
 
-The Android module has no unit tests of its own: the shared chrome and tab tests moved to
-`:core:ui:shell`'s `jvmTest`, and the pure shell policy tests (`SampleDestinationTest`,
-`SampleNavActionTest`, `SampleBackActionTest`, `SampleTopBarStateTest`,
-`SampleChromePolicyTest`, `SampleContentDetailScreenKeyTest`) live once in
-`:core:nav`.
+The Android module's own unit tests cover the build-type hook checks, what the graph sends to a collector
+(`AndroidTelemetryLaunchTest`), and
+`MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
+shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
+(`SampleDestinationTest`, `SampleNavActionTest`, `SampleContentDetailScreenKeyTest`,
+`SampleRouteUrlTest`, `SampleDeepLinkTest`, `SampleSignInGateTest`) live once in `:core:nav`.
 
 ## Verify
 

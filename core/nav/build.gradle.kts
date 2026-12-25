@@ -19,6 +19,7 @@ kotlin {
                 api(projects.core.repository.api)
 
                 api(libs.sage.common.nav)
+                api(libs.sage.common.route.url)
                 api(libs.sage.common.appcomm)
                 api(libs.sage.common.list)
                 api(libs.sage.common.ui.components)

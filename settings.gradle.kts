@@ -1,4 +1,10 @@
 pluginManagement {
+    // Listed here because sage.settings itself brings the Android and Kotlin plugins, before it can add repositories.
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
     // SAGE's settings plugin must be resolvable before any catalog exists, so it is included here.
     includeBuild("sage/sage-build-logic/sage-settings")
 }
@@ -33,8 +39,9 @@ include(
     ":core:settings",
     ":core:strings:api",
     ":core:strings:real",
+    ":core:telemetry",
+    ":core:telemetry:fake",
     ":core:ui:components:api",
-    ":core:ui:components:models",
     ":core:ui:previews",
     ":core:ui:shell",
     ":core:ui:theme:api",

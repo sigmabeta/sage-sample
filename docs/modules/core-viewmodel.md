@@ -1,8 +1,8 @@
 # `:core:viewmodel`
 
-The base class every feature screen's view model extends: a thin subclass of SAGE's
+The base class most feature screens' view models extend: a thin subclass of SAGE's
 `ListViewModel` (`:common:list`) that supplies the sample's dispatchers and settings-backed
-simulated delay.
+simulated delay. Settings is the exception: its view model extends SAGE's `SageSettingsViewModel`.
 
 ```kotlin
 plugins {
@@ -23,11 +23,12 @@ each app graph's `bindingContainers`; an app that wants its own factory simply l
 
 `SampleListViewModel<StateType : ListState>` (`SampleListViewModel.kt`) is abstract and extends
 SAGE's `ListViewModel<StateType>`, which implements `ActionSink` and owns the state, derivation,
-events, background seam and foreground coalescing. The sample adds only `dispatchers` and
-`delayManager`, and overrides `scheduler` (over `viewModelScope`), `loadDelayMillis` (the selected
-simulated delay) and `derivationDispatcher` (the computation dispatcher), all three through
-`SampleSchedulerWiring`. The Component Library's view model, whose base is SAGE's gallery view model,
-uses the same helper.
+events, background seam and foreground coalescing. The sample adds only abstract declarations for
+the two injected seams — non-null `dispatchers` and `delayManager` (`SampleDelayManager`) — that
+override SAGE's optional properties. SAGE's base builds the scheduler over `viewModelScope` from
+them, derives on the computation dispatcher, and reads the selected simulated delay from the delay
+manager. The Component Library's view model, whose base is SAGE's gallery view model, overrides the
+same two SAGE properties directly.
 
 Implementors supply:
 
@@ -66,8 +67,8 @@ an old navigation event; a collector only sees events emitted while it is subscr
 ### Lifecycle
 
 The instance lives in the Voyager screen's `ViewModelStore` (Voyager supplies one per screen on
-Android; on desktop and web the shell's SAGE `WithPerScreenViewModelStore` hangs one off a Voyager `ScreenModel`). It is retained while
-the screen stays in the back stack and cleared when popped, which cancels `viewModelScope` — and
+Android; on desktop and web the shell's SAGE `WithPerScreenViewModelStore` keeps one per navigator and screen). It is retained while
+the screen stays in the back stack and cleared once a popped screen's closing slide ends, which cancels `viewModelScope` — and
 therefore every `runInBackground` collector and the `scheduler`.
 
 ## Dependencies

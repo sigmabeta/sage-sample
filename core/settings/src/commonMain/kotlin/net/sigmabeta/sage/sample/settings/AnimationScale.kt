@@ -3,10 +3,10 @@ package net.sigmabeta.sage.sample.settings
 /**
  * How much slower the app's screen-level animation runs.
  *
- * A multiplier rather than a duration: the renderers stretch every base time by it, so one value
- * governs fades, slides and shared-element moves together. [ONE_X] (the default) runs them at their
- * authored speed; the slower entries keep the exaggerated setting the transitions were tuned against
- * available for inspecting them.
+ * A multiplier rather than a duration: the renderers and SAGE's shell stretch every base time by
+ * it, so one value governs fades, slides and tab switches together. [ONE_X] (the default) runs them
+ * at their authored speed; the slower entries keep the exaggerated setting the transitions were
+ * tuned against available for inspecting them.
  */
 enum class AnimationScale(val multiplier: Float) {
     ONE_X(1f),

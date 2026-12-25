@@ -31,7 +31,6 @@ import net.sigmabeta.sage.sample.settings.DemoOutcome
 import net.sigmabeta.sage.sample.settings.FontChoice
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.settings.SimulateDelay
-import net.sigmabeta.sage.settings.ThemeMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
@@ -261,13 +260,11 @@ class RemoteIdentityRepositoryTest {
 
     /** The content repositories read the demo outcome; this one always asks the server. */
     private class ContentSettings : SampleSettingsManager {
-        override val themeMode: StateFlow<ThemeMode> = MutableStateFlow(ThemeMode.DEFAULT)
         override val fontChoice: StateFlow<FontChoice> = MutableStateFlow(FontChoice.DEFAULT)
         override val simulateDelay: StateFlow<SimulateDelay> = MutableStateFlow(SimulateDelay.DEFAULT)
         override val homeShowsSameContent: StateFlow<Boolean> = MutableStateFlow(false)
         override val animationScale: StateFlow<AnimationScale> = MutableStateFlow(AnimationScale.DEFAULT)
         override val demoOutcome: StateFlow<DemoOutcome> = MutableStateFlow(DemoOutcome.CONTENT)
-        override fun setThemeMode(mode: ThemeMode) = Unit
         override fun setFontChoice(choice: FontChoice) = Unit
         override fun setSimulateDelay(delay: SimulateDelay) = Unit
         override fun setAnimationScale(scale: AnimationScale) = Unit
