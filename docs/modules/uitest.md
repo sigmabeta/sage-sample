@@ -19,9 +19,10 @@ with `:uitest:connectedAndroidDeviceTest` as a manual gate.
   `TestSampleAppGraph` (the app graph with `FakeStorage`, a signed-in `FakeIdentityRepository`,
   the shared settings managers and `ListItemOverlayProvider`, and in-memory favorites; the
   Room-backed demo identity and favorites are excluded).
-- **Specs:** what Telemetry sends, each tab, a pushed and popped content detail (clicked through to
-  test the back stack), Content detail, Search and the shared Settings screen launched straight by
-  link, and Settings changing the theme stored through `GeneralSettingsManager`.
+- **Specs:** what Telemetry sends (including a changed setting opened by link), each tab, a pushed
+  and popped content detail (clicked through to test the back stack), Settings opened from the top
+  bar's menu and popped back to Home, Content detail, Search and the shared Settings screen launched
+  straight by link, and Settings changing the theme stored through `GeneralSettingsManager`.
 
 The module's [`README.md`](../../uitest/README.md) is the full reference: how to copy it into another
 app, the spec-writing rules, and where failure artifacts land.

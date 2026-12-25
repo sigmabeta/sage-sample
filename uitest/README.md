@@ -33,10 +33,10 @@ A test-only module: no main source, and nothing depends on it. It is built from 
 | `harness/TestSampleAppGraph.kt` | The Metro graph: every feature's real ViewModels and the demo content sources, with `FakeStorage`, a console logger, silent Telemetry (or a mock collector, for a spec that asks), fixed app info, the shared settings managers and `ListItemOverlayProvider`. The Room-backed identity and favorites contributions are excluded. |
 | `harness/InMemoryFavoritesSource.kt` | An in-memory favorites source under the real User-keyed cache. The signed-in identity is the shared `FakeIdentityRepository` from `:core:identity:fake`. |
 | `TabsTest.kt` | Opens on Home; selects each tab. |
-| `DetailNavigationTest.kt` | Clicks Browse's content-detail row, then pops the pushed screen with the back arrow to check the back stack. |
+| `DetailNavigationTest.kt` | Clicks Browse's content-detail row, then pops the pushed screen with the back arrow to check the back stack; opens Settings from the top bar's menu and returns Home with the back arrow. |
 | `ContentDetailTest.kt` | Launches Content detail straight from an app link, asserts its favourite button and Details header, and checks Back lands on the Home root the link canonicalises to. |
 | `SearchTest.kt` | Launches Search by link, types a query and gets results. |
-| `TelemetryTest.kt` | Reads the request bodies of real use: each screen once, no search text, content id or user name, a deep link, Login, and nothing with consent off. |
+| `TelemetryTest.kt` | Reads the request bodies of real use: each screen once, no search text, content id or user name, a changed setting opened by link, a deep link, Login, and nothing with consent off. |
 | `SettingsTest.kt` | Launches the shared Settings screen by link, picks the Dark theme, and checks the value stored in `GeneralSettingsManager`. |
 
 ## Writing a spec

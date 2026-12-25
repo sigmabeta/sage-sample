@@ -72,14 +72,13 @@ class TelemetryTest {
     }
 
     @Test
-    fun sendsAChangedSetting() = runSampleUiTest(graph) {
-        openSettings()
+    fun sendsAChangedSetting() = runSampleUiTest(graph, deepLink = "sagesample://settings") {
         click(text(SageSettingsStringId.LABEL_THEME))
         click(text(SageSettingsStringId.THEME_DARK))
         stay()
 
         val body = requireNotNull(bodyOfFirstRequest())
-        assertEquals(listOf("Settings"), screenViews(body), "Home was only passed through")
+        assertEquals(listOf("Settings"), screenViews(body), "The settings link opens straight on Settings")
         assertEquals(1, body.countOf(""""theme=dark""""), body)
     }
 
