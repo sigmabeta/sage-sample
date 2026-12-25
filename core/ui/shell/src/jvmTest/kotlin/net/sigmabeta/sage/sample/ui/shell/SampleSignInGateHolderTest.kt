@@ -14,6 +14,7 @@ import net.sigmabeta.sage.sample.repository.IdentityRepository
 import net.sigmabeta.sage.sample.repository.IdentityState
 import net.sigmabeta.sage.sample.repository.SignInOutcome
 import net.sigmabeta.sage.sample.repository.User
+import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
 import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.webshell.BrowserNavigation
 import net.sigmabeta.sage.webshell.ShellNavigation
@@ -57,7 +58,7 @@ class SampleSignInGateHolderTest {
     fun `a deep link offered while Signed out is held and opened after sign in`() =
         runTest(UnconfinedTestDispatcher()) {
             val identity = FakeIdentity(IdentityState.SignedOut)
-            val deepLinks = MutableSampleDeepLinkSource()
+            val deepLinks = MutableShellDeepLinkSource()
             val holder = SampleSignInGateHolder(identity)
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 
@@ -69,9 +70,29 @@ class SampleSignInGateHolderTest {
         }
 
     @Test
+    fun `a second deep link offered while gated replaces the held one`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val identity = FakeIdentity(IdentityState.SignedOut)
+            val deepLinks = MutableShellDeepLinkSource()
+            val holder = SampleSignInGateHolder(identity)
+            backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
+
+            deepLinks.offer(listItems.toShellTarget())
+            assertEquals(listItems, holder.gate.value.routeToRestore)
+            assertNull(deepLinks.pending.value)
+
+            deepLinks.offer(settings.toShellTarget())
+            assertEquals(settings, holder.gate.value.routeToRestore)
+            assertNull(deepLinks.pending.value)
+
+            identity.state.value = IdentityState.SignedIn(ada)
+            assertEquals(settings, holder.gate.value.routeToRestore)
+        }
+
+    @Test
     fun `a deep link already waiting at launch is held while checking`() =
         runTest(UnconfinedTestDispatcher()) {
-            val deepLinks = MutableSampleDeepLinkSource(initial = listItems.toShellTarget())
+            val deepLinks = MutableShellDeepLinkSource(initial = listItems.toShellTarget())
             val holder = SampleSignInGateHolder(FakeIdentity(IdentityState.Checking))
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 
@@ -86,7 +107,7 @@ class SampleSignInGateHolderTest {
         // so a decision made on that stale "gated" view would take a link the gate then refuses to
         // hold, and the shell would open on Home.
         val identity = FakeIdentity(IdentityState.Checking)
-        val deepLinks = MutableSampleDeepLinkSource()
+        val deepLinks = MutableShellDeepLinkSource()
         val holder = SampleSignInGateHolder(identity)
         backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
         runCurrent()
@@ -104,7 +125,7 @@ class SampleSignInGateHolderTest {
     @Test
     fun `a deep link while the shell is open is left for the shell`() =
         runTest(UnconfinedTestDispatcher()) {
-            val deepLinks = MutableSampleDeepLinkSource()
+            val deepLinks = MutableShellDeepLinkSource()
             val holder = SampleSignInGateHolder(FakeIdentity(IdentityState.SignedIn(ada)))
             backgroundScope.launch { holder.observeIdentityAndGatedDeepLinks(deepLinks) }
 

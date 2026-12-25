@@ -18,6 +18,7 @@ import net.sigmabeta.sage.settings.ThemeMode
 import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.ui.composables.LocalAnimationScale
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
+import net.sigmabeta.sage.ui.tabshell.ShellDeepLinkSource
 import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.ui.voyager.LocalScreenLifecycleOwner
 import net.sigmabeta.sage.webshell.BrowserNavigation
@@ -65,7 +66,7 @@ fun SampleApp(
     interFontFamily: FontFamily = FontFamily.Default,
     screenLifecycleOwner: LifecycleOwner? = null,
     browserNavigation: BrowserNavigation<ShellTarget>? = null,
-    deepLinkSource: SampleDeepLinkSource? = null,
+    deepLinkSource: ShellDeepLinkSource? = null,
     onOuterBack: () -> Unit = {},
 ) {
     val themeFlow = remember(generalSettingsManager) { generalSettingsManager.getThemeMode() }

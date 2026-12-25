@@ -20,6 +20,7 @@ import net.sigmabeta.sage.ui.composables.showSageSnackbar
 import net.sigmabeta.sage.ui.list.currentWindowWidthClass
 import net.sigmabeta.sage.ui.tabshell.LocalShellBrowserNavigation
 import net.sigmabeta.sage.ui.tabshell.SageTabShell
+import net.sigmabeta.sage.ui.tabshell.ShellDeepLinkEffect
 import net.sigmabeta.sage.ui.tabshell.ShellTopBarOptions
 
 /**
@@ -83,16 +84,9 @@ internal fun SampleNavHost(
         signInGate.onRouteRestored()
     }
     // A native deep link (an Android intent or a desktop launch argument) is a one-shot target:
-    // apply it through the shell navigator, then consume it so a recreated host cannot replay it.
-    LaunchedEffect(deepLinkSource, navigator) {
-        if (deepLinkSource == null || navigator == null) return@LaunchedEffect
-        deepLinkSource.pending.collect { target ->
-            if (target != null) {
-                navigator.navigateTo(target)
-                deepLinkSource.consume()
-            }
-        }
-    }
+    // SAGE's effect applies it through the shell navigator and consumes the applied target. It
+    // runs after the gate's restore route, so that route is applied before any waiting link.
+    ShellDeepLinkEffect(deepLinkSource, navigator)
 
     CompositionLocalProvider(
         LocalSampleNavEffects provides navEffects,

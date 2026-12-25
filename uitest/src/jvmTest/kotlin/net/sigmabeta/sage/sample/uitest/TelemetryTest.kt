@@ -13,7 +13,6 @@ import net.sigmabeta.sage.components.CtaListModel
 import net.sigmabeta.sage.components.SingleTextListModel
 import net.sigmabeta.sage.sample.models.DEFAULT_CONTENT_ID
 import net.sigmabeta.sage.sample.nav.SampleDestination
-import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.uitest.harness.createTestSampleAppGraph
 import net.sigmabeta.sage.telemetry.TelemetryEndpoint
@@ -73,21 +72,20 @@ class TelemetryTest {
     }
 
     @Test
-    fun sendsAChangedSetting() = runSampleUiTest(graph) {
-        openSettings()
+    fun sendsAChangedSetting() = runSampleUiTest(graph, deepLink = "sagesample://settings") {
         click(text(SageSettingsStringId.LABEL_THEME))
         click(text(SageSettingsStringId.THEME_DARK))
         stay()
 
         val body = requireNotNull(bodyOfFirstRequest())
-        assertEquals(listOf("Settings"), screenViews(body), "Home was only passed through")
+        assertEquals(listOf("Settings"), screenViews(body), "The settings link opens straight on Settings")
         assertEquals(1, body.countOf(""""theme=dark""""), body)
     }
 
     @Test
     fun aDeepLinkSendsOnlyTheScreenItOpens() = runSampleUiTest(
         graph = graph,
-        deepLink = SampleRoute(SampleDestination.BROWSE, SampleDestination.LIST_ITEMS),
+        deepLink = "sagesample://browse/list-items",
     ) {
         stay()
 
