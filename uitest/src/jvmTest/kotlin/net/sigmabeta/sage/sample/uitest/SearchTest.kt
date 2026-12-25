@@ -6,8 +6,9 @@ import kotlin.test.Test
 
 class SearchTest {
     @Test
-    fun typingAQueryShowsResults() = runSampleUiTest {
-        openTab(SampleDestination.SEARCH)
+    fun typingAQueryShowsResults() = runSampleUiTest(deepLink = "sagesample://search") {
+        assertTitle(SampleStringId.SEARCH_TITLE)
+        assertTabSelected(SampleDestination.SEARCH)
         assertDisplayed(text(SampleStringId.SEARCH_PROMPT))
 
         // The demo content is lorem ipsum, so a common word matches.

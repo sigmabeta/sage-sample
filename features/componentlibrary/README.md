@@ -6,8 +6,8 @@ hidden until developer options are unlocked by tapping Build date five times.
 
 See [`docs/modules/features-componentlibrary.md`](../../docs/modules/features-componentlibrary.md).
 
-- `ComponentLibraryState` holds a `ComponentLibraryConfig` and returns the catalog plus the sample's
-  form rows (SAGE's shared `TextFieldListModel`, `ButtonListModel`, `FormMessageListModel`).
+- `ComponentLibraryState` holds a `ComponentLibraryConfig` and returns SAGE's component catalog
+  (form rows included) under the sample's title.
 - `ComponentLibraryViewModel` forwards `ComponentLibraryAction`s to SAGE's pure `reduce` and exposes
   no typed state flow: the shell's `ComponentLibraryHost(state.listItems)` reads the live style from the
   invisible carrier row SAGE appends to the list.

@@ -15,8 +15,8 @@ import net.sigmabeta.sage.ui.StringProvider
 import net.sigmabeta.sage.ui.componentlibrary.ComponentLibraryViewModel as SageComponentLibraryViewModel
 
 /**
- * The Component Library's view model: SAGE's gallery view model opened on the sample's title and form
- * rows, with the sample's dependency-injection key and the same dispatcher and delay seams as
+ * The Component Library's view model: SAGE's gallery view model opened on the sample's title, with
+ * the sample's dependency-injection key and the same dispatcher and delay seams as
  * `SampleListViewModel`.
  *
  * That base class cannot be used here, because SAGE's view model is itself the base. Overriding

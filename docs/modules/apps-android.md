@@ -11,7 +11,7 @@ plugins {
 }
 ```
 
-`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37,
+`namespace`/`applicationId` are `net.sigmabeta.sage.sample`; `compileSdk` 37.1,
 `targetSdk` 36, `minSdk` 26, JVM 25 (all from `sage.android.app`). Version comes from
 `sage.android.app`'s versioning: a release variant takes the `X.Y.Z` tag on HEAD as its name and the
 standard code (platform digit 1), a nightly its date and `.nightly` on the application id, and every
@@ -50,7 +50,7 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` first thing in `onCreate`, from the installed package's `AppInfo` and Telemetry endpoint, and starts Telemetry and crash reporting (`startTelemetry()`); registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links from `onCreate`/`onNewIntent` to the shell. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
+| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links to the shell from `onNewIntent` and a fresh launch in `onCreate`, never when reopened from Recents. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors; the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`). The `Hatchet` is SAGE's `TelemetryAndroidHatchet`. The string provider comes from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 | `di/AndroidTelemetryBindings.kt` | Android's `SampleTelemetryPlatform` (OkHttp, `telemetry/queue.jsonl`) and `CrashDirectory` (`crashes`), both in `noBackupFilesDir`, so Android's backup leaves them out. |
@@ -68,17 +68,18 @@ shared `SampleApp` from `:core:ui:shell`, passing the Android platform seams:
 | `LocalShellPlatformBack` (SAGE) | not provided: SAGE's Android default is an `androidx.activity.compose.BackHandler`. |
 | `interFontFamily` | the three Inter OTF weights from `res/font`. |
 | `screenLifecycleOwner` | `null` → the activity's `LocalLifecycleOwner`. |
-| `deepLinkSource` | `MainActivity.deepLinks`, a source owned by that Activity and offered its VIEW intents (mapped to a `ShellTarget`) — a per-Activity source stops an outgoing shell consuming the next launch's route. |
+| `deepLinkSource` | `MainActivity.deepLinks`, a SAGE `MutableShellDeepLinkSource` owned by that Activity and offered its VIEW intents (mapped to a `ShellTarget`) — a per-Activity source stops an outgoing shell consuming the next launch's route. |
 | `onOuterBack` | `finish()`. |
 
 Deep links: the manifest claims the `sagesample` scheme (`singleTop`, so a link tapped while the
 shell is on top arrives in `onNewIntent`). `MainActivity` decodes `intent.dataString` with
-`:core:nav`'s `SampleDeepLink` and offers it to the app-scoped `MutableSampleDeepLinkSource`; the
-shell applies it through the same external-navigation path as a browser URL and consumes it. Only a
-fresh Activity re-offers the link (`savedInstanceState` is null), so a process restore or other
-recreation does not reset the stack. Rotation and other known configuration changes stay in the same
-Activity because the manifest declares `android:configChanges="allKnown"` on `.MainActivity`, and the
-UI recomposes in place.
+`:core:nav`'s `SampleDeepLink` and offers it to a SAGE `MutableShellDeepLinkSource`; the shell
+applies it through SAGE's `ShellDeepLinkEffect` and consumes the applied target. Only a fresh
+Activity offers the launch link in `onCreate`: when `savedInstanceState` is null and the intent lacks
+`FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY`. So a process restore or other recreation does not reset the
+stack, and reopening a finished task from Recents does not deliver the original VIEW intent as a new
+link. Rotation and other known configuration changes stay in the same Activity because the manifest
+declares `android:configChanges="allKnown"` on `.MainActivity`, and the UI recomposes in place.
 
 ```sh
 adb shell am start -a android.intent.action.VIEW \

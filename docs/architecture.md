@@ -71,7 +71,7 @@ core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's
   SampleShellRoute.kt       SampleRoute <-> ShellTarget mapping and browser URL codec
   SampleNavEffects.kt       one-shot SageEvent -> app navigation seam (CompositionLocal)
   SampleTitleBarSink.kt     width/in-shell/title locals; ReportShellTitle or Login's title sink
-  SampleDeepLink.kt         native one-shot deep-link seam + the shared host-side source
+  SampleDeepLink.kt         composition local for SAGE's native deep-link source
 core/ui/previews/           Paparazzi/@Preview harness shared by the screenshot modules
   ScreenPreview.kt          ListScreenPreview / ScreenPreview: VM-free ListState rendering
   fake/FakeModelGenerator.kt  deterministic domain models for fixtures
@@ -114,14 +114,14 @@ features/search/            query + two deterministic generated result sets (lis
 features/search/screenshot/ Paparazzi goldens for Search
 features/settings/          contribution to SAGE's shared Settings screen: font, Account and Simulation rows
 features/settings/screenshot/  Paparazzi goldens for the shared Settings screen
-features/componentlibrary/  SAGE component gallery (debug tool) plus the shared form rows as extras
+features/componentlibrary/  SAGE component gallery (debug tool)
 features/componentlibrary/screenshot/  Paparazzi goldens for the gallery (list/grid/columns)
 benchmark/                  Android test APK: device UI-scroll and startup macrobenchmarks
   SampleSuite.kt            the app under test, Scenario ids and each Scenario's recipe
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
 uitest/                     Compose UI specs over the real shell and a fake graph (desktop + device)
-  SampleUiTest.kt           runSampleUiTest { } and the app's verbs over SAGE's SageUiTest
+  SampleUiTest.kt           runSampleUiTest(deepLink = "...") { } and the app's verbs over SAGE's SageUiTest
   harness/                  the fake Metro graph and its in-memory fakes
 scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review
@@ -351,9 +351,9 @@ The same route model carries native deep links. `SampleDeepLink` decodes
 the web path) and also accepts a bare path for desktop launch arguments, both through SAGE's
 `DeepLinkParser`. Android claims the scheme
 in its manifest and offers the intent URI from `onCreate`/`onNewIntent`; desktop offers its first
-parseable argument. Both map the route to a `ShellTarget` and offer it to the shared
-`MutableSampleDeepLinkSource` from `:core:ui:shell`; `SampleNavHost` applies the pending target
-through the shell navigator.
+parseable argument. Both map the route to a `ShellTarget` and offer it to SAGE's
+`MutableShellDeepLinkSource` from `:common:ui:tab-shell`; `SampleNavHost` applies the pending target
+through SAGE's `ShellDeepLinkEffect`, which consumes the applied target.
 
 The renderer suite is SAGE's `:common:ui:composables`, which owns a renderer for every SAGE model
 the sample uses (form rows included) plus the shared-element and animation-scale plumbing. The
@@ -383,9 +383,9 @@ Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned S
   `key(user.id)`. A Sign out or a Session lost to a 401 removes it from composition, and Voyager
   then disposes every tab's inner navigator with its screens and view models; the next Sign in
   opens fresh tab stacks.
-- **The gate keeps the route to restore.** A deep link that arrives while gated is taken off the
-  `SampleDeepLinkSource`, held (the latest one wins) and consumed; the shell opens on it after
-  Sign in, Home otherwise. While open, the shell reports its active route to the gate, so a 401
+- **The gate keeps the route to restore.** A deep link that arrives while gated is taken off SAGE's
+  `ShellDeepLinkSource`, held (the latest one wins) and consumed with the applied target; the shell
+  opens on it after Sign in, Home otherwise. While open, the shell reports its active route to the gate, so a 401
   restores the screen the user was on. A deliberate sign-out (`SampleSignInGateHolder.signOut`)
   restores Home instead. The held route survives process restore as its `SampleRouteUrl` string, and
   the holder is built from the current state, so a recreated Signed-in shell never flashes the blank
@@ -433,9 +433,9 @@ Navigation uses SAGE's `SageTabShell` (`:common:ui:tab-shell`, from the pinned S
   `sagesample://browse/list-items` (the URI authority is the first route segment, so a link mirrors
   the web path) and accepts a bare path for desktop launch arguments. Android's manifest claims
   the scheme, `MainActivity` offers the intent URI from `onCreate`/`onNewIntent`, and desktop offers
-  its first parseable argument; each maps the result to a `ShellTarget` and feeds a
-  `MutableSampleDeepLinkSource` in `:core:ui:shell`. `SampleNavHost` applies the pending target
-  through the shell navigator and then consumes it, so a process restore or other recreation, or a
+  its first parseable argument; each maps the result to a `ShellTarget` and offers it to SAGE's
+  `MutableShellDeepLinkSource`. `SampleNavHost` applies the pending target through SAGE's
+  `ShellDeepLinkEffect` and consumes the applied target, so a process restore or other recreation, or a
   reopened window, cannot replay the link. While Signed out the gate takes the link instead and the
   shell opens on it after Sign in.
 - **The top bar comes from the active route.** Screens report their SAGE

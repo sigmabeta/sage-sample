@@ -23,7 +23,6 @@ import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.sample.telemetry.startTelemetry
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
-import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.telemetry.TelemetryEndpoint
@@ -33,6 +32,7 @@ import net.sigmabeta.sage.ui.desktopwindow.rememberWindowFocusLifecycleOwner
 import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
 import net.sigmabeta.sage.ui.tabshell.DesktopShellPlatformBack
 import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
+import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
 
 /**
  * Desktop entry point: builds the app-scoped Metro graph once, starts Telemetry and crash reporting, and
@@ -59,7 +59,7 @@ fun main(args: Array<String>) {
     // Before anything else, so that a failing start is reported too.
     graph.startTelemetry()
 
-    val deepLinks = MutableSampleDeepLinkSource(
+    val deepLinks = MutableShellDeepLinkSource(
         args.firstNotNullOfOrNull(SampleDeepLink::routeFor)?.toShellTarget(),
     )
 

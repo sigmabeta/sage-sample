@@ -21,7 +21,7 @@ kotlin {
                 api(libs.sage.common.appcomm)
                 api(libs.sage.common.analytics)
                 api(libs.sage.common.logging)
-                // The shared form rows shown under the catalog's "App rows" header.
+                // TitleBarModel for the screen's title.
                 api(libs.sage.common.ui.components)
                 api(libs.sage.common.ui.strings)
                 api(libs.sage.common.ui.component.library)

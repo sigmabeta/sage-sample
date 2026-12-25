@@ -17,6 +17,7 @@ import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.nav.SampleRouteUrl
 import net.sigmabeta.sage.sample.nav.SampleSignInGate
 import net.sigmabeta.sage.sample.repository.IdentityRepository
+import net.sigmabeta.sage.ui.tabshell.ShellDeepLinkSource
 import net.sigmabeta.sage.ui.tabshell.ShellTarget
 import net.sigmabeta.sage.webshell.BrowserNavigation
 
@@ -29,9 +30,10 @@ import net.sigmabeta.sage.webshell.BrowserNavigation
  * stacks.
  *
  * [observeIdentityAndGatedDeepLinks] runs for as long as the gate is on screen. While no shell is open it also takes native
- * deep links off the [SampleDeepLinkSource] and holds them as the route to restore, so a link that
- * arrives on Login survives until Sign in (and, through [saver], a recreated Login screen).
- * Once the shell is open, links are left in the source for the shell to apply.
+ * deep links off the [ShellDeepLinkSource] and holds them as the route to restore, consuming the
+ * applied target, so a link that arrives on Login survives until Sign in (and, through [saver], a
+ * recreated Login screen). Once the shell is open, links are left in the source for the shell to
+ * apply.
  */
 @Stable
 class SampleSignInGateHolder(
@@ -45,7 +47,7 @@ class SampleSignInGateHolder(
     val gate: StateFlow<SampleSignInGate> = mutableGate.asStateFlow()
 
     /** Follows the identity seam and, while gated, holds [deepLinks]. Suspends until cancelled. */
-    suspend fun observeIdentityAndGatedDeepLinks(deepLinks: SampleDeepLinkSource?) {
+    suspend fun observeIdentityAndGatedDeepLinks(deepLinks: ShellDeepLinkSource?) {
         coroutineScope {
             launch {
                 identity.state.collect { next -> mutableGate.update { it.onIdentity(next) } }
@@ -61,7 +63,7 @@ class SampleSignInGateHolder(
                         .filterNotNull()
                         .collect { target ->
                             val route = target.toSampleRoute() ?: return@collect
-                            if (holdWhileGated(route)) deepLinks.consume()
+                            if (holdWhileGated(route)) deepLinks.consume(target)
                         }
                 }
             }

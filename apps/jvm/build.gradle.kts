@@ -9,7 +9,7 @@ plugins {
     // jpackage tasks' `packageVersion`. Only the build-info package has to be declared below.
     alias(libs.plugins.sage.desktop.app)
     // Compose Multiplatform desktop. The Kotlin Compose compiler handles @Composable codegen;
-    // the JetBrains plugin supplies `compose.desktop.currentOs` and `compose.desktop.application`.
+    // the JetBrains plugin supplies `compose.desktop.application`.
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
 }
@@ -66,11 +66,10 @@ dependencies {
     implementation(libs.sage.common.ui.desktopWindow)
     implementation(libs.sage.common.ui.keyboardFocus)
 
-    // Platform-agnostic Compose from the catalog; the per-OS Skia native comes from
-    // `compose.desktop.currentOs` above.
+    // `ui` brings the Skia natives of every desktop OS; packaging keeps those of the one it is for.
     implementation(libs.jetbrains.compose.runtime)
+    implementation(libs.jetbrains.compose.foundation)
     implementation(libs.jetbrains.compose.ui)
-    implementation(compose.desktop.currentOs)
 
     implementation(libs.kotlinx.coroutines.core)
     // Dispatchers.Main on the desktop target is the AWT event queue. ViewModels launch onto it,
