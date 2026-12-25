@@ -23,7 +23,6 @@ import net.sigmabeta.sage.sample.nav.SampleDestination
 import net.sigmabeta.sage.sample.nav.SampleRoute
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
-import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.sample.uitest.harness.TestSampleAppGraph
@@ -33,6 +32,7 @@ import net.sigmabeta.sage.telemetry.ScreenViewRecorder
 import net.sigmabeta.sage.testing.uitest.SageUiTest
 import net.sigmabeta.sage.testing.uitest.runSageUiTest
 import net.sigmabeta.sage.ui.SageStringId
+import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
 
 /**
  * Runs [block] against the real sample shell over a fresh fake graph. The entry point every spec
@@ -68,7 +68,7 @@ class SampleUiTest internal constructor(
     private val graph: TestSampleAppGraph,
     deepLink: SampleRoute?,
 ) : SageUiTest(compose) {
-    private val deepLinks = MutableSampleDeepLinkSource(deepLink?.toShellTarget())
+    private val deepLinks = MutableShellDeepLinkSource(deepLink?.toShellTarget())
 
     override val hatchet: Hatchet get() = graph.hatchet
     override val viewModelFactory: MetroViewModelFactory get() = graph.metroViewModelFactory

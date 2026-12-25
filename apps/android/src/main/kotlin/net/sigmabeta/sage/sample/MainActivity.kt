@@ -14,10 +14,10 @@ import kotlinx.coroutines.launch
 import net.sigmabeta.sage.android.firstcontent.firstContentReporter
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
-import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
 import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.ui.composables.subs.LocalFirstContentReporter
+import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
 import net.sigmabeta.sage.ui.themes.ThemedSystemBars
 
 class MainActivity : ComponentActivity() {
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
      * Activity while the outgoing one's shell may still be collecting. A shared source lets the
      * outgoing shell consume the new launch's route, leaving the new shell on Home.
      */
-    private val deepLinks = MutableSampleDeepLinkSource()
+    private val deepLinks = MutableShellDeepLinkSource()
 
     /** Set in [onCreate]; a `FLAG_ACTIVITY_CLEAR_TASK` relaunch builds a fresh Activity and hook. */
     private var launchHook: BenchmarkLaunchHook? = null
@@ -65,11 +65,15 @@ class MainActivity : ComponentActivity() {
 
         // Only a fresh launch applies the intent's link. A recreated activity (process restore, or
         // an explicit `recreate()`) keeps the shell state it saved instead of replaying the link on
-        // top of it; rotation and other known configuration changes stay in this Activity because
-        // the manifest opts into `allKnown`.
+        // top of it; a finished task reopened from Recents delivers the original VIEW intent again
+        // with FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY, which is not a new request either. Rotation and
+        // other known configuration changes stay in this Activity because the manifest opts into
+        // `allKnown`.
         if (savedInstanceState == null) {
             launchHook.onIntent(intent)
-            offerDeepLink(intent)
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+                offerDeepLink(intent)
+            }
         }
 
         setContent {
