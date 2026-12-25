@@ -10,8 +10,7 @@ import kotlin.test.assertEquals
 
 class SettingsTest {
     @Test
-    fun choosingDarkThemeStoresIt() = runSampleUiTest {
-        openSettings()
+    fun choosingDarkThemeStoresIt() = runSampleUiTest(deepLink = "sagesample://settings") {
         assertTitle(SageSettingsStringId.SETTINGS_TITLE)
         assertItemDisplayed<DropdownSettingListModel>(
             text(SageSettingsStringId.LABEL_THEME),

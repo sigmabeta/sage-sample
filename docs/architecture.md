@@ -121,7 +121,7 @@ benchmark/                  Android test APK: device UI-scroll and startup macro
   UiScrollBenchmark.kt      one WARM scroll per core surface, started through its deep link
   StartupBenchmark.kt       cold/warm launch to Home's first content
 uitest/                     Compose UI specs over the real shell and a fake graph (desktop + device)
-  SampleUiTest.kt           runSampleUiTest { } and the app's verbs over SAGE's SageUiTest
+  SampleUiTest.kt           runSampleUiTest(deepLink = "...") { } and the app's verbs over SAGE's SageUiTest
   harness/                  the fake Metro graph and its in-memory fakes
 scripts/benchmark/          thin per-axis wrappers (device-ui.sh, device-startup.sh) over SAGE's device script
 scripts/dev/                agent worktrees, ticket gates, worktree hygiene, Paparazzi diff review

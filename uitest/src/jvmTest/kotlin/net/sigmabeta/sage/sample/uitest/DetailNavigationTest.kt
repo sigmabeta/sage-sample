@@ -16,6 +16,7 @@ class DetailNavigationTest {
         // under the hero in every layout; the Details header may be below the fold on a phone, and
         // assertSectionHeader scrolls to it.
         waitForContent(SampleStringId.CONTENT_DETAIL_FAVORITE_ADD)
+        assertTabSelected(SampleDestination.BROWSE)
         assertCtaDisplayed(text(SampleStringId.CONTENT_DETAIL_FAVORITE_ADD))
         assertSectionHeader(text(SampleStringId.CONTENT_DETAIL_SECTION_DETAILS))
 

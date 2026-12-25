@@ -18,9 +18,9 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import net.sigmabeta.sage.logging.Hatchet
+import net.sigmabeta.sage.sample.nav.SampleDeepLink
 import net.sigmabeta.sage.sample.nav.SampleDestination
 import net.sigmabeta.sage.sample.nav.SampleRoute
-import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.ui.components.api.ProvideSampleText
 import net.sigmabeta.sage.sample.ui.shell.MutableSampleDeepLinkSource
@@ -36,14 +36,24 @@ import net.sigmabeta.sage.ui.SageStringId
 
 /**
  * Runs [block] against the real sample shell over a fresh fake graph. The entry point every spec
- * starts from. A spec about the launch itself passes its own [graph], or the route a [deepLink] opens.
+ * starts from. A spec about the launch itself passes its own [graph], or the app link text the
+ * user or host supplies, e.g. `"sagesample://settings"`, as [deepLink]. The link goes through the
+ * same parser and shell-target adapter as the desktop and Android hosts; one the app does not
+ * know fails the spec before it runs.
  */
 @OptIn(ExperimentalTestApi::class)
 fun runSampleUiTest(
     graph: TestSampleAppGraph = createTestSampleAppGraph(),
-    deepLink: SampleRoute? = null,
+    deepLink: String? = null,
     block: SampleUiTest.() -> Unit,
-) = runSageUiTest(create = { compose -> SampleUiTest(compose, graph, deepLink) }, block = block)
+) {
+    val route = deepLink?.let { link ->
+        requireNotNull(SampleDeepLink.routeFor(link)) {
+            "\"$link\" is not a known app deep link (expected e.g. sagesample://settings)"
+        }
+    }
+    runSageUiTest(create = { compose -> SampleUiTest(compose, graph, route) }, block = block)
+}
 
 /**
  * The sample's UI-test DSL: SAGE's [SageUiTest] verbs plus the few that know this app's shell.
@@ -62,9 +72,6 @@ class SampleUiTest internal constructor(
 
     override val hatchet: Hatchet get() = graph.hatchet
     override val viewModelFactory: MetroViewModelFactory get() = graph.metroViewModelFactory
-
-    /** The app-scoped settings, for specs that check what a Settings change stored. */
-    val settings: SampleSettingsManager get() = graph.settingsManager
 
     /** The shared settings managers, for specs that check the theme or developer switches. */
     val generalSettingsManager: GeneralSettingsManager get() = graph.generalSettingsManager
