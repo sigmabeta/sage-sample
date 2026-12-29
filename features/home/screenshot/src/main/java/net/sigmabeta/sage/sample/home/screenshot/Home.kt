@@ -19,6 +19,7 @@ import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
+import net.sigmabeta.sage.sample.ui.previews.screenshotError
 import net.sigmabeta.sage.ui.Icon
 
 @DevicePreviews
@@ -137,14 +138,14 @@ private fun homeLoadingState(): HomeState = HomeState(
     ),
 )
 
-private fun homeErrorState(): HomeState = HomeState(
+internal fun homeErrorState(): HomeState = HomeState(
     sections = persistentListOf(
         HomeSectionState(
             id = BIG_IMAGE_ID,
             priority = BIG_IMAGE_PRIORITY,
             lce = LCE.Error(
                 "home.$BIG_IMAGE_ID.load",
-                IllegalStateException("Screenshot fixture"),
+                screenshotError(),
             ),
             hasEmitted = true,
         ),
