@@ -91,9 +91,8 @@ core/telemetry/             KMP Telemetry shared by every app, over SAGE's :comm
 core/viewmodel/             KMP ViewModel base shared by feature screens (Settings extends SageSettingsViewModel)
   SampleListViewModel.kt    SAGE ListViewModel with the sample's dispatchers and simulated delay
 features/home/             multiplatform feature module (no Android dependencies)
-  HomeState.kt             ListState: one section slot per home module
+  HomeState.kt             ListState: SAGE home section slots + screen-level empty/error policy
   HomeViewModel.kt         Metro-contributed ViewModel: fans module flows into their slots
-  HomeModule.kt            pluggable row contract + resolved section payload
   HomeModuleDefinition.kt  registered row type: typeId, priority, instance factory
   HomeModuleFactory.kt     builds the stable or randomized 2–10 instance plan
   HomeModuleBindings.kt    Metro set of HomeModuleDefinitions (`@Binds @IntoSet`)
@@ -249,30 +248,32 @@ Text goes through `StringProvider` and the shared `SampleStringId` enum (`:core:
 feature modules stay platform-agnostic. `:core:strings:real` is the single id → text table; every
 app binds it and installs it at the composition root, and none owns a copy.
 
-Home is module-driven. `HomeModule` is the pluggable row
-contract: a stable id, a priority, an optional section header, and a
-`Flow<LCE<HomeModuleSection>>`. Row types register as `HomeModuleDefinition`s; `HomeModuleBindings`
-contributes them through Metro's `@Multibinds Set` + `@Binds @IntoSet`, so adding a row is one
-binding line rather than a factory switch. `HomeModuleFactory` builds the plan for each screen:
-the stable plan (the default) renders one instance of every registered definition in priority
-order, while disabling "Home shows same content" produces the demo's randomized plan — between 2
-and 10 instances, every definition represented, repeated types assigned unique ids and data-id
-ranges. `HomeViewModel` collects every instance in parallel and patches only that module's slot in
-`HomeState`; it also observes the preference and rebuilds the plan in place when it changes, so
-the retained Home tab does not need an app restart.
+Home is module-driven over SAGE's `:common:home-modules` contract. `HomeModule` is the pluggable row
+contract: a stable id, a priority, optional row settings, and a `Flow<LCE<HomeModuleSection>>`; the
+contract also owns `HomeModuleSection`, `HomeSectionState`, `toSections()`, `withReport()` and
+`toListItems()`. Row types register as `HomeModuleDefinition`s; `HomeModuleBindings` contributes
+them through Metro's `@Multibinds Set` + `@Binds @IntoSet`, so adding a row is one binding line
+rather than a factory switch. `HomeModuleFactory` builds the plan for each screen: the stable plan
+(the default) renders one instance of every registered definition in priority order, while
+disabling "Home shows same content" produces the demo's randomized plan — between 2 and 10
+instances, every definition represented, repeated types assigned unique ids and data-id ranges.
+`HomeViewModel` starts the sections with SAGE's `toSections()`, collects every instance in
+parallel and patches only that module's slot with `withReport()` in `HomeState`; it also observes
+the preference and rebuilds the plan in place when it changes, so the retained Home tab does not
+need an app restart.
 
-`HomeState` gives each slot SAGE's standard loading and error rows and wraps multi-item rows in a
-`HorizontalScrollerListModel`; a single-item row (the daily hero) keeps the full width. Each
-instance gets a numbered section title and its own data-id range, so repeated module types
-coexist without tripping SAGE's duplicate-id check. Each instance also passes its id to the
-repository and its artwork URLs, so two instances of the same module render different titles and
-generated art while re-visiting one instance reproduces its content. The Settings screen's
-"Home shows same content" toggle switches between that stable plan and the randomized one; Home
-observes the setting and swaps the plan without being recreated. The sample ships two modules:
-`BigImageModule` picks one item per UTC day from the instance's generated catalog and renders it
-as a width-capped `GridImageListModel`,
-and `GridImagesModule` asks the repository for a bounded list and renders `GridImageListModel`
-cells.
+`HomeState` keeps SAGE's per-section rows — standard loading and error rows, `HorizontalScroller`
+for multi-item rows, full width for a single-item row (the daily hero) — and adds only the
+screen-level policy that collapses a settled plan to one `HOME_ALL_ERROR` or `HOME_EMPTY` row
+using `hasEmitted`. Each instance gets a numbered section title and its own data-id range, so
+repeated module types coexist without tripping SAGE's duplicate-id check. Each instance also
+passes its id to the repository and its artwork URLs, so two instances of the same module render
+different titles and generated art while re-visiting one instance reproduces its content. The
+Settings screen's "Home shows same content" toggle switches between that stable plan and the
+randomized one; Home observes the setting and swaps the plan without being recreated. The sample
+ships two modules: `BigImageModule` picks one item per UTC day from the instance's generated
+catalog and renders it as a width-capped `GridImageListModel`, and `GridImagesModule` asks the
+repository for a bounded list and renders `GridImageListModel` cells.
 
 The List Items screens share one seeded generator (`DemoContent.sampleItems` in
 `:core:repository:demo`, exposed through `SampleItemRepository`/`GridOfImagesRepository`). The

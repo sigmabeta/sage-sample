@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.home.HomeModuleSection
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.testing.FakeAnalytics
 import net.sigmabeta.sage.testing.single

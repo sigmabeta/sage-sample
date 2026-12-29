@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.feature.home
 
 import dev.zacsweers.metro.Inject
+import net.sigmabeta.sage.home.HomeModule
 import kotlin.random.Random
 
 /**

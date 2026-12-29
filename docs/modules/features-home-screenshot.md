@@ -14,7 +14,7 @@ sageScreenshot {
     // Fixtures resolve any literal text through the shared provider rather than an app-side map.
     implementation(
         projects.core.strings.real,
-        // HomeState, HomeSectionState, HomeModuleSection and SampleStringId.
+        // HomeState, SAGE's HomeSectionState/HomeModuleSection and SampleStringId.
         projects.features.home,
     )
 }
@@ -30,7 +30,7 @@ Gradle 9. Nothing depends on this module.
 
 | Preview | Fixture |
 |---|---|
-| `Home` | Two settled sections (`hasEmitted = true`): one full-width hero (`maxWidthDp = 400`, 3:4 aspect) and a four-item horizontal scroller, built from `FakeModelGenerator().randomHomeItems(5)`. Titles come from `SampleStringProvider` (`HOME_SECTION_BIG_IMAGE`, `HOME_SECTION_GRID_IMAGES`). |
+| `Home` | Two settled SAGE `HomeSectionState` sections (`hasEmitted = true`): one full-width hero (`maxWidthDp = 400`, 3:4 aspect) and a four-item horizontal scroller, built from `FakeModelGenerator().randomHomeItems(5)`. Titles come from `SampleStringProvider` (`HOME_SECTION_BIG_IMAGE`, `HOME_SECTION_GRID_IMAGES`). |
 | `HomeLoading` | Two sections with `LCE.Loading("home.<id>.load")` and `hasEmitted = true`, so per-row loading rows render instead of the empty state. |
 | `HomeEmpty` | `HomeState()` with no sections: all slots resolved to nothing, so the screen-level `HOME_EMPTY` row renders. |
 | `HomeError` | One section with `LCE.Error("home.big_image_1.load", …)` and `hasEmitted = true`; every section has emitted and failed, so the screen-level `HOME_ALL_ERROR` row renders. |
