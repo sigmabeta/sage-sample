@@ -15,7 +15,9 @@ plugins {
 }
 ```
 
-`mainClass = net.sigmabeta.sage.sample.server.MainKt`, application name `sage-sample-server`.
+`mainClass = net.sigmabeta.sage.sample.server.MainKt`, application name `sage-sample-server`. The
+launcher passes `--enable-native-access=ALL-UNNAMED`, which bundled SQLite needs to load without a
+warning on Java 25.
 
 ## Bundle wiring
 
