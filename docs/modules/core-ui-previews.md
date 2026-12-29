@@ -27,6 +27,12 @@ shipped app.
 | `ScreenPreview(darkTheme, content)` | The harness's screen preview with the same theme and shared text provider, no top bar. Hands `content` the `StringProvider` for screens that own their presentation (Search draws its own field over an adaptive grid; Settings renders `SageSettingsContent` as the real host does). |
 | `previewWidthClass()` | Derives the preview `WidthClass` from `LocalWindowInfo` and `LocalDensity` the way the app does, used as the `@Preview` default. |
 
+`ScreenshotFixtures.kt` exposes:
+
+| API | Use |
+|---|---|
+| `screenshotError()` | The `LCE.Error` fixture throwable. It carries one fixed `StackTraceElement`, so the error row renders the same frame no matter where the fixture sits and adding a line to a fixture cannot change its golden. |
+
 Both previews install `:core:ui:theme:api`'s `SampleTheme` (light/dark color schemes plus
 `sampleTypography`, with `FontFamily.Default`), `SampleStringProvider` through `ProvideSampleText`,
 and `LocalInspectionMode = true` (the harness's inspection-mode rendering) so `CrossfadeImage`

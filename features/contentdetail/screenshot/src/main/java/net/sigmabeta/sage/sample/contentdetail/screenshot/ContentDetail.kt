@@ -9,6 +9,7 @@ import net.sigmabeta.sage.testing.screenshot.DevicePreviews
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
+import net.sigmabeta.sage.sample.ui.previews.screenshotError
 
 @DevicePreviews
 @Composable
@@ -74,12 +75,14 @@ internal fun ContentDetailError(
     syntheticWidthClass: WidthClass = previewWidthClass(),
 ) {
     ListScreenPreview(
-        screenState = ContentDetailState(
-            content = LCE.Error(OPERATION_NAME, IllegalStateException("Screenshot fixture")),
-        ),
+        screenState = contentDetailErrorState(),
         darkTheme = darkTheme,
         syntheticWidthClass = syntheticWidthClass,
     )
 }
+
+internal fun contentDetailErrorState(): ContentDetailState = ContentDetailState(
+    content = LCE.Error(OPERATION_NAME, screenshotError()),
+)
 
 private const val OPERATION_NAME = "content-detail"

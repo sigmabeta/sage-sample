@@ -5,6 +5,7 @@ import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
+import net.sigmabeta.sage.sample.ui.previews.screenshotError
 
 /**
  * One deterministic catalog shared by the three List Items screenshots.
@@ -25,7 +26,7 @@ internal object ListItemsFixtures {
 
     val error: LCE<List<SampleItem>> = LCE.Error(
         OPERATION_NAME,
-        IllegalStateException("Screenshot fixture"),
+        screenshotError(),
     )
 
     /** The feature's operation name; private there, repeated here for the fixture's LCE payloads. */
