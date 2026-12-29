@@ -13,6 +13,8 @@ sageJvm {
 application {
     mainClass.set("net.sigmabeta.sage.sample.server.MainKt")
     applicationName = "sage-sample-server"
+    // Bundled SQLite loads a native library, which Java 24 and newer warn about at every start.
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
 
 // The browser bundle reaches the server's static resources through SAGE's plugin: -Psage.js=true
