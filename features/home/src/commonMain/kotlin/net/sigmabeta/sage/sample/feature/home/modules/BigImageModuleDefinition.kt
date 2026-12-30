@@ -2,7 +2,7 @@ package net.sigmabeta.sage.sample.feature.home.modules
 
 import dev.zacsweers.metro.Inject
 import net.sigmabeta.sage.sample.feature.home.HomeDay
-import net.sigmabeta.sage.sample.feature.home.HomeModule
+import net.sigmabeta.sage.home.HomeModule
 import net.sigmabeta.sage.sample.feature.home.HomeModuleDefinition
 import net.sigmabeta.sage.sample.repository.HomeRepository
 import net.sigmabeta.sage.ui.StringProvider

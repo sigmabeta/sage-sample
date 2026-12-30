@@ -1,4 +1,6 @@
 package net.sigmabeta.sage.sample.feature.home.modules
+import net.sigmabeta.sage.home.HomeModuleSection
+import net.sigmabeta.sage.home.HomeSectionState
 import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.images.ArtworkCorner
 import net.sigmabeta.sage.sample.models.ContentArtworkSize
@@ -18,9 +20,7 @@ import net.sigmabeta.sage.sample.feature.home.FakeHomeSettingsManager
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.feature.home.HomeDay
 import net.sigmabeta.sage.sample.feature.home.HomeModuleFactory
-import net.sigmabeta.sage.sample.feature.home.HomeModuleSection
 import net.sigmabeta.sage.sample.repository.HomeRepository
-import net.sigmabeta.sage.sample.feature.home.HomeSectionState
 import net.sigmabeta.sage.sample.feature.home.HomeState
 import net.sigmabeta.sage.sample.feature.home.homeContentId
 import net.sigmabeta.sage.sample.settings.DemoOutcome

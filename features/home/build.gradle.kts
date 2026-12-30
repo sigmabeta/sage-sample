@@ -22,6 +22,8 @@ kotlin {
                 api(libs.metrox.viewmodel)
 
                 api(libs.sage.common.list)
+                // The shared home-module contract: HomeModule, HomeModuleSection and HomeSectionState.
+                api(libs.sage.common.home.modules)
                 api(libs.sage.common.appcomm)
                 api(libs.sage.common.analytics)
                 api(libs.sage.common.logging)

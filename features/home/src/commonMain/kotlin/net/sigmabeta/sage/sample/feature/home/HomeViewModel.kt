@@ -7,18 +7,18 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import net.sigmabeta.sage.analytics.Analytics
 import net.sigmabeta.sage.analytics.AnalyticsScreen
-import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.di.AppScope
+import net.sigmabeta.sage.home.HomeModule
+import net.sigmabeta.sage.home.toSections
+import net.sigmabeta.sage.home.withReport
 import net.sigmabeta.sage.sample.settings.SampleDelayManager
 import net.sigmabeta.sage.sample.settings.SampleSettingsManager
 import net.sigmabeta.sage.sample.viewmodel.SampleListViewModel
@@ -28,7 +28,7 @@ import net.sigmabeta.sage.ui.StringProvider
  * Home's view model.
  *
  * [HomeModuleFactory] builds one plan from the graph's registered definitions; each module
- * publishes its own [LCE] flow, and the view model collects them in parallel, patching only that
+ * publishes its own `LCE` flow, and the view model collects them in parallel, patching only that
  * module's slot so rows render independently as their data arrives.
  *
  * The tab root is retained across tab switches, so the screen is not rebuilt when the "Home shows
@@ -108,6 +108,7 @@ class HomeViewModel(
 
             else -> Unit
         }
+        modules.forEach { it.onAction(action) }
     }
 
     private fun replacePlan() {
@@ -132,17 +133,7 @@ class HomeViewModel(
                         if (generation != planGeneration) {
                             state
                         } else {
-                            state.copy(
-                                sections = state.sections
-                                    .map { section ->
-                                        if (section.id == module.id) {
-                                            section.copy(lce = lce, hasEmitted = true)
-                                        } else {
-                                            section
-                                        }
-                                    }
-                                    .toImmutableList(),
-                            )
+                            state.copy(sections = state.sections.withReport(module.id, lce))
                         }
                     }
                 }
@@ -150,8 +141,3 @@ class HomeViewModel(
         }
     }
 }
-
-private fun List<HomeModule>.toSections(): ImmutableList<HomeSectionState> =
-    sortedBy { it.priority }
-        .map { HomeSectionState(it.id, it.priority, LCE.Uninitialized, it.showHeader) }
-        .toImmutableList()

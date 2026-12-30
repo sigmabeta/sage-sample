@@ -11,10 +11,10 @@ import kotlinx.coroutines.flow.map
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.components.GridImageListModel
+import net.sigmabeta.sage.home.HomeModule
+import net.sigmabeta.sage.home.HomeModuleSection
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.feature.home.HomeDay
-import net.sigmabeta.sage.sample.feature.home.HomeModule
-import net.sigmabeta.sage.sample.feature.home.HomeModuleSection
 import net.sigmabeta.sage.sample.repository.HomeRepository
 import net.sigmabeta.sage.sample.feature.home.homeContentId
 import net.sigmabeta.sage.sample.feature.home.homeImageSource
@@ -25,8 +25,9 @@ import net.sigmabeta.sage.ui.StringProvider
  * Surfaces a single date-seeded hero item.
  *
  * The seed is the [HomeDay] (by default the current UTC epoch day), so the pick is stable across
- * in-day re-mounts and rolls over once per day. The section emits exactly one item, which makes [HomeState] render it
- * full-width rather than wrapping it in a horizontal scroller; [GridImageListModel.maxWidthDp]
+ * in-day re-mounts and rolls over once per day. The section emits exactly one item, which makes
+ * SAGE's home section renderer draw it full-width rather than wrapping it in a horizontal
+ * scroller; [GridImageListModel.maxWidthDp]
  * keeps that one tile from stretching across a tablet or desktop window.
  *
  * [instanceNumber] and [dataIdBase] come from [net.sigmabeta.sage.sample.feature.home.HomeModuleFactory]:

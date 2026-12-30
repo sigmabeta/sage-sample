@@ -1,4 +1,6 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.home.HomeModuleSection
+import net.sigmabeta.sage.home.HomeModule
 import net.sigmabeta.sage.sample.models.HomeItem
 import net.sigmabeta.sage.sample.repository.HomeRepository
 

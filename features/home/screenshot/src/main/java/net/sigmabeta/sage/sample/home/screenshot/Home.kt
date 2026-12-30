@@ -7,10 +7,10 @@ import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.components.GridImageListModel
+import net.sigmabeta.sage.home.HomeModuleSection
+import net.sigmabeta.sage.home.HomeSectionState
 import net.sigmabeta.sage.images.SourceInfo
 import net.sigmabeta.sage.list.WidthClass
-import net.sigmabeta.sage.sample.feature.home.HomeModuleSection
-import net.sigmabeta.sage.sample.feature.home.HomeSectionState
 import net.sigmabeta.sage.sample.feature.home.HomeState
 import net.sigmabeta.sage.sample.models.HomeItem
 import net.sigmabeta.sage.sample.strings.api.SampleStringId

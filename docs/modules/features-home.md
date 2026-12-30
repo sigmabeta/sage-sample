@@ -13,10 +13,13 @@ plugins {
 
 ## The row contract
 
+SAGE's `:common:home-modules` owns the shared contract: `HomeModule` (one row: stable `id`,
+`priority`, `showHeader`, optional row settings, and a `Flow<LCE<HomeModuleSection>>`),
+`HomeModuleSection` (resolved row: `title` + pre-built `ImmutableList<ListModel>`), and
+`HomeSectionState` (one slot per module). This feature supplies only the app's plan pieces:
+
 | Type | Role |
 |---|---|
-| `HomeModule` | One row: stable `id`, `priority`, `showHeader`, and a `Flow<LCE<HomeModuleSection>>`. |
-| `HomeModuleSection` | Resolved row: `title` + pre-built `ImmutableList<ListModel>`. |
 | `HomeModuleDefinition` | Registered row type: `typeId`, `priority`, `create(instanceNumber, dataIdBase)`. |
 | `HomeModuleFactory` | Turns the graph's definitions into one plan. Stable mode: one instance per definition in priority order. Randomized mode: 2–10 instances, every definition represented, repeats shuffled. Each slot gets a unique instance number and a 10,000,000-wide data-id range. |
 | `HomeModuleBindings` | `@ContributesTo(AppScope)` interface with `@Multibinds Set<HomeModuleDefinition>` + one `@Binds @IntoSet` per row. Adding a row is one binding line. |
@@ -26,8 +29,10 @@ rebuilds the plan. Ties in priority break on `typeId` for a deterministic stable
 
 ## State and rendering
 
-`HomeState(sections: ImmutableList<HomeSectionState>)` keeps one slot per module, in priority order.
-Each `HomeSectionState` owns its `LCE`, `showHeader`, and a `hasEmitted` flag.
+`HomeState(sections: ImmutableList<HomeSectionState>)` keeps one slot per module, in priority order,
+using SAGE's `HomeSectionState`. The initial slots come from SAGE's `toSections()`, each module's
+report patches its slot through `withReport()`, and the rows for each section come from SAGE's
+`toListItems()`.
 
 - Per-row loading uses `LoadingType.COVER`, `loadingHorizScrollable = true`, and a per-module
   operation name (`home.<id>.load`), so one module's failure never replaces its neighbours.
@@ -36,7 +41,8 @@ Each `HomeSectionState` owns its `LCE`, `showHeader`, and a `hasEmitted` flag.
 - When every module has emitted and all failed, the screen renders one `HOME_ALL_ERROR` row.
 - When every module has emitted and all resolved to no items, it renders one `HOME_EMPTY` row.
   `hasEmitted` distinguishes "plan not started yet" from "genuinely empty", so a plan rebuild never
-  flashes the empty state.
+  flashes the empty state. This screen-level policy stays in `HomeState`, above SAGE's per-section
+  rows.
 
 ## View model
 
@@ -48,6 +54,7 @@ Each `HomeSectionState` owns its `LCE`, `showHeader`, and a `hasEmitted` flag.
   rebuilds the plan, and starts over (the tab root is retained, so the screen is not recreated).
 - A `planGeneration` counter ignores a stale update queued by a cancelled collector.
 - `HomeAction.ItemClicked(contentId)` emits `NavigateTo(contentDetailRoute(contentId))`.
+- After its own handling, forwards every handled action to each current plan module's `onAction`.
 - `homeContentId(moduleId, itemId) = "home:<moduleId>:<itemId>"` keeps repeated module types routed
   apart.
 
@@ -83,11 +90,13 @@ the same interface is answered by `apps:server`.
 | `:common:images-coil` (SAGE) | `generated://` URLs |
 | `metrox-viewmodel` (`api`) | `@ViewModelKey` |
 | `kotlinx-collections-immutable` | Section item lists |
+| SAGE `home-modules` | Shared `HomeModule`, `HomeModuleSection`, `HomeSectionState` contract and row rendering |
 | SAGE `list`, `appcomm`, `analytics`, `logging`, `ui.components`, `ui.strings` | State/models, actions, analytics, `StringProvider` |
 
 ## Tests
 
 `HomeModuleFactoryTest` (stable/randomized plans, bounds, unique ids, priority order),
-`HomeStateTest` (per-row loading/error/content, all-error, empty + `hasEmitted`),
+`HomeStateTest` (per-row loading/error/content, all-error, empty + `hasEmitted`, over SAGE's
+section rows),
 `HomeViewModelTest` (parallel collection, plan replacement, generation guard, navigation),
 `HomeModulesTest` (daily pick and row hiding), `DemoHomeRepositoryTest` (determinism, outcomes; the module has a `jvmTest` dependency on `:core:repository:demo`).

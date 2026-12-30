@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.map
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.components.GridImageListModel
+import net.sigmabeta.sage.home.HomeModule
+import net.sigmabeta.sage.home.HomeModuleSection
 import net.sigmabeta.sage.sample.feature.home.HomeAction
-import net.sigmabeta.sage.sample.feature.home.HomeModule
-import net.sigmabeta.sage.sample.feature.home.HomeModuleSection
 import net.sigmabeta.sage.sample.repository.HomeRepository
 import net.sigmabeta.sage.sample.feature.home.homeContentId
 import net.sigmabeta.sage.sample.feature.home.homeImageSource
@@ -24,7 +24,7 @@ import net.sigmabeta.sage.ui.StringProvider
  *
  * The module asks the repository for a bounded list and hides itself until at least [MIN_ITEMS]
  * are available, so a nearly empty row never flashes onto the screen. Multi-item sections are
- * wrapped in a horizontal scroller by [HomeState].
+ * wrapped in a horizontal scroller by SAGE's home section renderer.
  *
  * [instanceNumber] and [dataIdBase] come from [net.sigmabeta.sage.sample.feature.home.HomeModuleFactory]:
  * multiple GridImages rows can share the screen without colliding in the section header or item

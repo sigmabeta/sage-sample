@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.home.HomeModuleSection
 import net.sigmabeta.sage.testing.FakeStringProvider
 import net.sigmabeta.sage.sample.models.HomeItem
 
