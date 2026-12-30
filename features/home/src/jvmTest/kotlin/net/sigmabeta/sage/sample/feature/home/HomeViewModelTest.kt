@@ -1,4 +1,5 @@
 package net.sigmabeta.sage.sample.feature.home
+import net.sigmabeta.sage.home.HomeModule
 import net.sigmabeta.sage.home.HomeModuleSection
 import net.sigmabeta.sage.coroutines.SageDispatchers
 import net.sigmabeta.sage.testing.FakeAnalytics
@@ -10,7 +11,9 @@ import net.sigmabeta.sage.sample.models.ContentId
 
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onCompletion
@@ -21,6 +24,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.sigmabeta.sage.appcomm.LCE
+import net.sigmabeta.sage.appcomm.SageAction
 import net.sigmabeta.sage.appcomm.SageEvent
 import net.sigmabeta.sage.components.EmptyStateListModel
 import net.sigmabeta.sage.components.ErrorStateListModel
@@ -111,6 +115,30 @@ class HomeViewModelTest {
         assertEquals("content-detail/home:big_image_1:7", navigation.destination)
         assertEquals("HomeViewModel", navigation.source)
         assertTrue(events.none { it is SageEvent.ShowSnackbar })
+    }
+
+    @Test
+    fun `every module hears the actions home handles`() = runTest(dispatcher) {
+        val modules = listOf(
+            ListeningModule("first"),
+            ListeningModule("second"),
+        )
+        val definitions = modules.mapIndexed { index, module ->
+            FakeHomeModuleDefinition(module.id, index) { _, _ -> module }
+        }
+        val viewModel = createViewModel(definitions)
+        val itemTap = HomeAction.ItemClicked(ContentId("home:first:7"))
+
+        listOf(SageAction.Resume, itemTap, SageAction.Pause).forEach(viewModel::sendAction)
+        advanceUntilIdle()
+
+        val handled = listOf(
+            SageAction.InitNoArgs,
+            SageAction.Resume,
+            itemTap,
+            SageAction.Pause,
+        )
+        modules.forEach { assertEquals(it.id, handled, it.heard) }
     }
 
     @Test
@@ -334,4 +362,17 @@ class HomeViewModelTest {
         aspectRatio = 0.75f,
         maxWidthDp = 400f,
     )
+}
+
+private class ListeningModule(
+    override val id: String,
+    override val priority: Int = 0,
+) : HomeModule {
+    val heard = mutableListOf<SageAction>()
+
+    override fun state(): Flow<LCE<HomeModuleSection>> = emptyFlow()
+
+    override fun onAction(action: SageAction) {
+        heard += action
+    }
 }

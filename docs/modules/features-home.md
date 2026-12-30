@@ -54,6 +54,7 @@ report patches its slot through `withReport()`, and the rows for each section co
   rebuilds the plan, and starts over (the tab root is retained, so the screen is not recreated).
 - A `planGeneration` counter ignores a stale update queued by a cancelled collector.
 - `HomeAction.ItemClicked(contentId)` emits `NavigateTo(contentDetailRoute(contentId))`.
+- After its own handling, forwards every handled action to each current plan module's `onAction`.
 - `homeContentId(moduleId, itemId) = "home:<moduleId>:<itemId>"` keeps repeated module types routed
   apart.
 

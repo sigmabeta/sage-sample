@@ -108,6 +108,7 @@ class HomeViewModel(
 
             else -> Unit
         }
+        modules.forEach { it.onAction(action) }
     }
 
     private fun replacePlan() {
