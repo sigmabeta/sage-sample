@@ -1,6 +1,7 @@
 package net.sigmabeta.sage.sample.jvm.di
 
 import dev.zacsweers.metro.createGraphFactory
+import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.crash.StoredCrashes
 import net.sigmabeta.sage.sample.jvm.withSettingsFile
 import net.sigmabeta.sage.sample.telemetry.SampleTelemetryScreen
@@ -158,7 +159,10 @@ class JvmTelemetryLaunchTest {
         hatchet.e(PRIVATE_TEXT)
     }
 
-    private fun graph(endpoint: TelemetryEndpoint) = createGraphFactory<JvmSampleAppGraph.Factory>().create(endpoint)
+    private fun graph(endpoint: TelemetryEndpoint) = createGraphFactory<JvmSampleAppGraph.Factory>().create(
+        appInfo = APP_INFO,
+        telemetryEndpoint = endpoint,
+    )
 
     private fun inDirectory(block: () -> Unit) = withSettingsFile(settingsFile(), block)
 
@@ -197,5 +201,12 @@ class JvmTelemetryLaunchTest {
 
     private companion object {
         const val PRIVATE_TEXT = "Private text"
+        val APP_INFO = AppInfo(
+            isDebug = false,
+            versionName = "1.2.3",
+            versionCode = 1,
+            buildTimeMs = null,
+            buildBranch = "test",
+        )
     }
 }

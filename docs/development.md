@@ -34,16 +34,18 @@ because a port clash stops startup. A production distribution is
 ## Telemetry
 
 What is sent is in [privacy.md](privacy.md), and how it is wired in
-[architecture.md](architecture.md#telemetry-and-crash-reporting). A build sends nothing unless it was given both of these
+[architecture.md](architecture.md#telemetry-and-crash-reporting). Only release and nightly builds send Telemetry;
+development builds never do, even when given an endpoint. A release or nightly build sends only when both of these were
 in its environment:
 
 ```bash
-SAGE_TELEMETRY_BUILD_URL=http://127.0.0.1:4318/v1/logs SAGE_TELEMETRY_BUILD_TOKEN=local ./gradlew :apps:jvm:run
+SAGE_NIGHTLY_DATE=261230 SAGE_TELEMETRY_BUILD_URL=http://127.0.0.1:4318/v1/logs SAGE_TELEMETRY_BUILD_TOKEN=local ./gradlew :apps:jvm:run
 ```
 
-Only `release.yml` and `nightly.yml` set them, through `build-dist.yml`, and only on the Gradle steps that build what
-people install. Don't set them anywhere else: a desktop or browser build made with them reports, whatever it was for. On
-Android only the `release` type takes them, and it refuses plain `http`.
+The `SAGE_NIGHTLY_DATE` gives the local build a nightly version, because a dev build stays silent. Only `release.yml`
+and `nightly.yml` set the endpoint variables, through `build-dist.yml`, and only on the Gradle steps that build what
+people install. Don't set them anywhere else. On Android only the `release` type takes them, and it refuses plain
+`http`.
 
 ## Versions
 

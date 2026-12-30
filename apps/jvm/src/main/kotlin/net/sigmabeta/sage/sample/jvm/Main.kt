@@ -16,6 +16,7 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.flow.MutableSharedFlow
 import net.sigmabeta.sage.images.coil.generatedImageLoader
 import net.sigmabeta.sage.sample.jvm.di.JvmSampleAppGraph
+import net.sigmabeta.sage.sample.jvm.di.JvmSampleBindings
 import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_KEYS
 import net.sigmabeta.sage.sample.jvm.ui.SAMPLE_WINDOW_SIZE
 import net.sigmabeta.sage.sample.nav.SampleDeepLink
@@ -54,8 +55,10 @@ import net.sigmabeta.sage.ui.tabshell.MutableShellDeepLinkSource
  * links are ignored.
  */
 fun main(args: Array<String>) {
-    val graph = createGraphFactory<JvmSampleAppGraph.Factory>()
-        .create(TelemetryEndpoint(TelemetryBuildConfig.URL, TelemetryBuildConfig.TOKEN))
+    val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create(
+        appInfo = JvmSampleBindings.desktopAppInfo(),
+        telemetryEndpoint = TelemetryEndpoint(TelemetryBuildConfig.URL, TelemetryBuildConfig.TOKEN),
+    )
     // Before anything else, so that a failing start is reported too.
     graph.startTelemetry()
 

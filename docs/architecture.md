@@ -506,9 +506,9 @@ The sample is an example of SAGE's shared Telemetry. What it sends, and what it 
 - **One module, three small parts.** `:core:telemetry` has everything the apps share. Each app adds only a
   `SampleTelemetryPlatform`: the endpoint, the device facts, the HTTP engine and where the queue lives. On Android and the
   desktop it also provides the `CrashDirectory`. The server sends nothing.
-- **A build is silent unless it was told where to send.** SAGE's app plugins write the endpoint into the app
-  (`telemetryEndpoint = true`), blank by default. The code is the same either way: a blank endpoint gives a reporter that
-  makes no client and no file.
+- **Only a release or nightly build that was told where to send reports.** SAGE's app plugins write the endpoint into
+  the app (`telemetryEndpoint = true`), blank by default. A development build sends nothing even with an endpoint. The
+  code is the same either way: a build that does not report makes no client and no file.
 - **The graph lists SAGE's containers**: `TelemetryBindings` (which also binds `Analytics`, so the apps have no provider of
   their own), `StoredTelemetryConsentBindings`, and `CrashBindings` on Android and the desktop, with
   `ExitInfoCrashBindings` for Android's native crashes and ANRs.
