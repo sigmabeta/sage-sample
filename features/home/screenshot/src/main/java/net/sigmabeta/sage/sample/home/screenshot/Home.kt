@@ -16,10 +16,10 @@ import net.sigmabeta.sage.sample.models.HomeItem
 import net.sigmabeta.sage.sample.strings.api.SampleStringId
 import net.sigmabeta.sage.sample.strings.real.SampleStringProvider
 import net.sigmabeta.sage.testing.screenshot.DevicePreviews
+import net.sigmabeta.sage.testing.screenshot.screenshotError
 import net.sigmabeta.sage.sample.ui.previews.ListScreenPreview
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
 import net.sigmabeta.sage.sample.ui.previews.previewWidthClass
-import net.sigmabeta.sage.sample.ui.previews.screenshotError
 import net.sigmabeta.sage.ui.Icon
 
 @DevicePreviews
