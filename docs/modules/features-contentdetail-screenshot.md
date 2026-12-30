@@ -33,7 +33,7 @@ Gradle 9. Nothing depends on this module.
 | `ContentDetailFavorited` | The same loaded detail with `isFavorite = true`, showing the active favorite toggle. |
 | `ContentDetailLoading` | `LCE.Loading("content-detail")`, so each section renders its own loading shape. |
 | `ContentDetailNotFound` | `LCE.Content(null)` — the explicit not-found explanation with the Back affordance. |
-| `ContentDetailError` | `LCE.Error("content-detail", screenshotError())` from `:core:ui:previews`, rendering the standard error row. |
+| `ContentDetailError` | `LCE.Error("content-detail", screenshotError())` from SAGE's screenshot harness (re-exported by `:core:ui:previews`), rendering the standard error row. |
 
 The state declares `ColumnType.Staggered`, so compact windows snapshot the single-column list and
 wider devices snapshot the staggered grid — the same split SAGE's `adaptiveLayoutFor` makes in the

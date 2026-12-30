@@ -4,7 +4,7 @@ Paparazzi / `@Preview` scaffolding: renders a screen's SAGE `ListState` through 
 pipeline with no ViewModels or DI, so a snapshot is deterministic and meaningful. The device matrix,
 the `ScreenshotTest` base class, `@DevicePreviews`, the VM-free top bar and the list-screen preview
 come from SAGE's `:testing:screenshot-harness` (re-exported as `api`); this module adds the
-sample's theme, text, width-class helper and fixtures on top.
+sample's theme, text, width-class helper and `FakeModelGenerator` fixtures on top.
 
 ```kotlin
 plugins {
@@ -26,12 +26,6 @@ shipped app.
 | `ListScreenPreview(screenState, darkTheme, syntheticWidthClass)` | Wraps the harness's list-screen preview with `SampleStringProvider` and the sample's theme. The harness drives the real list pipeline as the app's navigation entry would, with the VM-free `TopBarChrome`; the nav bars/rail are intentionally omitted because they are app-shell concerns. |
 | `ScreenPreview(darkTheme, content)` | The harness's screen preview with the same theme and shared text provider, no top bar. Hands `content` the `StringProvider` for screens that own their presentation (Search draws its own field over an adaptive grid; Settings renders `SageSettingsContent` as the real host does). |
 | `previewWidthClass()` | Derives the preview `WidthClass` from `LocalWindowInfo` and `LocalDensity` the way the app does, used as the `@Preview` default. |
-
-`ScreenshotFixtures.kt` exposes:
-
-| API | Use |
-|---|---|
-| `screenshotError()` | The `LCE.Error` fixture throwable. It carries one fixed `StackTraceElement`, so the error row renders the same frame no matter where the fixture sits and adding a line to a fixture cannot change its golden. |
 
 Both previews install `:core:ui:theme:api`'s `SampleTheme` (light/dark color schemes plus
 `sampleTypography`, with `FontFamily.Default`), `SampleStringProvider` through `ProvideSampleText`,

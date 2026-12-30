@@ -5,7 +5,7 @@ import kotlinx.collections.immutable.toImmutableList
 import net.sigmabeta.sage.appcomm.LCE
 import net.sigmabeta.sage.sample.models.SampleItem
 import net.sigmabeta.sage.sample.ui.previews.fake.FakeModelGenerator
-import net.sigmabeta.sage.sample.ui.previews.screenshotError
+import net.sigmabeta.sage.testing.screenshot.screenshotError
 
 /**
  * One deterministic catalog shared by the three List Items screenshots.
