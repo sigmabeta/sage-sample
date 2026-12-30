@@ -16,7 +16,9 @@ plugins {
 SAGE's `:common:home-modules` owns the shared contract: `HomeModule` (one row: stable `id`,
 `priority`, `showHeader`, optional row settings, and a `Flow<LCE<HomeModuleSection>>`),
 `HomeModuleSection` (resolved row: `title` + pre-built `ImmutableList<ListModel>`), and
-`HomeSectionState` (one slot per module). This feature supplies only the app's plan pieces:
+`HomeSectionState` (one slot per module). Each shipped module builds its `state()` with SAGE's
+`asSectionStates(id)`, which emits `home.<id>.load` loading first and turns a failure into that
+module's error. This feature supplies only the app's plan pieces:
 
 | Type | Role |
 |---|---|
