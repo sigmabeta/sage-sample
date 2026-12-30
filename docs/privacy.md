@@ -6,9 +6,10 @@ lists everything that is sent.
 
 ## Which builds send
 
-Only a build that was given a server to send to. The address and its write token are supplied when a release or a
-nightly is built, and are not in the source code. Any other build sends nothing: one you make yourself from the
-source or a fork, or a release made without them. It makes no request and keeps no list of unsent Events.
+Only releases and nightlies send Telemetry, and only when given a server to send to; development builds never do,
+even when given one. The address and its write token are supplied when a release or a nightly is built, and are not
+in the source code. Any other build sends nothing: one you make yourself from the source or a fork, a development
+build, or a release made without them. It makes no request and keeps no list of unsent Events.
 
 On Android only the `release` type can send. A `debug` build never does.
 

@@ -33,10 +33,11 @@ object JvmSampleBindings {
     fun provideHatchet(errorForwarder: TelemetryErrorForwarder): Hatchet =
         TelemetryJvmHatchet(HATCHET_TAG, errorForwarder)
 
-    /** Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`. */
-    @Provides
-    @SingleIn(AppScope::class)
-    fun provideAppInfo(): AppInfo = AppInfo(
+    /**
+     * Version info shown in Settings' About section, from SAGE's generated `DesktopBuildInfo`.
+     * `Main` passes it to the graph, so a test can supply another version.
+     */
+    fun desktopAppInfo(): AppInfo = AppInfo(
         isDebug = isDevelopmentBuild(DesktopBuildInfo.VERSION_NAME),
         versionName = DesktopBuildInfo.VERSION_NAME,
         versionCode = DesktopBuildInfo.VERSION_CODE,

@@ -221,7 +221,7 @@ class AndroidTelemetryLaunchTest {
         val BLANK = TelemetryEndpoint(url = "", token = "")
         val APP_INFO = AppInfo(
             isDebug = false,
-            versionName = "test",
+            versionName = "1.2.3",
             versionCode = 1,
             buildTimeMs = null,
             buildBranch = "test",

@@ -4,6 +4,7 @@ import dev.zacsweers.metro.DependencyGraph
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
+import net.sigmabeta.sage.appinfo.AppInfo
 import net.sigmabeta.sage.coroutines.bindings.AppScopeBindings
 import net.sigmabeta.sage.coroutines.bindings.JvmDispatcherBindings
 import net.sigmabeta.sage.crash.CrashBindings
@@ -92,7 +93,13 @@ interface JvmSampleAppGraph :
 
     @DependencyGraph.Factory
     fun interface Factory {
-        /** [telemetryEndpoint] is where this build sends Telemetry; a blank one sends nothing. */
-        fun create(@Provides telemetryEndpoint: TelemetryEndpoint): JvmSampleAppGraph
+        /**
+         * [appInfo] is this build's version and branch, and [telemetryEndpoint] is where it sends Telemetry;
+         * a blank endpoint sends nothing.
+         */
+        fun create(
+            @Provides appInfo: AppInfo,
+            @Provides telemetryEndpoint: TelemetryEndpoint,
+        ): JvmSampleAppGraph
     }
 }

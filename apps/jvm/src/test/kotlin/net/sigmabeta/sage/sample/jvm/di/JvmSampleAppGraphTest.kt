@@ -27,7 +27,8 @@ import kotlin.time.Duration.Companion.seconds
 class JvmSampleAppGraphTest {
     @Test
     fun `the desktop graph resolves its ViewModel factory and storage`() {
-        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT)
+        val graph = createGraphFactory<JvmSampleAppGraph.Factory>()
+            .create(appInfo = APP_INFO, telemetryEndpoint = SILENT)
 
         assertNotNull(graph.metroViewModelFactory)
         assertNotNull(graph.storage)
@@ -35,7 +36,8 @@ class JvmSampleAppGraphTest {
 
     @Test
     fun `the desktop graph resolves the shared settings managers and overlay provider`() {
-        val graph = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT)
+        val graph = createGraphFactory<JvmSampleAppGraph.Factory>()
+            .create(appInfo = APP_INFO, telemetryEndpoint = SILENT)
 
         assertNotNull(graph.generalSettingsManager)
         assertNotNull(graph.debugSettingsManager)
@@ -46,7 +48,9 @@ class JvmSampleAppGraphTest {
     fun `the desktop graph's identity source starts signed out and signs a Demo account in`() {
         val directory = Files.createTempDirectory("sage-sample-graph").toFile()
         withSettingsFile(File(directory, "settings.properties")) {
-            val identity = createGraphFactory<JvmSampleAppGraph.Factory>().create(SILENT).identityRepository
+            val identity = createGraphFactory<JvmSampleAppGraph.Factory>()
+                .create(appInfo = APP_INFO, telemetryEndpoint = SILENT)
+                .identityRepository
 
             runBlocking {
                 withTimeout(60.seconds) {
@@ -63,6 +67,7 @@ class JvmSampleAppGraphTest {
     }
 
     private companion object {
+        val APP_INFO = JvmSampleBindings.desktopAppInfo()
         val SILENT = TelemetryEndpoint(url = "", token = "")
     }
 }
