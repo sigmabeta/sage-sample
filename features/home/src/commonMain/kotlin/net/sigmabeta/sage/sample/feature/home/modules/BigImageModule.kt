@@ -7,12 +7,11 @@ import net.sigmabeta.sage.sample.models.HomeItem
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import net.sigmabeta.sage.appcomm.LCE
-import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.home.HomeModule
 import net.sigmabeta.sage.home.HomeModuleSection
+import net.sigmabeta.sage.home.asSectionStates
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.feature.home.HomeDay
 import net.sigmabeta.sage.sample.repository.HomeRepository
@@ -46,12 +45,9 @@ class BigImageModule(
     private val homeDay: HomeDay = HomeDay.System,
 ) : HomeModule {
 
-    private val loadOperation = "home.$id.load"
-
     override fun state(): Flow<LCE<HomeModuleSection>> =
         flow { emit(pickOfTheDay()) }
-            .asLce(loadOperation)
-            .map { it.flatten() }
+            .asSectionStates(id)
 
     /**
      * Picks one item deterministically for the day with a count + indexed fetch — no need to

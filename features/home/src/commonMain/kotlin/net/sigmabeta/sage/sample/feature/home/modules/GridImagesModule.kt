@@ -8,10 +8,10 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import net.sigmabeta.sage.appcomm.LCE
-import net.sigmabeta.sage.appcomm.asLce
 import net.sigmabeta.sage.components.GridImageListModel
 import net.sigmabeta.sage.home.HomeModule
 import net.sigmabeta.sage.home.HomeModuleSection
+import net.sigmabeta.sage.home.asSectionStates
 import net.sigmabeta.sage.sample.feature.home.HomeAction
 import net.sigmabeta.sage.sample.repository.HomeRepository
 import net.sigmabeta.sage.sample.feature.home.homeContentId
@@ -41,20 +41,17 @@ class GridImagesModule(
     private val stringProvider: StringProvider,
 ) : HomeModule {
 
-    private val loadOperation = "home.$id.load"
-
     override fun state(): Flow<LCE<HomeModuleSection>> =
         repository.gridImages(seed = id, limit = QUERY_LIMIT)
             .map { imagesData ->
                 when (imagesData) {
                     LCE.Uninitialized -> LCE.Uninitialized
-                    is LCE.Loading -> LCE.Loading(loadOperation)
-                    is LCE.Error -> LCE.Error(loadOperation, imagesData.error)
+                    is LCE.Loading -> imagesData
+                    is LCE.Error -> imagesData
                     is LCE.Content -> sectionOrHidden(imagesData.data)
                 }
             }
-            .asLce(loadOperation)
-            .map { it.flatten() }
+            .asSectionStates(id)
 
     private fun sectionOrHidden(items: List<HomeItem>): LCE<HomeModuleSection> {
         if (items.size < MIN_ITEMS) return LCE.Uninitialized
