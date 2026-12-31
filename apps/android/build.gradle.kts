@@ -169,6 +169,7 @@ dependencies {
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.sage.testing.testSupport)
     testImplementation(projects.core.telemetry.fake)
 }
 
