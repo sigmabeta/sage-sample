@@ -22,7 +22,9 @@ apps/android/               Android application
   di/SampleAppGraph.kt      @DependencyGraph(AppScope::class) : ViewModelGraph
   di/SampleBindings.kt      app-side implementations of SAGE seams
   di/AndroidTelemetryBindings.kt  Android's part of Telemetry, and where crash files go
-  MainActivity.kt           installs LocalMetroViewModelFactory, hosts the Compose UI
+  MainActivity.kt           installs SAGE's launch theme, LocalMetroViewModelFactory, hosts the Compose UI
+  res/values{,-night}/colors.xml  sage_launch_background matching SampleTheme's light/dark schemes
+  res/values/drawables.xml  sage_launch_icon alias to the adaptive launcher icon
   res/font/inter_*.otf      bundled Inter weights for the Settings font picker
 apps/jvm/                   Compose Desktop application (shares the feature modules)
   Main.kt                   builds the desktop Metro graph and opens the window
@@ -62,7 +64,7 @@ core/ui/components/api/     the renderer config for SAGE's shared suite
   ProvideSampleText.kt      wrapper over SAGE's ProvideSageRenderers with sampleRenderers; collects ListItemOverlayProvider's overlay flow
   (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
    SAGE's :common:ui:composables)
-core/ui/theme/api/          SampleTheme + the shared Material 3 type scale
+core/ui/theme/api/          SampleTheme, SampleLightColors/SampleDarkColors + the shared Material 3 type scale
 core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
   SampleNavHost.kt          SAGE SageTabShell: tabs, top bar, route reports, gate restore, deep links

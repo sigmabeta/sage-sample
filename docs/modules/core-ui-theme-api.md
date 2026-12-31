@@ -14,10 +14,14 @@ plugins {
 
 | Piece | Role |
 |---|---|
-| `SampleTheme(darkTheme, fontFamily = FontFamily.Default, content)` | Delegates to SAGE's `SageTheme` with `lightColorScheme()`/`darkColorScheme()`, `sampleTypography(fontFamily)` and an explicit `darkTheme`. |
+| `SampleLightColors` | The sample's light Material 3 colour scheme (`lightColorScheme()`); its background is pinned in the Android app's `values/colors.xml`. |
+| `SampleDarkColors` | The sample's dark Material 3 colour scheme (`darkColorScheme()`); its background is pinned in the Android app's `values-night/colors.xml`. |
+| `SampleTheme(darkTheme, fontFamily = FontFamily.Default, content)` | Delegates to SAGE's `SageTheme` with `SampleLightColors`/`SampleDarkColors`, `sampleTypography(fontFamily)` and an explicit `darkTheme`. |
 | `sampleTypography(fontFamily = FontFamily.Default)` | SAGE's `sageTypography(brand = fontFamily, plain = fontFamily, base = Typography())`. The slots start from Material 3's own defaults (`base = Typography()`) so the sample's look stays Material-default; SAGE's builder applies the chosen family to the brand and plain slots. `FontFamily.Default` reproduces the Material defaults. |
 
-Every app and `:core:ui:previews` use it, so the theme cannot drift between an app and a golden.
+Every app and `:core:ui:previews` use it, so the theme cannot drift between an app and a golden. The
+Android app's `LaunchBackgroundTest` also compares its launch-window colours with `SampleLightColors`
+and `SampleDarkColors` through SAGE's `assertLaunchBackgroundMatches`.
 
 ## Fonts stay app-side
 
@@ -39,7 +43,8 @@ platform resources or `:core:settings`.
 ## Tests
 
 None in this module. The theme is pinned visually through the feature screenshot modules' Paparazzi
-goldens, which all render through `:core:ui:previews`' `SampleTheme`.
+goldens, which all render through `:core:ui:previews`' `SampleTheme`, and its light and dark
+backgrounds are pinned to the Android app's launch window by `:apps:android`'s `LaunchBackgroundTest`.
 
 ## Module facts
 

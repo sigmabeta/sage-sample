@@ -50,7 +50,9 @@ the hook's class is absent, and the benchmark test pins its name.
 | File | Role |
 |---|---|
 | `SampleApplication.kt` | Creates the app-scoped `SampleAppGraph` first thing in `onCreate`, from the installed package's `AppInfo` and Telemetry endpoint, and starts Telemetry and crash reporting (`startTelemetry()`); registers `generatedImageLoader` as Coil's singleton; enables SAGE perf measurement in debug. |
-| `MainActivity.kt` | Draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links to the shell from `onNewIntent` and a fresh launch in `onCreate`, never when reopened from Recents. The manifest declares `android:configChanges="allKnown"` on it, so configuration changes recompose in place rather than recreating the Activity. |
+| `MainActivity.kt` | Installs SAGE's shared launch theme with `installSplashScreen()` before `super.onCreate`, then draws edge to edge through SAGE's `ThemedSystemBars`, whose bar icons follow the shared Theme setting from `GeneralSettingsManager.getThemeMode()` (`ThemeMode.darkOverride`); installs `LocalMetroViewModelFactory`, SAGE's `LocalSageStringProvider` and the renderers through `ProvideSampleText(stringProvider, overlayProvider = graph.listItemOverlayProvider)` (which collects the overlay flow) and (benchmark builds) `LocalFirstContentReporter` above `SampleApp`, passes `generalSettingsManager` to `SampleApp`, supplies `finish()` as the outer Back action, and offers `sagesample://` intent links to the shell from `onNewIntent` and a fresh launch in `onCreate`, never when reopened from Recents. The manifest declares `android:theme="@style/Theme.Sage.Starting"` and `android:configChanges="allKnown"` on it, so the launch window matches the theme and configuration changes recompose in place rather than recreating the Activity. |
+| `res/values{,-night}/colors.xml` | `sage_launch_background`, the launch window's light (`SampleLightColors.background`) and dark (`SampleDarkColors.background`) backgrounds. `LaunchBackgroundTest` keeps them pinned to the theme. |
+| `res/values/drawables.xml` | `sage_launch_icon`, the launch window's icon, aliased to the adaptive `@mipmap/ic_launcher`. |
 | `di/SampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`. Exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors; the shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. Provides the application `Context`. |
 | `di/SampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)` — binds `Hatchet`, `Storage` (DataStore), the identity `SampleDatabase` (`AndroidSampleDatabases.file(context)`). The `Hatchet` is SAGE's `TelemetryAndroidHatchet`. The string provider comes from `:core:strings:real`'s `SharedAppBindings`; the app owns no text table. |
 | `di/AndroidTelemetryBindings.kt` | Android's `SampleTelemetryPlatform` (OkHttp, `telemetry/queue.jsonl`) and `CrashDirectory` (`crashes`), both in `noBackupFilesDir`, so Android's backup leaves them out. |
@@ -111,14 +113,15 @@ module implements directly: `:core:strings:real`, `:core:settings`, `:core:ui:co
 `:common:images-coil` (SAGE),
 `metrox-viewmodel(-compose)`, `:core:telemetry`, Ktor's OkHttp engine, SAGE di/appinfo/logging/coroutines/ui-strings/perf and the
 Android logging/coroutines/strings/themes/first-content modules, AndroidX DataStore Preferences, activity-compose and
-Coil core.
+Coil core. Tests also use SAGE's `:testing:test-support` for the launch-background assertion.
 
 ## Tests
 
 The Android module's own unit tests cover the build-type hook checks, what the graph sends to a collector
-(`AndroidTelemetryLaunchTest`), and
-`MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in. The
-shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
+(`AndroidTelemetryLaunchTest`), `LaunchBackgroundTest`, which pins the launch window's light and dark
+backgrounds to `:core:ui:theme:api`'s schemes through SAGE's `assertLaunchBackgroundMatches`, and
+`MainActivityManifestTest`, which guards the manifest's `allKnown` configuration-change opt-in and
+shared launch theme. The shell's tests live in `:core:ui:shell`'s `jvmTest`, and the pure policy tests
 (`SampleDestinationTest`, `SampleNavActionTest`, `SampleContentDetailScreenKeyTest`,
 `SampleRouteUrlTest`, `SampleDeepLinkTest`, `SampleSignInGateTest`) live once in `:core:nav`.
 
