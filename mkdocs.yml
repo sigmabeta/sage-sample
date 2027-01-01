@@ -88,8 +88,9 @@ markdown_extensions:
 nav:
   - 'Home': index.md
   - 'Run it': run.md
-  # Generated at build time from the GitHub releases by scripts/ci/gen-download-page.sh, so it is
-  # never committed (see .gitignore); pages.yml writes it before mkdocs runs.
+  # Generated at build time from the GitHub releases by the shared SAGE download page generator via
+  # scripts/ci/gen-download-page.sh, so it is never committed (see .gitignore); pages.yml writes it
+  # before mkdocs runs.
   - 'Download': download.md
   - 'Privacy': privacy.md
   # The architecture docs are not under docs_dir, so link the authoritative repo files.

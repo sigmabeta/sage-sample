@@ -15,8 +15,9 @@ REPO="$(cd "$HERE/../.." && pwd)"
 
 app_test_init "$REPO"
 
-# The tasks the wrapper runs are stubs: the shell-test row (this test, from the app root) and the
-# two device axes. Everything else goes through the harness's stub ./gradlew.
+# The tasks the wrapper runs are stubs: the shell-test row (this test, from the app root), the
+# download-page config check and the two device axes. Everything else goes through the harness's
+# stub ./gradlew.
 scratch_app() { # scratch_app <case>
   app_test_new_app "$1"
   # daemon-args reads the app's gradle.properties against SAGE's; give the scratch app SAGE's two lines
@@ -28,7 +29,7 @@ scratch_app() { # scratch_app <case>
   git -C "$APP" add -A
   git -C "$APP" commit -q -m properties
   app_test_stub scripts/tests/verify-test.sh
-  app_test_stub scripts/tests/gen-download-page-test.sh
+  app_test_stub scripts/ci/gen-download-page.sh
   app_test_stub scripts/benchmark/device-ui.sh STUB_DEVICE_RC
   app_test_stub scripts/benchmark/device-startup.sh STUB_DEVICE_RC
 }
@@ -39,7 +40,7 @@ scratch_app list
 app_test_run -- --list
 assert_rc "--list exits 0" 0 "$RC"
 assert_eq "--list names every task, in order" \
-  "daemon-args strings static-analysis benchmark unit-test screenshot android-lint apk jvm-app web shell-test device-ui device-startup" \
+  "daemon-args strings static-analysis benchmark unit-test screenshot android-lint apk jvm-app web shell-test download-page device-ui device-startup" \
   "$(echo $OUT)"
 
 app_test_run -- --help
@@ -59,6 +60,8 @@ app_test_run --
 assert_rc "a default run passes" 0 "$RC"
 assert_contains "a default run runs the APK build" "$CALLS" "assembleDebug"
 assert_contains "a default run runs the script tests" "$CALLS" "verify-test.sh"
+assert_contains "a default run runs the download-page config check" "$CALLS" "gen-download-page.sh --check"
+assert_contains "a default run reports the download-page task" "$OUT" "──▶ download-page"
 assert_contains "a default run runs the daemon-args check" "$OUT" "──▶ daemon-args"
 assert_contains "a default run runs the user-facing-strings check" "$OUT" "──▶ strings"
 assert_not_contains "a default run leaves the web build out" "$CALLS" "-Psage.js=true"
