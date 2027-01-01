@@ -101,8 +101,9 @@ passwords are missing, rather than publish an unsigned APK; an ordinary build si
    creates the GitHub release from them, and refreshes the site.
 3. The nightly builds itself every night at 07:17 UTC, or on demand with **Actions → Nightly**.
 
-There is no Play upload and no promote workflow: the sample has no Play listing, so the signed APK is a
-release asset and the site links to it. The sample is the non-Play path.
+There is no Play upload and no promote workflow: the sample has no Play listing, so the signed universal
+release APK is a release asset and the site links to it; a nightly publishes the split arm64-v8a and
+x86_64 APKs beside its universal APK. The sample is the non-Play path.
 
 One-time setup is in `releasing.md` (protect `release`, add the deploy key, allow outside actions);
 this repository also needs Pages on "GitHub Actions" and the secrets above.
@@ -158,7 +159,8 @@ scripts/dev/paparazzi-diff.sh --top 10 --keep   # keep the re-render for review
 
 The release APK is signed with the committed keystore when `SAMPLE_KEYSTORE_PASSWORD` and
 `SAMPLE_KEY_PASSWORD` are set (see [Releasing](#releasing)) and unsigned otherwise, which is what a
-local `assembleRelease` wants. A release or nightly build fails without them.
+local `assembleRelease` wants. A release or nightly build fails without them. A nightly builds one
+APK per ABI (arm64-v8a, x86_64) beside the universal APK; a release builds only the universal APK.
 
 ### Performance benchmarks
 
