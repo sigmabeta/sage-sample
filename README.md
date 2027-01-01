@@ -53,7 +53,7 @@ If you cloned without `--recurse-submodules`, run `git submodule update --init -
 
 | Document | Covers |
 |----------|--------|
-| [Website](https://sigmabeta.github.io/sage-sample/) | The app's landing page, built from `docs/` with MkDocs (`mkdocs serve` to preview) |
+| [Website](https://sigmabeta.github.io/sage-sample/) | The app's landing page, built from `docs/` with MkDocs (`scripts/ci/gen-download-page.sh > docs/download.md`, then `mkdocs serve` to preview) |
 | [Development](docs/development.md) | Setup, deep links, the server, versions, verification and updating SAGE |
 | [Privacy](docs/privacy.md) | What the app sends, which builds send it, and how to turn it off |
 | [Architecture](docs/architecture.md) | How the app is put together on SAGE: layout, wiring, screens, navigation |

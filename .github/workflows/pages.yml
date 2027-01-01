@@ -13,6 +13,8 @@ on:
       - 'mkdocs.yml'
       - 'requirements.txt'
       - 'scripts/ci/gen-download-page.sh'
+      - '.sage/download-page.conf'
+      - 'sage'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -35,8 +37,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # The site needs no submodules or LFS objects: its screenshot is a plain copy in docs/assets.
-      - uses: actions/checkout@v4
+      # The sage submodule supplies the shared download page generator; the site needs no LFS
+      # objects: its screenshot is a plain copy in docs/assets.
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
 
       - uses: actions/setup-python@v7
         with:
