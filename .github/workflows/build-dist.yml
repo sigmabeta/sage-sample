@@ -72,7 +72,7 @@ jobs:
           ref: ${{ inputs.ref }}
           cache-url: ${{ vars.GRADLE_CACHE_URL }}
           lfs: 'false'
-      - name: Build the signed release APKs (nightly: split; release: universal)
+      - name: Build the signed release APKs
         env:
           SAGE_TELEMETRY_BUILD_URL: ${{ inputs.telemetry-url }}
           SAGE_TELEMETRY_BUILD_TOKEN: ${{ secrets.telemetry-token }}
