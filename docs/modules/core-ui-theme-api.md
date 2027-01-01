@@ -17,7 +17,7 @@ plugins {
 | `SampleLightColors` | The sample's light Material 3 colour scheme (`lightColorScheme()`); its background is pinned in the Android app's `values/colors.xml`. |
 | `SampleDarkColors` | The sample's dark Material 3 colour scheme (`darkColorScheme()`); its background is pinned in the Android app's `values-night/colors.xml`. |
 | `SampleTheme(darkTheme, fontFamily = FontFamily.Default, content)` | Delegates to SAGE's `SageTheme` with `SampleLightColors`/`SampleDarkColors`, `sampleTypography(fontFamily)` and an explicit `darkTheme`. |
-| `sampleTypography(fontFamily = FontFamily.Default)` | SAGE's `sageTypography(brand = fontFamily, plain = fontFamily, base = Typography())`. The slots start from Material 3's own defaults (`base = Typography()`) so the sample's look stays Material-default; SAGE's builder applies the chosen family to the brand and plain slots. `FontFamily.Default` reproduces the Material defaults. |
+| `sampleTypography(fontFamily = FontFamily.Default)` | SAGE's `sageTypography(brand = fontFamily, plain = fontFamily)`: SAGE's shared type scale, with the chosen family applied to the brand and plain slots. `FontFamily.Default` is the platform default family, the "Standard" choice. |
 
 Every app and `:core:ui:previews` use it, so the theme cannot drift between an app and a golden. The
 Android app's `LaunchBackgroundTest` also compares its launch-window colours with `SampleLightColors`

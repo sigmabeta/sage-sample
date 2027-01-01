@@ -64,7 +64,7 @@ core/ui/components/api/     the renderer config for SAGE's shared suite
   ProvideSampleText.kt      wrapper over SAGE's ProvideSageRenderers with sampleRenderers; collects ListItemOverlayProvider's overlay flow
   (the renderer suite itself — ListModel.Content, rows, form rows, subs/, utils/, previews — is
    SAGE's :common:ui:composables)
-core/ui/theme/api/          SampleTheme, SampleLightColors/SampleDarkColors + the shared Material 3 type scale
+core/ui/theme/api/          SampleTheme, SampleLightColors/SampleDarkColors + SAGE's shared type scale
 core/ui/shell/              KMP Compose app shell shared by every app, on SAGE's SageTabShell
   SampleApp.kt              composition root: theme/font + platform seams + navigation host
   SampleNavHost.kt          SAGE SageTabShell: tabs, top bar, route reports, gate restore, deep links

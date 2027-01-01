@@ -11,9 +11,9 @@ import net.sigmabeta.sage.ui.typography.sageTypography
  * persisted [net.sigmabeta.sage.sample.settings.FontChoice] to a platform [FontFamily] (Android
  * loads the bundled font as a resource, desktop from the classpath) and passes it here.
  *
- * [FontFamily.Default] reproduces the Material 3 defaults, which is what the "Standard" choice
- * uses. The slots start from Material 3's own defaults (`base = Typography()`) rather than SAGE's
- * shared scale, so the sample's look is unchanged; SAGE's builder applies the family.
+ * The sizes, line heights, tracking and weights are SAGE's shared type scale; the sample supplies
+ * only the family. [FontFamily.Default] is the platform default family, which is what the
+ * "Standard" choice uses.
  */
 fun sampleTypography(fontFamily: FontFamily = FontFamily.Default): Typography =
-    sageTypography(brand = fontFamily, plain = fontFamily, base = Typography())
+    sageTypography(brand = fontFamily, plain = fontFamily)
