@@ -28,8 +28,9 @@ Release signing reads the committed `apps/android/sage-sample-release.jks` and t
 `SAMPLE_KEYSTORE_PASSWORD` and `SAMPLE_KEY_PASSWORD` (secrets in CI; see
 [Development § Releasing](../development.md#releasing)); with no passwords the release APK is
 unsigned. `checkReleaseSigningForRelease`, which the release variant's `preReleaseBuild` depends on,
-fails a release or nightly build instead. The manifest's label is the placeholder `appLabel`, which
-is `@string/app_name` except in a nightly, where it is "SAGE Sample Nightly".
+fails a release or nightly build instead. A nightly splits its APKs into arm64-v8a and x86_64 beside
+the universal APK; a release publishes one universal APK. The manifest's label is the placeholder
+`appLabel`, which is `@string/app_name` except in a nightly, where it is "SAGE Sample Nightly".
 
 A third build type, `benchmark`, extends `release`, is non-debuggable + profileable, and sets
 `BuildConfig.BENCHMARK = true`. The `:benchmark` test APK instruments it; only that variant wires
