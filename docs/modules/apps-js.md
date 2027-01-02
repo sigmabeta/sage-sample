@@ -38,7 +38,8 @@ The Kotlin/JS toolchain uses the system Node 22 + Yarn 1.x (the root build appli
 | `di/WebSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `AppInfo` from generated `WebBuildInfo`, SAGE's `LocalStorageStorage` (no key prefix), Ktor `HttpClient` + `SampleApiClient` (same-origin only: `window.location.origin`), SAGE's `BrowserHistoryBridge<ShellTarget>` (state tag `sagesample`) over `encodeShellTarget`/`decodeShellTarget` (the `SampleRouteUrl` codec mapped to `ShellTarget`): `pushState`/`replaceState`, `popstate` drives the shell navigator, Back delegation when an app entry exists behind the current URL. |
 | `di/WebTelemetryBindings.kt` | The browser's `SampleTelemetryPlatform`: its own Ktor `Js` client, and a queue in memory. |
 | `ui/WebPlatformBack.kt` | Escape (outside text fields) → SAGE's `ShellPlatformBack`, which runs the shared Back policy. |
-| `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; loads `build-info.js` and `telemetry-config.js` before the bundle. |
+| `src/jsMain/resources/index.html` | SPA shell; `<base href="/">` keeps assets at the site root for deep links; shows the splash (the icon and app name on the theme's background) until `JsMain` removes it; loads `build-info.js` and `telemetry-config.js` before the bundle. |
+| `src/jsMain/resources/sage-sample-icon.svg` | The web app's icon, used by the splash and as the favicon. |
 
 `generateWebBuildInfo` (from `sage.js.app`) writes the build identity (the build's version — a release's tag, a nightly's
 date, or `0.0.0-dev` — plus branch and commit time) for the Settings About rows into `build-info.js`, which ships next to `index.html`. The generated

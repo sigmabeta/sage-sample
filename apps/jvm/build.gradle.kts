@@ -99,6 +99,15 @@ compose.desktop {
             // No packageVersion: sage.desktop.app versions the jpackage tasks from the desktop
             // version, lazily (git runs only when a packaging task needs it).
             // No includeAllModules either: sage.desktop.app bundles every module the JDK can link.
+            windows {
+                iconFile.set(project.file("icons/sage-sample.ico"))
+            }
+            linux {
+                iconFile.set(project.file("icons/sage-sample.png"))
+            }
+            macOS {
+                iconFile.set(project.file("icons/sage-sample.icns"))
+            }
         }
     }
 }

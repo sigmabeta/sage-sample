@@ -32,6 +32,9 @@ apps/jvm/                   Compose Desktop application (shares the feature modu
   di/JvmSampleBindings.kt   JVM implementations of SAGE seams (logging, app info, storage, database)
   di/JvmTelemetryBindings.kt  the desktop's part of Telemetry, and where crash files go
   resources/fonts/inter_*.otf  bundled Inter weights for the Settings font picker
+  resources/icons/sage-sample.png  the window icon on the classpath
+  src/main/splash/splash.png  the launch splash SAGE packages into the app image
+  icons/sage-sample.{png,ico,icns}  Linux, Windows and macOS installer icons
   ui/WindowDefaults.kt      default window size + stored keys (SAGE persists and restores it)
 apps/js/                    Kotlin/JS browser application
   src/jsMain/kotlin/…/JsMain.kt  builds the web graph, mounts SampleApp in ComposeViewport
@@ -39,7 +42,8 @@ apps/js/                    Kotlin/JS browser application
   di/WebSampleBindings.kt   browser seams: app info, localStorage, Ktor client, browser history
   di/WebTelemetryBindings.kt  the browser's part of Telemetry
   ui/WebPlatformBack.kt     Escape -> the shared Back policy
-  src/jsMain/resources/index.html  SPA shell (base href + splash)
+  src/jsMain/resources/index.html  SPA shell (base href, splash + icon, favicon)
+  src/jsMain/resources/sage-sample-icon.svg  the web app's icon and favicon
 apps/server/                Ktor server; serves the JS bundle and the JSON API
   Main.kt                   config -> embeddedServer(Netty)
   SampleServer.kt           route stack shared with the tests (API, JSON 404, SPA fallback)
@@ -130,6 +134,10 @@ CODING_STANDARDS.md         review-time rules (closed-set tests, intent mapping,
 detekt-config.yml           ruleset read by the SAGE base plugins
 sage/                       SAGE submodule (composite build)
 ```
+
+The app's icons and splash images — the Android launcher resources, the desktop splash and
+window/installer icons, the web SVG icon and `docs/assets/app-logo.svg` — are generated from one
+source; don't edit them by hand.
 
 ## Module reference
 

@@ -28,8 +28,10 @@ import net.sigmabeta.sage.sample.ui.shell.SampleApp
 import net.sigmabeta.sage.sample.ui.shell.toShellTarget
 import net.sigmabeta.sage.telemetry.TelemetryEndpoint
 import net.sigmabeta.sage.ui.desktopwindow.BackKeyHandler
+import net.sigmabeta.sage.ui.desktopwindow.CloseSplash
 import net.sigmabeta.sage.ui.desktopwindow.rememberPersistedWindowState
 import net.sigmabeta.sage.ui.desktopwindow.rememberWindowFocusLifecycleOwner
+import net.sigmabeta.sage.ui.desktopwindow.rememberWindowIcon
 import net.sigmabeta.sage.ui.keyboardfocus.arrowKeyFocus
 import net.sigmabeta.sage.ui.tabshell.DesktopShellPlatformBack
 import net.sigmabeta.sage.ui.tabshell.LocalShellPlatformBack
@@ -78,6 +80,7 @@ fun main(args: Array<String>) {
         Window(
             onCloseRequest = ::exitApplication,
             title = SampleStringProvider.string(SampleStringId.APP_NAME),
+            icon = rememberWindowIcon("icons/sage-sample.png"),
             state = rememberPersistedWindowState(
                 storage = graph.storage,
                 defaultSize = SAMPLE_WINDOW_SIZE,
@@ -85,6 +88,7 @@ fun main(args: Array<String>) {
             ),
             onKeyEvent = backKeyHandler::onKeyEvent,
         ) {
+            CloseSplash()
             // A KeyUp can be delivered to another window after focus loss, so held keys are
             // forgotten as soon as this window is unfocused.
             backKeyHandler.TrackWindowFocus()
