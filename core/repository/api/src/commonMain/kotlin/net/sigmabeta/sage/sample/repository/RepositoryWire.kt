@@ -246,6 +246,7 @@ fun Icon.wireName(): String = when (this) {
     Icon.Browse -> "browse"
     Icon.Calendar -> "calendar"
     Icon.Caret -> "caret"
+    Icon.Check -> "check"
     Icon.CheckCircle -> "check-circle"
     Icon.CheckCircleOutline -> "check-circle-outline"
     Icon.Chip -> "chip"
@@ -263,6 +264,7 @@ fun Icon.wireName(): String = when (this) {
     Icon.FavoriteEmpty -> "favorite-empty"
     Icon.FavoriteFilled -> "favorite-filled"
     Icon.Forward -> "forward"
+    Icon.Highlight -> "highlight"
     Icon.Home -> "home"
     Icon.Library -> "library"
     Icon.Lock -> "lock"
@@ -292,6 +294,7 @@ fun Icon.wireName(): String = when (this) {
     Icon.Visibility -> "visibility"
     Icon.VisibilityOff -> "visibility-off"
     Icon.Warning -> "warning"
+    Icon.ZoomIn -> "zoom-in"
 }
 
 /** Resolves a wire icon name, or `null` when a newer server sent one this client lacks. */
@@ -303,6 +306,7 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "browse" -> Icon.Browse
     "calendar" -> Icon.Calendar
     "caret" -> Icon.Caret
+    "check" -> Icon.Check
     "check-circle" -> Icon.CheckCircle
     "check-circle-outline" -> Icon.CheckCircleOutline
     "chip" -> Icon.Chip
@@ -320,6 +324,7 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "favorite-empty" -> Icon.FavoriteEmpty
     "favorite-filled" -> Icon.FavoriteFilled
     "forward" -> Icon.Forward
+    "highlight" -> Icon.Highlight
     "home" -> Icon.Home
     "library" -> Icon.Library
     "lock" -> Icon.Lock
@@ -349,5 +354,6 @@ fun iconFromWireName(name: String): Icon? = when (name) {
     "visibility" -> Icon.Visibility
     "visibility-off" -> Icon.VisibilityOff
     "warning" -> Icon.Warning
+    "zoom-in" -> Icon.ZoomIn
     else -> null
 }

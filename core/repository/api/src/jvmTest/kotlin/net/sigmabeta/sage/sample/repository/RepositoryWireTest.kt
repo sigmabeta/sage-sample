@@ -56,6 +56,7 @@ class RepositoryWireTest {
             Icon.QueueMusic, Icon.Refresh, Icon.Repeat, Icon.RepeatOne, Icon.Save, Icon.Search,
             Icon.SearchYoutube, Icon.Settings, Icon.Shuffle, Icon.SkipNext, Icon.SkipPrevious,
             Icon.Smartphone, Icon.Tag, Icon.Visibility, Icon.VisibilityOff, Icon.Warning,
+            Icon.Check, Icon.Highlight, Icon.ZoomIn,
         )
 
         icons.forEach { icon ->
