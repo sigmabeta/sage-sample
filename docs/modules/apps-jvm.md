@@ -46,11 +46,20 @@ The About rows therefore show the version the build's mode gives it (a release's
 code with the desktop digit, the **commit's** time rather than the build's, and the branch the build
 came from.
 
+## Icons and splash
+
+`src/main/splash/splash.png` is the launch splash: `sage.desktop.app` packages it as
+`resources/splash.png` and passes `-splash:$APPDIR/resources/splash.png` to the packaged launchers,
+and `Main` calls SAGE's `CloseSplash()` once the window content composes. The window icon is
+`src/main/resources/icons/sage-sample.png` on the classpath, loaded with SAGE's
+`rememberWindowIcon`. The installers use `icons/sage-sample.png` on Linux, `.ico` on Windows and
+`.icns` on macOS (`nativeDistributions`).
+
 ## Entry point and seams
 
 | File | Role |
 |---|---|
-| `Main.kt` | Creates `JvmSampleAppGraph` with its `AppInfo` from `DesktopBuildInfo` and the endpoint from the generated `TelemetryBuildConfig`, starts Telemetry and crash reporting (`startTelemetry()`), registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
+| `Main.kt` | Creates `JvmSampleAppGraph` with its `AppInfo` from `DesktopBuildInfo` and the endpoint from the generated `TelemetryBuildConfig`, starts Telemetry and crash reporting (`startTelemetry()`), registers `generatedImageLoader` as Coil's singleton, opens the window at the size it was closed with (SAGE's `rememberPersistedWindowState`) and with its icon (`rememberWindowIcon("icons/sage-sample.png")`), closes the launch splash (`CloseSplash()`), and opens the first launch argument that decodes as a `sagesample://` link. Window-level Escape/Backspace handling emits into a `MutableSharedFlow` and runs the shared Back policy once per physical press (SAGE's `BackKeyHandler`); `arrowKeyFocus` makes the arrow keys move focus. |
 | `di/JvmSampleAppGraph.kt` | `@DependencyGraph(AppScope::class) : ViewModelGraph`; its factory takes the `AppInfo` and `TelemetryEndpoint`; exposes `settingsManager`, `generalSettingsManager`, `debugSettingsManager`, `listItemOverlayProvider`, `stringProvider`, `storage`, `identityRepository` (passed to `SampleApp` for the Sign-in gate), `screenViewRecorder`, `hatchet` and `SampleTelemetryLaunch`'s accessors. The shared settings managers and overlay provider come from `:core:settings`' `SettingsManagerBindings`. |
 | `di/JvmSampleBindings.kt` | `@BindingContainer @ContributesTo(AppScope)`: `TelemetryJvmHatchet`, SAGE's `PropertiesFileStorage` over `settings.properties` (`-Dsage.sample.settingsFile`, else an existing `~/.sage-sample`, else SAGE's per-OS `appDataDir`, via `SampleDesktopPaths`), the identity `SampleDatabase` (`sage-sample.db` beside the settings file), and the `desktopAppInfo()` helper that reads `DesktopBuildInfo` for `Main` (`isDebug` in a dev build); nothing for dispatchers, scope or the string provider (the last is `:core:strings:real`'s `SharedAppBindings`): `JvmSampleAppGraph` lists SAGE's `JvmDispatcherBindings` (main = `Dispatchers.Main`, backed by the Swing artifact) and `AppScopeBindings` (an app-lifetime `CoroutineScope` over a `SupervisorJob`). |
 | `di/JvmTelemetryBindings.kt` | The desktop's `SampleTelemetryPlatform` (OkHttp) and `CrashDirectory`: `telemetry/queue.jsonl` and `crashes/` beside the settings file. |
@@ -98,6 +107,7 @@ JVM tests beside the module:
 - `JvmSampleAppGraphTest` — the graph resolves its entry points and ViewModel factory.
 - `JvmTelemetryLaunchTest` — what the graph sends to a collector, and that it sends nothing without an endpoint or consent.
 - `InterFontResourcesTest` — bundled font resources are present.
+- `WindowIconResourcesTest` — the Java window icon is on the classpath and decodes.
 - `WindowSizeContractTest` — the stored window keys and default size stay as they were, and a
   size saved by an earlier build restores. Back-key and window-state behaviour is tested in SAGE's
   `:common:ui:desktop-window`.

@@ -20,7 +20,8 @@ because `FAIL_ON_PROJECT_REPOS` rejects its project repositories. The module onl
 | `…/di/WebSampleBindings.kt` | `AppInfo`, localStorage storage, dispatchers, Ktor client, browser navigation (SAGE's `BrowserHistoryBridge` over `SampleRouteUrl`: `pushState`/`popstate` ↔ `SampleRoute`, Back delegates to `history.back()` when an app entry exists). |
 | `…/di/WebTelemetryBindings.kt` | The browser's part of Telemetry: endpoint, device facts, Ktor client, in-memory queue. |
 | `…/ui/WebPlatformBack.kt` | Escape (outside text fields) → the shared Back policy. |
-| `src/jsMain/resources/index.html` | SPA shell with `<base href="/">` and the launch splash. |
+| `src/jsMain/resources/index.html` | SPA shell with `<base href="/">`, the splash (icon and app name) and the favicon link. |
+| `src/jsMain/resources/sage-sample-icon.svg` | The web app's icon, used by the splash and as the favicon. |
 | `webpack.config.d/okio-node-polyfills.js` | `os`/`path`/`fs` fallbacks okio's JS bundle needs. |
 
 `generateWebBuildInfo` writes `build-info.js` (version/branch/commit/time) for Settings > About; `index.html` loads it
